@@ -52,7 +52,7 @@ const MAIN_CONFIG = Object.freeze({
     // Milliseconds of inactivity before forcing the app back to the splash screen (range: 1–8 hr)
     idleTimeoutMs: 8 * 60 * 60 * 1000,
     // Label used anywhere we render the craft/vehicle name in overlays or modals
-    vehicleName: 'Kilo #2',
+    vehicleName: 'Kilo #2',betwee
     // Settings specific to the passive screensaver overlay
     screensaver: Object.freeze({
         // Delay before retrying the screensaver WebSocket connection (ms, keep >500)
@@ -906,7 +906,7 @@ function updateScreensaverGauges(data) {
 ============================================================================= */
 (() => {
   // Toggle: set to false or delete this block to restore normal auth.
-  const ENABLE = false;
+  const ENABLE = true;
   if (!ENABLE) return;
 
   // 1) Pretend user is authenticated and legal terms accepted

@@ -179,6 +179,7 @@ KiloWebInterface/
 - [ ] Add Battery status dot path
 - [ ] Adapt to keyboard
 - [x] MODAL GAUGES PANEL, Voltage. Delete V duble
+- [ ] Create Electron standalone app
 
 ```
 ### To-Do Extra Effort 
