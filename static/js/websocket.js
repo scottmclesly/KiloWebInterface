@@ -294,18 +294,24 @@ function bindClickHandlers() {
       const m20Button = e.target.closest('[data-m20-bank][data-m20-switch] > button[data-state]');
       if (m20Button) {
         const group = m20Button.parentElement;
-        const bank = group.dataset.m20Bank;
-        const switchNum = group.dataset.m20Switch;
-        const state = m20Button.dataset.state;
+        if (!group) return;
+        const bank = parseInt(group.dataset.m20Bank);
+        const switchNum = parseInt(group.dataset.m20Switch);
+        const state = parseInt(m20Button.dataset.state);
+        const isMomentary = (m20Button.dataset.momentary === 'true') || (group.dataset.momentary === 'true');
+        if (!Number.isFinite(bank) || !Number.isFinite(switchNum) || !Number.isFinite(state)) return;
 
         // This is for Tab 8, which is M20
-        const payload = { type: 'm20relay.set', bank: parseInt(bank), switch: parseInt(switchNum), state: parseInt(state) };
+        const payload = { type: 'm20relay.set', bank, switch: switchNum, state };
         window.ws.send(JSON.stringify(payload));
         console.log('Sent:', payload);
         
         // Optimistic UI update
         group.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
         m20Button.classList.add('active');
+        if (isMomentary) {
+          setTimeout(() => m20Button.classList.remove('active'), 250);
+        }
         return;
       }
 

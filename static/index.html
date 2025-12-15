@@ -777,94 +777,109 @@
                             </button>
                         </div>
 
-                        <!-- Radar -->
-                        <div class="drawer-button-block" id="radar-button">
+                        <!-- Horn -->
+                        <div class="drawer-button-block" id="horn-button">
                             <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/radar-icon.svg" alt="Radar icon">
-                                <span class="drawer-button-title">Radar</span>
+                                <img class="drawer-button-icon" src="/static/images/important.svg" alt="Horn icon">
+                                <span class="drawer-button-title">Horn</span>
                             </div>
 
-                            <div class="solo-controls">
-                                <div class="solo-toggle" role="group" aria-label="Radar toggle">
-                                    <button class="solo-btn off active" data-value="--"> Off </button>
-                                    <button class="solo-btn on" data-value="17.2"> On </button>
-                                </div>
+                            <div data-m20-bank="1" data-m20-switch="0" data-momentary="true">
+                                <button class="drawer-button" data-state="0">HORN</button>
                             </div>
                         </div>
                       
-                        <!-- AIS -->
-                        <div class="drawer-button-block" id="ais-button">
+                        <!-- Strobe -->
+                        <div class="drawer-button-block" id="strobe-button">
                             <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/radio-icon.svg" alt="Radio icon">
-                                <span class="drawer-button-title">AIS</span>
+                                <img class="drawer-button-icon" src="/static/images/lamp-icon.svg" alt="Strobe icon">
+                                <span class="drawer-button-title">Strobe</span>
                             </div>
 
-                           <div class="solo3-controls">
-                                <div class="solo3-toggle" role="group" aria-label="Sound toggle">
-                                    <button class="solo3-btn off active" type="button" data-value="--">Off</button>
-                                    <button class="solo3-btn silent"      type="button" data-value="S">Silent</button>
-                                    <button class="solo3-btn on"          type="button" data-value="17.2">On</button>
+                            <div class="solo-controls">
+                                <div class="solo-toggle" role="group" aria-label="Strobe toggle" data-m20-bank="1" data-m20-switch="9">
+                                    <button class="solo-btn off active" data-state="0">Off</button>
+                                    <button class="solo-btn on" data-state="1">On</button>
                                 </div>
                             </div>
-                        </div>                     
+                        </div>                    
                         
-                        <!-- Navigation Lights -->
-                        <div class="drawer-button-block" id="navlights-button">
+                        <!-- Nav + Anchor Lights -->
+                        <div class="drawer-button-block" id="navanchor-button">
                             <div class="drawer-button-header">
                                 <img class="drawer-button-icon" src="/static/images/lamp-icon.svg" alt="Lamp icon">
-                                <span class="drawer-button-title">Navigation Lights</span>
+                                <span class="drawer-button-title">Nav+Anchor Lights</span>
                             </div>
 
-                           <div class="solo3-controls">
-                                <div class="solo3-toggle" role="group" aria-label="Light relay">
-                                    <button class="solo3-btn off active" type="button" data-value="--">Off</button>
-                                    <button class="solo3-btn silent"      type="button" data-value="S">Anchor</button>
-                                    <button class="solo3-btn on"          type="button" data-value="17.2">On</button>
+                            <div class="solo-controls">
+                                <div class="solo-toggle" role="group" aria-label="Navigation lights toggle" data-m20-bank="1" data-m20-switch="2">
+                                    <button class="solo-btn off active" data-state="0">Off</button>
+                                    <button class="solo-btn on" data-state="1">On</button>
                                 </div>
                             </div>
                         </div>
                       
-                        <!-- Beacon -->
-                        <div class="drawer-button-block" id="beacon-button">
-                            <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/lamp-icon.svg" alt="Lamp icon">
-                                <span class="drawer-button-title">Beacon</span>
-                            </div>
+                        <!-- Console Fan & Bilge Pump -->
+                        <div class="button-button-row" id="fan-bilge-row">
 
-                            <div class="solo-controls">
-                                <div class="solo-toggle" role="group" aria-label="Beacon toggle">
-                                    <button class="solo-btn off active" data-value="--"> Off </button>
-                                    <button class="solo-btn on" data-value="17.2"> On </button>
+                            <div class="button-button-block" id="console-fan-button">
+                                <div class="drawer-button-header">
+                                    <img class="drawer-button-icon" src="/static/images/blower.svg" alt="Console fan icon">
+                                    <span class="drawer-button-title">Console Fan</span>
+                                </div>
+
+                                <div class="solo-controls">
+                                    <div class="solo-toggle" role="group" aria-label="Console fan toggle" data-m20-bank="1" data-m20-switch="3">
+                                        <button class="solo-btn off active" data-state="0">Off</button>
+                                        <button class="solo-btn on" data-state="1">On</button>
+                                    </div>
                                 </div>
                             </div>
+
+                            <div class="button-button-block" id="bilge-pump-button">
+                                <div class="drawer-button-header">
+                                    <img class="drawer-button-icon" src="/static/images/bilge.svg" alt="Bilge pump icon">
+                                    <span class="drawer-button-title">Bilge Pump</span>
+                                </div>
+
+                                <div class="solo-controls">
+                                    <div class="solo-toggle" role="group" aria-label="Bilge pump toggle" data-m20-bank="1" data-m20-switch="7">
+                                        <button class="solo-btn off active" data-state="0">Off</button>
+                                        <button class="solo-btn on" data-state="1">On</button>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
-                                                                                              
-                        <!-- Pump -->
-                        <div class="button-button-row" id="pump-buttons">
 
-                            <!-- Pump Hight -->
-                            <div class="button-button-block">
+                        <!-- Engine & Flood Lights -->
+                        <div class="button-button-row" id="engine-flood-row">
+
+                            <div class="button-button-block" id="engine-lights-button">
                                 <div class="drawer-button-header">
-                                    <img class="drawer-button-icon" src="/static/images/pump-icon.svg" alt="Pump icon">
-                                    <span class="drawer-button-title">Pump High</span>
+                                    <img class="drawer-button-icon" src="/static/images/lamp-icon.svg" alt="Engine lights icon">
+                                    <span class="drawer-button-title">Engine Lts</span>
                                 </div>
 
-                                <div class="half-relay" data-live-default="on">
-                                    <button class="relay-btn auto" data-value="13.2">Auto</button>
-                                    <button class="relay-btn on" data-value="13.2">On</button>
+                                <div class="solo-controls">
+                                    <div class="solo-toggle" role="group" aria-label="Engine lights toggle" data-m20-bank="1" data-m20-switch="5">
+                                        <button class="solo-btn off active" data-state="0">Off</button>
+                                        <button class="solo-btn on" data-state="1">On</button>
+                                    </div>
                                 </div>
                             </div>
-                                                        
-                            <!-- Pump Low-->
-                            <div class="button-button-block">
+
+                            <div class="button-button-block" id="flood-lights-button">
                                 <div class="drawer-button-header">
-                                    <img class="drawer-button-icon" src="/static/images/pump-icon.svg" alt="Pump icon">
-                                    <span class="drawer-button-title">Pump Low</span>
+                                    <img class="drawer-button-icon" src="/static/images/lamp-icon.svg" alt="Flood lights icon">
+                                    <span class="drawer-button-title">Flood Lights</span>
                                 </div>
 
-                                <div class="half-relay" data-live-default="on">
-                                    <button class="relay-btn auto" data-value="13.2">Auto</button>
-                                    <button class="relay-btn on" data-value="13.2">On</button>
+                                <div class="solo-controls">
+                                    <div class="solo-toggle" role="group" aria-label="Flood lights toggle" data-m20-bank="1" data-m20-switch="8">
+                                        <button class="solo-btn off active" data-state="0">Off</button>
+                                        <button class="solo-btn on" data-state="1">On</button>
+                                    </div>
                                 </div>
                             </div>
 

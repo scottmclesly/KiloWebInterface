@@ -3230,6 +3230,12 @@ html {
         align-items: center;
         gap: 6px;
         }
+
+        .drawer-button-icon {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        }
        
         .drawer-button-title {
         font: var(--type-h4);

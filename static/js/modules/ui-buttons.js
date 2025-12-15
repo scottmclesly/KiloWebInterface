@@ -327,9 +327,9 @@ function requestStatus() {
         // 3-way relay control: Off / Auto / On
         document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.drawer-button-relay').forEach(group => {
-            const offBtn  = group.querySelector('.toggle-btn.off');
-            const autoBtn = group.querySelector('.toggle-btn.auto');
-            const onBtn   = group.querySelector('.toggle-btn.on');
+            const offBtn  = group.querySelector('.toggle-btn.off')  || group.querySelector('.relay-btn.off');
+            const autoBtn = group.querySelector('.toggle-btn.auto') || group.querySelector('.relay-btn.auto');
+            const onBtn   = group.querySelector('.toggle-btn.on')   || group.querySelector('.relay-btn.on');
 
             // Find paired display within the same relay-controls block
             const displayValue = group.closest('.relay-controls')?.querySelector('.display-value');
@@ -344,7 +344,8 @@ function requestStatus() {
 
             const getAutoLiveTarget = () => {
             // Default: 'on'. Switch to 'off' by setting data-live-default="off" on the group.
-            return (group.dataset.liveDefault || 'on').toLowerCase() === 'off' ? offBtn : onBtn;
+            if ((group.dataset.liveDefault || 'on').toLowerCase() === 'off') return offBtn || null;
+            return onBtn || null;
             };
 
             const updateDisplayForMode = (mode) => {
@@ -356,7 +357,7 @@ function requestStatus() {
             } else if (mode === 'auto') {
                 // Mirror the current live target in AUTO (default is ON)
                 const liveTarget = getAutoLiveTarget();
-                displayValue.textContent = liveTarget.dataset.value || '--';
+                displayValue.textContent = liveTarget?.dataset?.value || '--';
             } else {
                 // OFF -> placeholder
                 displayValue.textContent = '--';

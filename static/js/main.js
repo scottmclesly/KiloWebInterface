@@ -911,7 +911,7 @@ function updateScreensaverGauges(data) {
 
   // 1) Pretend user is authenticated and legal terms accepted
   try {
-    sessionState.authenticated = false;
+    sessionState.authenticated = true;
     sessionState.legalAck = true;
   } catch (_e) { /* ignore if not yet defined */ }
 
@@ -926,16 +926,7 @@ function updateScreensaverGauges(data) {
     };
   } catch (_e) { /* noop */ }
 
-  // 3) Prevent backend socket connections during bypass
-  try {
-    const __updateControlChannel = updateControlChannel;
-    updateControlChannel = function devBypassUpdateControlChannel() {
-      if (typeof disconnectControlWebSocket === 'function') {
-        try { disconnectControlWebSocket(); } catch (_) {}
-      }
-      // Intentionally do not call connectControlWebSocket
-    };
-  } catch (_e) { /* noop */ }
+  // 3) Keep backend socket connections enabled during bypass
 
   try {
     const __initializeScreensaverSocket = initializeScreensaverSocket;
