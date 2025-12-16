@@ -103,7 +103,7 @@
             <div class="header-inner">
                 <button class="nav-arrow left" id="prev-screen">◀</button>
                 <div class="carousel-titles">
-                    <div class="carousel-title active" data-screen="1">Kilo #06</div>
+                    <div class="carousel-title active" data-screen="1">HP-1</div>
                     <div class="carousel-title" data-screen="2">TACtical Map</div>
                     <div class="carousel-title" data-screen="3">FPV Camera</div>
                 </div>
@@ -154,7 +154,7 @@
             <div class="status-bar" id="status-bar">
                 <div class="status-content">
                     <div class="connection-indicator" id="connection-indicator"></div>
-                    <div class="status-text">Kilo #2 ↗️ 48° 10m/s [00:00:00] Buoy Release Safety Designated</div>
+                    <div class="status-text">HP-1 ↗️ 48° 10m/s [00:00:00] Buoy Release Safety Designated</div>
                 </div>
                 <div class="options-icons">
                     <img alt="Settings" class="options-icon" src="/static/images/edit.svg"/>
@@ -2033,111 +2033,99 @@
                     <div class="pane-title"><span>Communication</span> </div>
                     <div class="pane-grid">
 
-
-
-
-
-
-                        <!-- TUNNELS -->
-                        <div id="btn-tunnels" class="drawer-button-block" data-component="xxx" data-switch="xxx">
+                        <!-- Main ROS Node -->
+                        <div class="drawer-button-block pi-widget" data-pi-id="pi-main" data-pi-name="Main ROS Node">
                             <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/tunnel-icon.svg" alt="Tunnels">
-                                <span class="drawer-button-title">Tunnels</span>
+                                <img class="drawer-button-icon" src="/static/images/engine-power.svg" alt="Power">
+                                <span class="drawer-button-title">Main ROS Node</span>
                             </div>
-
-
-                            <div class="drawer-button-toggle" role="tablist" aria-label="VPN tunnels">
-                                <button class="toggle-btn off" role="tab" aria-selected="false" data-state="vpn1">VPN 1</button>
-                                <button class="toggle-btn on active" role="tab" aria-selected="true"  data-state="vpn2">VPN 2</button>
-                            </div>
-                        </div>
-
-
-                       
-                        <!-- SAT -->
-                        <div id="btn-sat" class="drawer-button-block" data-bank="xxx" data-switch="xxx">
-                            <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/satellite-icon.svg" alt="Satellite">
-                                <span class="drawer-button-title">SAT</span>
-                            </div>
-
 
                             <div class="button-display-row">
-                                <!-- Segmented toggle -->
-                                <div class="drawer-button-toggle" role="group" aria-label="SAT toggle">
-                                    <button class="toggle-btn off" data-state="0">Off</button>
-                                    <button class="toggle-btn on active" data-state="1">On</button>
+                                <div class="drawer-button-toggle" role="group" aria-label="Main ROS Node power" data-m20-bank="1" data-m20-switch="10">
+                                    <button class="toggle-btn off active" data-state="0">Off</button>
+                                    <button class="toggle-btn on" data-state="1">On</button>
                                 </div>
 
-
-                                <!-- Right-side display -->
-                                <div class="drawer-display">
-                                    <span class="display-value" data-bank="xxx" data-stud="xxx">72</span>
-                                    <span class="display-unit">%</span>
+                                <div class="drawer-display" data-pi-metric="pi-main">
+                                    <span class="display-value">--</span>
+                                    <span class="display-unit">C</span>
                                 </div>
+                            </div>
+
+                            <div class="drawer-display pi-status-display" data-pi-status="pi-main">
+                                <span class="display-value">Status: --</span>
                             </div>
                         </div>
 
-
-                        <!-- CELL -->
-                        <div id="btn-cell" class="drawer-button-block" data-bank="xxx" data-switch="xxx">
+                        <!-- UI ROS Node -->
+                        <div class="drawer-button-block pi-widget" data-pi-id="pi-ui" data-pi-name="UI PI">
                             <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/signal-bars.svg" alt="CELL">
-                                <span class="drawer-button-title">CELL</span>
+                                <img class="drawer-button-icon" src="/static/images/engine-power.svg" alt="Power">
+                                <span class="drawer-button-title">UI ROS Node</span>
                             </div>
-
 
                             <div class="button-display-row">
-                                <!-- Segmented toggle -->
-                                <div class="drawer-button-toggle" role="group" aria-label="CELL toggle">
-                                    <button class="toggle-btn off" data-state="0">Off</button>
-                                    <button class="toggle-btn on active" data-state="1">On</button>
+                                <div class="drawer-button-toggle" role="group" aria-label="UI ROS Node power" data-m20-bank="1" data-m20-switch="12">
+                                    <button class="toggle-btn off active" data-state="0">Off</button>
+                                    <button class="toggle-btn on" data-state="1">On</button>
                                 </div>
 
-
-                                <!-- Right-side display -->
-                                <div class="drawer-display">
-                                    <span class="display-value" data-bank="xxx" data-stud="xxx">94</span>
-                                    <span class="display-unit">%</span>
+                                <div class="drawer-display" data-pi-metric="pi-ui">
+                                    <span class="display-value">--</span>
+                                    <span class="display-unit">C</span>
                                 </div>
+                            </div>
+
+                            <div class="drawer-display pi-status-display" data-pi-status="pi-ui">
+                                <span class="display-value">Status: --</span>
                             </div>
                         </div>
 
-
-                        <!-- LOS -->
-                        <div id="btn-los" class="drawer-button-block" data-bank="xxx" data-switch="xxx">
+                        <!-- Mavlink ROS Node -->
+                        <div class="drawer-button-block pi-widget" data-pi-id="pi-mav" data-pi-name="Mavlink ROS Node">
                             <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/radio-icon.svg" alt="Radio">
-                                <span class="drawer-button-title">LOS</span>
+                                <img class="drawer-button-icon" src="/static/images/engine-power.svg" alt="Power">
+                                <span class="drawer-button-title">Mavlink ROS Node</span>
                             </div>
-
 
                             <div class="button-display-row">
-                                <!-- Segmented toggle -->
-                                <div class="drawer-button-toggle" role="group" aria-label="LOS toggle">
-                                    <button class="toggle-btn off" data-state="0">Off</button>
-                                    <button class="toggle-btn on active" data-state="1">On</button>
+                                <div class="drawer-button-toggle" role="group" aria-label="Mavlink ROS Node power" data-m20-bank="1" data-m20-switch="13">
+                                    <button class="toggle-btn off active" data-state="0">Off</button>
+                                    <button class="toggle-btn on" data-state="1">On</button>
                                 </div>
 
-
-                                <!-- Right-side display -->
-                                <div class="drawer-display">
-                                    <span class="display-value" data-bank="xxx" data-stud="xxx">31</span>
-                                    <span class="display-unit">%</span>
+                                <div class="drawer-display" data-pi-metric="pi-mav">
+                                    <span class="display-value">--</span>
+                                    <span class="display-unit">C</span>
                                 </div>
+                            </div>
+
+                            <div class="drawer-display pi-status-display" data-pi-status="pi-mav">
+                                <span class="display-value">Status: --</span>
                             </div>
                         </div>
 
+                        <!-- CANaBUS -->
+                        <div class="drawer-button-block pi-widget" data-pi-id="pi-cana" data-pi-name="CANaBUS 1">
+                            <div class="drawer-button-header">
+                                <img class="drawer-button-icon" src="/static/images/engine-power.svg" alt="Power">
+                                <span class="drawer-button-title">CANaBUS 1</span>
+                            </div>
 
+                            <div class="button-display-row">
+                                <div class="drawer-button-toggle" role="group" aria-label="CANaBUS power" data-m20-bank="1" data-m20-switch="15">
+                                    <button class="toggle-btn off active" data-state="0">Off</button>
+                                    <button class="toggle-btn on" data-state="1">On</button>
+                                </div>
 
+                                <div class="drawer-display" data-pi-metric="pi-cana">
+                                    <span class="display-value">--</span>
+                                    <span class="display-unit">C</span>
+                                </div>
+                            </div>
 
-                        <!-- Frequency bands -->
-                        <div id="btn-frequency" class="drawer-button-block" data-component="xxx" data-switch="xxx">
-                            <div class="drawer-button-toggle" role="tablist" aria-label="Frequency band">
-                                <!-- Keep original class names: off / silent / on; labels changed per mock -->
-                                <button class="toggle-btn off" role="tab" aria-selected="false" data-action="1g2">1.2 GHz</button>
-                                <button class="toggle-btn off" role="tab" aria-selected="false" data-action="2g4">2.4 GHz</button>
-                                <button class="toggle-btn on active" role="tab" aria-selected="true" data-action="5g8">5.8 GHz</button>
+                            <div class="drawer-display pi-status-display" data-pi-status="pi-cana">
+                                <span class="display-value">Status: --</span>
                             </div>
                         </div>
 

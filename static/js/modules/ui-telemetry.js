@@ -837,3 +837,131 @@ export function updateM20RelayCurrent(msg) {
         if (unitEl) unitEl.textContent = 'A';
     }
 }
+
+/* COMMUNICATION: PI STATUS WIDGETS */
+const PI_STATUS_FLAGS = Object.freeze([
+  { key: 'Under-voltage_detected', label: 'Under-voltage' },
+  { key: 'Arm_frequency_capped', label: 'Frequency capped' },
+  { key: 'Currently_throttled', label: 'Currently throttled' },
+  { key: 'Soft_temperature_limit_active', label: 'Temperature limit active' },
+  { key: 'Under-voltage_has_occurred', label: 'Under-voltage occurred' },
+  { key: 'Arm_frequency_capping_has_occurred', label: 'Frequency capping' },
+  { key: 'Throttling_has_occurred', label: 'Throttling occurred' },
+  { key: 'Soft_temperature_limit_has_occurred', label: 'Temperature limit occurred' }
+]);
+
+const PI_WIDGET_STATE = {};
+const PI_METRIC_CYCLE_MS = 3000;
+const PI_STATUS_CYCLE_MS = 3500;
+
+function normalizePiName(name = '') {
+  return name.trim().toLowerCase();
+}
+
+function findPiWidget(name) {
+  const norm = normalizePiName(name);
+  return Array.from(document.querySelectorAll('[data-pi-id]')).find((el) => normalizePiName(el.dataset.piName || '') === norm);
+}
+
+function setPiMetricDisplay(piId, metric) {
+  const display = document.querySelector(`[data-pi-metric="${piId}"]`);
+  if (!display) return;
+  const valEl = display.querySelector('.display-value');
+  const unitEl = display.querySelector('.display-unit');
+  if (valEl) valEl.textContent = metric?.value ?? '--';
+  if (unitEl) unitEl.textContent = metric?.unit ?? '';
+}
+
+function setPiStatusDisplay(piId, statusText) {
+  const display = document.querySelector(`[data-pi-status="${piId}"]`);
+  if (!display) return;
+  const valEl = display.querySelector('.display-value');
+  if (valEl) valEl.textContent = statusText ?? 'Status: --';
+}
+
+function startPiMetricCycle(piId) {
+  const state = PI_WIDGET_STATE[piId];
+  if (!state?.metrics?.length) return;
+  setPiMetricDisplay(piId, state.metrics[state.metricIndex] || state.metrics[0]);
+  clearInterval(state.metricTimer);
+  if (state.metrics.length === 1) return;
+  state.metricTimer = window.setInterval(() => {
+    state.metricIndex = (state.metricIndex + 1) % state.metrics.length;
+    setPiMetricDisplay(piId, state.metrics[state.metricIndex]);
+  }, PI_METRIC_CYCLE_MS);
+}
+
+function startPiStatusCycle(piId) {
+  const state = PI_WIDGET_STATE[piId];
+  if (!state?.statuses?.length) return;
+  setPiStatusDisplay(piId, state.statuses[state.statusIndex] || state.statuses[0]);
+  clearInterval(state.statusTimer);
+  if (state.statuses.length === 1) return;
+  state.statusTimer = window.setInterval(() => {
+    state.statusIndex = (state.statusIndex + 1) % state.statuses.length;
+    setPiStatusDisplay(piId, state.statuses[state.statusIndex]);
+  }, PI_STATUS_CYCLE_MS);
+}
+
+function formatTemp(tempRaw) {
+  const temp = Number(tempRaw);
+  if (!Number.isFinite(temp)) return { value: '--', unit: 'C' };
+  const display = temp >= 100 ? Math.round(temp).toString() : temp.toFixed(1);
+  return { value: display, unit: 'C' };
+}
+
+function pctValue(n) {
+  const val = Number(n);
+  if (!Number.isFinite(val)) return '--';
+  const clamped = Math.max(0, Math.min(999, val));
+  return clamped.toFixed(0);
+}
+
+function formatLoad(letter, val) {
+  return { value: `${letter} ${pctValue(val)}`, unit: '%' };
+}
+
+export function initializePiStatusWidgets() {
+  document.querySelectorAll('[data-pi-id]').forEach((el) => {
+    const piId = el.dataset.piId;
+    if (!piId) return;
+    PI_WIDGET_STATE[piId] = PI_WIDGET_STATE[piId] || {
+      metrics: [formatTemp(null), { value: '--', unit: '%' }],
+      statuses: ['Status: --'],
+      metricIndex: 0,
+      statusIndex: 0,
+      metricTimer: null,
+      statusTimer: null
+    };
+    setPiMetricDisplay(piId, PI_WIDGET_STATE[piId].metrics[0]);
+    setPiStatusDisplay(piId, PI_WIDGET_STATE[piId].statuses[0]);
+  });
+}
+
+export function updatePiState(payload) {
+  const widgetEl = findPiWidget(payload?.Pi_name);
+  if (!widgetEl) return;
+  const piId = widgetEl.dataset.piId;
+  if (!piId) return;
+
+  const metrics = [
+    formatTemp(payload?.CPU_Temperature),
+    formatLoad('C', payload?.CPU_Load),
+    formatLoad('R', payload?.RAM_Load),
+    formatLoad('D', payload?.Disk_Load)
+  ];
+
+  const activeStatuses = PI_STATUS_FLAGS
+    .filter(flag => payload?.[flag.key])
+    .map(flag => flag.label);
+  const statuses = activeStatuses.length ? activeStatuses : ['Status: OK'];
+
+  const state = PI_WIDGET_STATE[piId] = PI_WIDGET_STATE[piId] || {};
+  state.metrics = metrics;
+  state.statuses = statuses;
+  state.metricIndex = 0;
+  state.statusIndex = 0;
+
+  startPiMetricCycle(piId);
+  startPiStatusCycle(piId);
+}

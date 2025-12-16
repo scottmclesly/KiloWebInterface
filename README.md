@@ -158,6 +158,8 @@ KiloWebInterface/
 - [ ] Create heading ribbon for map view
 - [ ] Create attitude gauge
 - [ ] Create a UI element that represents CAN bus activity
+- [ ] Create Electron standalone app
+
 
 ```
 ### To-Do Frontend MVP
@@ -177,10 +179,10 @@ KiloWebInterface/
 - [x] Create a new PS dash error icon
 - [x] Add meaning to carousel-titles
 - [x] Make minimal size 1366 x 768, check other resolutions
+- [x] MODAL GAUGES PANEL, Voltage. Delete V duble
+- [ ] Create Pi Status Widget
 - [ ] Add Battery status dot path
 - [ ] Adapt to keyboard
-- [x] MODAL GAUGES PANEL, Voltage. Delete V duble
-- [ ] Create Electron standalone app
 
 ```
 ### To-Do Extra Effort 

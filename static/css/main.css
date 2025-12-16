@@ -3303,6 +3303,16 @@ html {
         display: block;      /* prevent inline misalignment */
         }
 
+        /* Compact status row for Pi widgets */
+        .drawer-display.pi-status-display {
+        padding: 4px 10px;
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        font: var(--type-button-regular);
+        line-height: 1.2;
+        }
+
 
 
         /* Button styles */

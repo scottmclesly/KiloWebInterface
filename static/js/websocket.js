@@ -21,6 +21,7 @@ import {
     updateRelayVoltage,  // <-- Handles CZone voltage (Tab 4) AND Left Gauge
     updateM20RelayCurrent, // <-- Handles M20 current (Tab 8)
     updateFuelGauge,
+    updatePiState,
     updateEngineParameters
 } from './modules/ui-telemetry.js';
 import { updateMapFromMavlink } from './map-layer.js';
@@ -46,7 +47,7 @@ const HEARTBEAT_CONFIG = Object.freeze({
 
 const STATUS_LINE_CONFIG = Object.freeze({
   // Vessel name rendered in the footer heartbeat line
-  vesselName: 'Kilo #2',
+  vesselName: 'HP-1',
   // Static suffix appended to the heartbeat text for situational awareness
   eventTailText: ' Buoy Release Safety Designated'
 });
@@ -200,6 +201,9 @@ function handleIncomingMessage(evt) {
       break;
     case 'm20relay.current':
       updateM20RelayCurrent(msg);
+      break;
+    case 'pi.state':
+      updatePiState(msg);
       break;
     default:
       // ignore unknown types
