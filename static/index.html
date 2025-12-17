@@ -2362,35 +2362,121 @@
             <button type="button" class="info-modal-close" aria-label="Close">✕</button>
             <div class="modal-content">
                 <h3 id="joystick-title">Joystick settings</h3>
-                
-                <!-- Throttle Axis -->
-                <div class="drawer-button-block" id="js-throttle-block">
-                    <div class="drawer-button-header">
-                        <img class="drawer-button-icon" src="/static/images/speed.svg" alt="">
-                        <span class="drawer-button-title">Throttle Axis</span>
-                    </div>
-                    <div class="solo3-controls">
-                        <!-- Unique group id to avoid collisions -->
-                        <div class="solo3-toggle" id="js-throttle-toggle" role="group" aria-label="Throttle Axis">
-                            <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
-                            <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
-                            <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot Hold</button>
+
+                <div class="joystick-settings-grid" role="group" aria-label="Joystick settings">
+                    <div class="joystick-field joystick-field--2digit">
+                        <label class="joystick-field-label" for="js-steering-deflection">Steering angle max deflection angle</label>
+                        <div class="joystick-input-shell">
+                            <input id="js-steering-deflection" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="00">
+                            <span class="joystick-input-unit">°</span>
                         </div>
                     </div>
-                </div>
 
-                <!-- Steering Axis -->
-                <div class="drawer-button-block" id="js-steering-block">
-                    <div class="drawer-button-header">
-                        <img class="drawer-button-icon" src="/static/images/helm-icon.svg" alt="">
-                        <span class="drawer-button-title">Steering Axis</span>
+                    <div class="joystick-field">
+                        <label class="joystick-field-label" for="js-speed-units">Units of speed</label>
+                        <div class="joystick-input-shell">
+                            <select id="js-speed-units" name="speed-units">
+                                <option value="knots">Knots</option>
+                                <option value="ms">M/S</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="solo3-controls">
-                        <!-- Unique group id to avoid collisions -->
-                        <div class="solo3-toggle" id="js-steering-toggle" role="group" aria-label="Steering Axis">
-                            <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
-                            <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
-                            <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot Hold</button>
+
+                    <div class="joystick-field">
+                        <label class="joystick-field-label" for="js-craft-name">Craft Name</label>
+                        <div class="joystick-input-shell">
+                            <input id="js-craft-name" type="text" name="craft-name" autocomplete="off" placeholder="Craft name">
+                        </div>
+                    </div>
+
+                    <div class="joystick-field">
+                        <label class="joystick-field-label" for="js-pilot-callsign">Pilot's Callsign</label>
+                        <div class="joystick-input-shell">
+                            <input id="js-pilot-callsign" type="text" name="pilot-callsign" autocomplete="off" placeholder="Callsign">
+                        </div>
+                    </div>
+
+                    <div class="joystick-field joystick-field--slider">
+                        <label class="joystick-field-label" for="js-throttle-sensitivity">Throttle Sensitivity</label>
+                        <div class="joystick-slider-row">
+                            <span class="joystick-slider-label">Less</span>
+                            <input id="js-throttle-sensitivity" class="joystick-slider" type="range" min="0" max="10" step="0.1" value="5">
+                            <span class="joystick-slider-label">More</span>
+                        </div>
+                    </div>
+
+                    <div class="joystick-field joystick-field--slider">
+                        <label class="joystick-field-label" for="js-steering-sensitivity">Steering Sensitivity</label>
+                        <div class="joystick-slider-row">
+                            <span class="joystick-slider-label">Less</span>
+                            <input id="js-steering-sensitivity" class="joystick-slider" type="range" min="0" max="10" step="0.1" value="5">
+                            <span class="joystick-slider-label">More</span>
+                        </div>
+                    </div>
+
+                    <div class="joystick-field joystick-field--1digit">
+                        <label class="joystick-field-label" for="js-battery-slot">Battery # to be displayed on the left gauge</label>
+                        <div class="joystick-input-shell">
+                            <input id="js-battery-slot" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="joystick-field joystick-field--3digit">
+                        <label class="joystick-field-label" for="js-tank-capacity">Tank Max Capacity</label>
+                        <div class="joystick-input-shell">
+                            <input id="js-tank-capacity" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="000">
+                        </div>
+                    </div>
+
+                    <div class="joystick-field joystick-field--5digit">
+                        <label class="joystick-field-label" for="js-max-rpm">Max Engine RPM</label>
+                        <div class="joystick-input-shell">
+                            <input id="js-max-rpm" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99999" placeholder="00000">
+                            <span class="joystick-input-unit">RPM</span>
+                        </div>
+                    </div>
+
+                    <div class="joystick-field joystick-field--2digit">
+                        <label class="joystick-field-label" for="js-inactivity-minutes">Minutes of inactivity before forcing the app back to the splash screen</label>
+                        <div class="joystick-input-shell">
+                            <input id="js-inactivity-minutes" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="00">
+                            <span class="joystick-input-unit">min</span>
+                        </div>
+                    </div>
+
+                    <div class="joystick-grid-full">
+                        <!-- Throttle Axis -->
+                        <div class="drawer-button-block" id="js-throttle-block">
+                            <div class="drawer-button-header">
+                                <img class="drawer-button-icon" src="/static/images/speed.svg" alt="">
+                                <span class="drawer-button-title">Throttle Axis</span>
+                            </div>
+                            <div class="solo3-controls">
+                                <!-- Unique group id to avoid collisions -->
+                                <div class="solo3-toggle" id="js-throttle-toggle" role="group" aria-label="Throttle Axis">
+                                    <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
+                                    <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
+                                    <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot Hold</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="joystick-grid-full">
+                        <!-- Steering Axis -->
+                        <div class="drawer-button-block" id="js-steering-block">
+                            <div class="drawer-button-header">
+                                <img class="drawer-button-icon" src="/static/images/helm-icon.svg" alt="">
+                                <span class="drawer-button-title">Steering Axis</span>
+                            </div>
+                            <div class="solo3-controls">
+                                <!-- Unique group id to avoid collisions -->
+                                <div class="solo3-toggle" id="js-steering-toggle" role="group" aria-label="Steering Axis">
+                                    <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
+                                    <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
+                                    <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot Hold</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

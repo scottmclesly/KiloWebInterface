@@ -7,7 +7,7 @@ import { handleStatusIndicator } from './ui-telemetry.js';
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
-const GAMEPAD_CONFIG = Object.freeze({
+export const GAMEPAD_CONFIG = {
     gearNeutralBand: { min: -10, max: 10 }, // throttle percent treated as neutral (-100 to 100)
     gearReleaseDeadzone: 0.05, // normalized axis magnitude needed to unlock pilot-hold (0–1)
     deadzone: 0.15, // normalized axis deadband for noisy sticks (0–1)
@@ -34,7 +34,11 @@ const GAMEPAD_CONFIG = Object.freeze({
     statUpdateBlipMs: 300, // duration the telemetry stat highlight remains visible (ms)
     trimIndicatorBaseDeg: -15, // trim indicator baseline angle (deg)
     trimIndicatorSpanDeg: 30 // trim indicator arc sweep (deg)
-});
+};
+
+if (typeof window !== 'undefined') {
+    window.__kiloGamepadConfig = GAMEPAD_CONFIG;
+}
 
 const RUDDER_POINTER_ORIGIN = Object.freeze({ x: 144, y: 0 });
 

@@ -6326,6 +6326,165 @@ transition: color .2s ease;
 
 /* ================= JOYSTICK MODAL ================= */
 
+#joystick-modal.info-modal-window {
+  width: 720px;
+  max-width: 95vw;
+}
+
+#joystick-modal .modal-content {
+  width: 100%;
+  justify-items: stretch;
+}
+
+#joystick-modal h3 {
+  justify-self: start;
+}
+
+#joystick-modal .modal-text {
+  justify-self: start;
+}
+
+#joystick-modal .joystick-settings-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+#joystick-modal .joystick-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--button-inactive);
+  border: 1px solid var(--button-inactive);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+#joystick-modal .joystick-field-label {
+  font: var(--type-h4);
+  color: var(--color-light);
+}
+
+#joystick-modal .joystick-input-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--color-black);
+  border: 1px solid var(--text-inactive);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#joystick-modal .joystick-input-shell:focus-within {
+  border-color: var(--color-white);
+  box-shadow: 0 0 0 1px var(--color-black);
+}
+
+#joystick-modal .joystick-input-shell input,
+#joystick-modal .joystick-input-shell select {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-white);
+  font: var(--type-button-regular);
+}
+
+#joystick-modal .joystick-input-shell input::placeholder {
+  color: var(--text-inactive);
+}
+
+#joystick-modal .joystick-input-shell input[type="number"] {
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+#joystick-modal .joystick-input-shell input[type="number"]::-webkit-outer-spin-button,
+#joystick-modal .joystick-input-shell input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#joystick-modal .joystick-input-shell select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 18px;
+  cursor: pointer;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--color-light) 50%),
+    linear-gradient(135deg, var(--color-light) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+#joystick-modal .joystick-input-unit {
+  color: var(--text-inactive);
+  font: var(--type-caption-regular);
+}
+
+#joystick-modal .joystick-field--1digit .joystick-input-shell { max-width: 96px; }
+#joystick-modal .joystick-field--2digit .joystick-input-shell { max-width: 118px; }
+#joystick-modal .joystick-field--3digit .joystick-input-shell { max-width: 140px; }
+#joystick-modal .joystick-field--5digit .joystick-input-shell { max-width: 180px; }
+
+#joystick-modal .joystick-field--slider,
+#joystick-modal .joystick-grid-full {
+  grid-column: 1 / -1;
+}
+
+#joystick-modal .joystick-slider-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+#joystick-modal .joystick-slider-label {
+  font: var(--type-caption-regular);
+  color: var(--text-inactive);
+}
+
+#joystick-modal .joystick-slider {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--button-inactive);
+  outline: none;
+}
+
+#joystick-modal .joystick-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--active-yellow);
+  border: 1px solid var(--color-black);
+  box-shadow: 0 0 0 2px var(--color-black);
+}
+
+#joystick-modal .joystick-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--active-yellow);
+  border: 1px solid var(--color-black);
+  box-shadow: 0 0 0 2px var(--color-black);
+}
+
+#joystick-modal .joystick-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--button-inactive);
+}
+
 /* Align the triple-button group width to regular text inside .modal-content */
 #joystick-modal .drawer-button-block {
   /* Neutralize any outer styling the drawer-block may have in other contexts */
