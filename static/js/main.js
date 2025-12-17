@@ -45,7 +45,7 @@ import { initializeMovingMapLayer } from './map-layer.js';
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
-const MAIN_CONFIG = Object.freeze({
+const MAIN_CONFIG = {
     // Pixel distance to scroll telemetry drawer per bumper press (50–400px keeps it usable)
     drawerScrollStepPx: 200,
     // CSS scroll behavior token applied to drawer scroll animations ('auto' or 'smooth')
@@ -54,6 +54,7 @@ const MAIN_CONFIG = Object.freeze({
     idleTimeoutMs: 8 * 60 * 60 * 1000,
     // Label used anywhere we render the craft/vehicle name in overlays or modals
     vehicleName: 'HP-1',
+    pilotCallsign: '',
     // Settings specific to the passive screensaver overlay
     screensaver: Object.freeze({
         // Delay before retrying the screensaver WebSocket connection (ms, keep >500)
@@ -63,7 +64,11 @@ const MAIN_CONFIG = Object.freeze({
         // Percent bounds applied to the tank gauge (0–100% typical)
         fuelPercentRange: Object.freeze({ min: 0, max: 100 })
     })
-});
+};
+
+if (typeof window !== 'undefined') {
+    window.__kiloMainConfig = MAIN_CONFIG;
+}
 
 // ============================================================================
 // APPLICATION INITIALIZATION (MAIN ENTRY POINT)
@@ -504,6 +509,10 @@ function clearIdleTimer() {
         clearTimeout(idleTimerId);
         idleTimerId = null;
     }
+}
+
+if (typeof window !== 'undefined') {
+    window.__kiloResetIdleTimer = resetIdleTimer;
 }
 
 function handleIdleTimeout() {

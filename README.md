@@ -146,7 +146,7 @@ KiloWebInterface/
 - [x] Wire up fuel gauge
 - [x] Wire up oil temp gauge
 - [x] Wire up engine status page
-- [ ] Create Tacktical Map View
+- [x] Create Tacktical Map View
 - [ ] Hookup Ignition Button
 - [ ] Create WebSocket hookup for screensaver modal
 - [ ] Refractor Throttle Adress it being too twitchy on the lower range of travel, hard to set percicely, scaling is too agressive, introduce "inercia" limitation
@@ -180,7 +180,7 @@ KiloWebInterface/
 - [x] Add meaning to carousel-titles
 - [x] Make minimal size 1366 x 768, check other resolutions
 - [x] MODAL GAUGES PANEL, Voltage. Delete V duble
-- [ ] Create Pi Status Widget
+- [x] Create Pi Status Widget
 - [ ] Add Battery status dot path
 - [ ] Adapt to keyboard
 

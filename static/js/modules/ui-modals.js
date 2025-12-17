@@ -1,5 +1,6 @@
-import { gamepadControlState } from './gamepad-handler.js';
+import { gamepadControlState, GAMEPAD_CONFIG } from './gamepad-handler.js';
 import { updateAllButtonStates } from './ui-buttons.js';
+import { TELEMETRY_CONFIG } from './ui-telemetry.js';
 
 const AP_MODE_VALUES = Object.freeze(['Manual', 'Crewed', 'Hold', 'Auto', 'Loiter', 'Acro', 'RTH']);
 const AP_MODE_ALIASES = Object.freeze({ rtl: 'RTH' });
@@ -375,6 +376,10 @@ function playGifWithCrossfade(){
 
   let lastFocused = null;
 
+  const mainConfig = () => window.__kiloMainConfig || null;
+  const telemetryConfig = () => window.__kiloTelemetryConfig || TELEMETRY_CONFIG;
+  const gamepadConfig = () => window.__kiloGamepadConfig || GAMEPAD_CONFIG;
+
   // Utility: get focusable nodes inside dialog
   function getFocusable(container) {
     // Keep the list tight to avoid surprises
@@ -390,6 +395,111 @@ function playGifWithCrossfade(){
       .filter(el => el.offsetParent !== null || el === container);
   }
 
+  function setFieldValue(id, value) {
+    const field = modal.querySelector(`#${id}`);
+    if (!field) return;
+    if (value === undefined || value === null || Number.isNaN(value)) {
+      field.value = '';
+      return;
+    }
+    field.value = `${value}`;
+  }
+
+  function readText(id) {
+    const field = modal.querySelector(`#${id}`);
+    if (!field) return null;
+    const value = (field.value || '').trim();
+    return value.length ? value : null;
+  }
+
+  function readNumber(id, { min = -Infinity, max = Infinity, allowFloat = false } = {}) {
+    const field = modal.querySelector(`#${id}`);
+    if (!field) return null;
+    const raw = allowFloat ? parseFloat(field.value) : parseInt(field.value, 10);
+    if (!Number.isFinite(raw)) return null;
+    const clampedMin = Number.isFinite(min) ? min : raw;
+    const clampedMax = Number.isFinite(max) ? max : raw;
+    return Math.min(clampedMax, Math.max(clampedMin, raw));
+  }
+
+  function applyJoystickSettingsToForm() {
+    const gamepad = gamepadConfig();
+    const telem = telemetryConfig();
+    const main = mainConfig();
+
+    setFieldValue('js-steering-deflection', gamepad?.rudderMaxDegrees);
+    setFieldValue('js-throttle-sensitivity', gamepad?.throttleSensitivity);
+    setFieldValue('js-steering-sensitivity', gamepad?.steeringSensitivity);
+
+    setFieldValue('js-craft-name', main?.vehicleName);
+    setFieldValue('js-pilot-callsign', main?.pilotCallsign);
+
+    setFieldValue('js-battery-slot', telem?.relayGaugePrimary?.bank);
+    setFieldValue('js-tank-capacity', telem?.fuelGauge?.capacityGallons);
+    setFieldValue('js-max-rpm', telem?.rpmGauge?.maxRpm);
+
+    const idleMinutes = main?.idleTimeoutMs ? Math.round(main.idleTimeoutMs / 60000) : '';
+    setFieldValue('js-inactivity-minutes', idleMinutes);
+  }
+
+  function persistJoystickSettings() {
+    const gamepad = gamepadConfig();
+    const telem = telemetryConfig();
+    const main = mainConfig();
+
+    const deflection = readNumber('js-steering-deflection', { min: 0, max: 180 });
+    if (gamepad && deflection !== null) {
+      gamepad.rudderMaxDegrees = deflection;
+    }
+
+    const throttleSensitivity = readNumber('js-throttle-sensitivity', { min: 0, max: 10, allowFloat: true });
+    if (gamepad && throttleSensitivity !== null) {
+      gamepad.throttleSensitivity = throttleSensitivity;
+    }
+
+    const steeringSensitivity = readNumber('js-steering-sensitivity', { min: 0, max: 10, allowFloat: true });
+    if (gamepad && steeringSensitivity !== null) {
+      gamepad.steeringSensitivity = steeringSensitivity;
+    }
+
+    const batteryBank = readNumber('js-battery-slot', { min: 0, max: 99 });
+    if (telem && telem.relayGaugePrimary && batteryBank !== null) {
+      telem.relayGaugePrimary.bank = batteryBank;
+    }
+
+    const tankCapacity = readNumber('js-tank-capacity', { min: 0, max: 999 });
+    if (telem && telem.fuelGauge && tankCapacity !== null) {
+      telem.fuelGauge.capacityGallons = tankCapacity;
+    }
+
+    const maxRpm = readNumber('js-max-rpm', { min: 0, max: 99999 });
+    if (telem && telem.rpmGauge && maxRpm !== null) {
+      telem.rpmGauge.maxRpm = maxRpm;
+    }
+
+    if (main) {
+      const craftName = readText('js-craft-name');
+      if (craftName !== null) {
+        main.vehicleName = craftName;
+        const splashTitle = document.getElementById('ss-title');
+        if (splashTitle) splashTitle.textContent = craftName;
+      }
+
+      const pilotCallsign = readText('js-pilot-callsign');
+      if (pilotCallsign !== null) {
+        main.pilotCallsign = pilotCallsign;
+      }
+
+      const idleMinutes = readNumber('js-inactivity-minutes', { min: 0, max: 999 });
+      if (idleMinutes !== null) {
+        main.idleTimeoutMs = idleMinutes * 60 * 1000;
+        if (typeof window.__kiloResetIdleTimer === 'function') {
+          window.__kiloResetIdleTimer();
+        }
+      }
+    }
+  }
+
   // Open modal
   function openModal() {
     // Save last focused element to restore later
@@ -398,6 +508,8 @@ function playGifWithCrossfade(){
     // Show elements
     backdrop.hidden = false;
     modal.hidden = false;
+
+    applyJoystickSettingsToForm();
 
     // ARIA flags
     modal.setAttribute('aria-hidden', 'false');
@@ -419,6 +531,8 @@ function playGifWithCrossfade(){
 
   // Close modal
   function closeModal() {
+    persistJoystickSettings();
+
     // Hide elements
     modal.hidden = true;
     backdrop.hidden = true;

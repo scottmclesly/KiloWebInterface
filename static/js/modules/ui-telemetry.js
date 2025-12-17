@@ -3,7 +3,7 @@
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
-const TELEMETRY_CONFIG = Object.freeze({
+export const TELEMETRY_CONFIG = {
   gaugeSafetySideOffsetPx: 12, // px offset applied when safety block docks beside gauges
   startLoader: {
     fillMs: 2000, // duration of the circular fill animation (ms)
@@ -17,27 +17,31 @@ const TELEMETRY_CONFIG = Object.freeze({
     maxVoltage: 14.5, // upper bound of voltage range mapped to gauge (volts)
     lowVoltageThreshold: 12.0 // voltage threshold that triggers warning styling (volts)
   },
-  rpmGauge: Object.freeze({
+  rpmGauge: {
     maxRpm: 6000, // used to derive percent when only RPM is provided
     redlinePercent: 90, // percent of max RPM that triggers the redline style
     redlineColor: '#D0021B', // fill color while at/above redline
     nominalColor: '#ffffff' // fill color while below redline
-  }),
-  engineTemperatureGauge: Object.freeze({
+  },
+  engineTemperatureGauge: {
     maxCelsius: 150, // upper bound used to derive percent fill
     hotThresholdCelsius: 121 // values at/above this trigger red styling
-  }),
-  speedGauge: Object.freeze({
+  },
+  speedGauge: {
     maxKnots: 60 // upper bound used to derive percent fill on the speed mini-gauge
-  }),
-  fuelGauge: Object.freeze({
+  },
+  fuelGauge: {
     capacityGallons: 135 // total capacity used to derive gallons from percentage
-  }),
-  relayGaugePrimary: Object.freeze({
+  },
+  relayGaugePrimary: {
     bank: 10, // source bank ID mirrored onto the hero voltage gauge
     stud: 6 // source stud ID mirrored onto the hero voltage gauge
-  })
-});
+  }
+};
+
+if (typeof window !== 'undefined') {
+  window.__kiloTelemetryConfig = TELEMETRY_CONFIG;
+}
 
 // === Safety block smart placement ===
 export function initializeGaugePanelLogic() {
