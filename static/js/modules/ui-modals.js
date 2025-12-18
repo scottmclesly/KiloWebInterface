@@ -1,6 +1,7 @@
 import { gamepadControlState, GAMEPAD_CONFIG } from './gamepad-handler.js';
 import { updateAllButtonStates } from './ui-buttons.js';
-import { TELEMETRY_CONFIG } from './ui-telemetry.js';
+import { TELEMETRY_CONFIG, setSpeedUnit } from './ui-telemetry.js';
+import { PANELS_CONFIG, updateRudderFromInput } from './ui-panels.js';
 
 const AP_MODE_VALUES = Object.freeze(['Manual', 'Crewed', 'Hold', 'Auto', 'Loiter', 'Acro', 'RTH']);
 const AP_MODE_ALIASES = Object.freeze({ rtl: 'RTH' });
@@ -372,6 +373,7 @@ function playGifWithCrossfade(){
   const modal     = document.getElementById('joystick-modal');
   const backdrop  = document.getElementById('joystick-backdrop');
   const closeBtn  = modal?.querySelector('.info-modal-close');
+  const speedUnitSelect = modal?.querySelector('#js-speed-units');
   if (!trigger || !modal || !backdrop || !closeBtn) return;
 
   let lastFocused = null;
@@ -431,6 +433,7 @@ function playGifWithCrossfade(){
     setFieldValue('js-throttle-sensitivity', gamepad?.throttleSensitivity);
     setFieldValue('js-steering-sensitivity', gamepad?.steeringSensitivity);
 
+    setFieldValue('js-speed-units', telem?.speedGauge?.unit || 'knots');
     setFieldValue('js-craft-name', main?.vehicleName);
     setFieldValue('js-pilot-callsign', main?.pilotCallsign);
 
@@ -450,6 +453,10 @@ function playGifWithCrossfade(){
     const deflection = readNumber('js-steering-deflection', { min: 0, max: 180 });
     if (gamepad && deflection !== null) {
       gamepad.rudderMaxDegrees = deflection;
+      PANELS_CONFIG.rudderClampDeg = deflection;
+      if (typeof updateRudderFromInput === 'function') {
+        updateRudderFromInput();
+      }
     }
 
     const throttleSensitivity = readNumber('js-throttle-sensitivity', { min: 0, max: 10, allowFloat: true });
@@ -477,12 +484,22 @@ function playGifWithCrossfade(){
       telem.rpmGauge.maxRpm = maxRpm;
     }
 
+    const speedUnitField = modal.querySelector('#js-speed-units');
+    if (telem && telem.speedGauge && speedUnitField) {
+      const unitValue = (speedUnitField.value || '').toLowerCase();
+      telem.speedGauge.unit = unitValue;
+      if (typeof setSpeedUnit === 'function') {
+        setSpeedUnit(unitValue);
+      }
+    }
+
     if (main) {
       const craftName = readText('js-craft-name');
       if (craftName !== null) {
         main.vehicleName = craftName;
-        const splashTitle = document.getElementById('ss-title');
-        if (splashTitle) splashTitle.textContent = craftName;
+        if (typeof window.__kiloUpdateVehicleNameDisplays === 'function') {
+          window.__kiloUpdateVehicleNameDisplays(craftName);
+        }
       }
 
       const pilotCallsign = readText('js-pilot-callsign');
@@ -498,6 +515,12 @@ function playGifWithCrossfade(){
         }
       }
     }
+  }
+
+  if (speedUnitSelect && typeof setSpeedUnit === 'function') {
+    speedUnitSelect.addEventListener('change', () => {
+      setSpeedUnit(speedUnitSelect.value);
+    });
   }
 
   // Open modal

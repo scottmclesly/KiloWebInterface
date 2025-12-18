@@ -28,7 +28,9 @@ export const TELEMETRY_CONFIG = {
     hotThresholdCelsius: 121 // values at/above this trigger red styling
   },
   speedGauge: {
-    maxKnots: 60 // upper bound used to derive percent fill on the speed mini-gauge
+    maxKnots: 60, // upper bound used to derive percent fill on the speed mini-gauge
+    maxMs: 30.86, // fallback upper bound in m/s (≈60 kt)
+    unit: 'ms' // 'knots' | 'ms'
   },
   fuelGauge: {
     capacityGallons: 135 // total capacity used to derive gallons from percentage
@@ -572,7 +574,36 @@ const clampPercent = (pct) => {
   return Math.max(0, Math.min(100, pct));
 };
 
-const msToKnots = (ms) => (Number.isFinite(ms) ? ms * 1.94384 : null);
+const KNOTS_PER_MS = 1.94384;
+const msToKnots = (ms) => (Number.isFinite(ms) ? ms * KNOTS_PER_MS : null);
+const normalizeSpeedUnit = (unit) => {
+  if (typeof unit !== 'string') return 'knots';
+  const lower = unit.toLowerCase();
+  if (lower === 'ms' || lower === 'm/s') return 'ms';
+  return 'knots';
+};
+const speedUnitLabel = (unit) => (unit === 'ms' ? 'm/s' : 'kt');
+const toDisplaySpeed = (speedMs, unit) => {
+  if (!Number.isFinite(speedMs)) return null;
+  return unit === 'ms' ? speedMs : msToKnots(speedMs);
+};
+const getSpeedMaxForUnit = (unit) => {
+  if (unit === 'ms') {
+    const maxMs = Number(TELEMETRY_CONFIG.speedGauge.maxMs);
+    if (Number.isFinite(maxMs) && maxMs > 0) return maxMs;
+    const derived = Number(TELEMETRY_CONFIG.speedGauge.maxKnots) / KNOTS_PER_MS;
+    return Number.isFinite(derived) && derived > 0 ? derived : null;
+  }
+  const maxKnots = Number(TELEMETRY_CONFIG.speedGauge.maxKnots);
+  return Number.isFinite(maxKnots) && maxKnots > 0 ? maxKnots : null;
+};
+
+const speedDisplayState = {
+  unit: normalizeSpeedUnit(TELEMETRY_CONFIG.speedGauge.unit),
+  lastSpeedMs: null,
+  sumMs: 0,
+  count: 0
+};
 
 const deriveRpmPercent = (rpmValue, percentValue) => {
   if (percentValue !== undefined && percentValue !== null) {
@@ -627,45 +658,25 @@ export function updateRpmGauge(rpm, percent) {
   }
 }
 
-const avgSpeedState = {
-  sumKnots: 0,
-  count: 0
-};
-
-function updateAverageSpeed(knots) {
-  if (!Number.isFinite(knots)) return;
-  avgSpeedState.sumKnots += knots;
-  avgSpeedState.count += 1;
-  const avg = avgSpeedState.sumKnots / avgSpeedState.count;
-
-  const avgValueEl = document.getElementById('avg-gauge-value');
-  if (avgValueEl) {
-    avgValueEl.textContent = avg.toFixed(1);
-  }
-
-  const avgUnitEl = document.getElementById('avg-gauge-unit');
-  if (avgUnitEl) {
-    avgUnitEl.textContent = 'kt';
-  }
-}
-
-export function updateSpeedGauge(speedMs) {
-  const speedNumber = Number(speedMs);
-  const knots = msToKnots(speedNumber);
-  const { maxKnots } = TELEMETRY_CONFIG.speedGauge;
-  const pct = (Number.isFinite(knots) && Number.isFinite(maxKnots) && maxKnots > 0)
-    ? clampPercent((knots / maxKnots) * 100)
+function renderSpeedDisplays() {
+  const unit = speedDisplayState.unit;
+  const label = speedUnitLabel(unit);
+  const speedMs = speedDisplayState.lastSpeedMs;
+  const displaySpeed = toDisplaySpeed(speedMs, unit);
+  const maxForUnit = getSpeedMaxForUnit(unit);
+  const pct = (Number.isFinite(displaySpeed) && Number.isFinite(maxForUnit))
+    ? clampPercent((displaySpeed / maxForUnit) * 100)
     : 0;
   const pctCss = `${pct.toFixed(1)}%`;
 
   const speedValueEl = document.getElementById('groundspeed_ms');
   if (speedValueEl) {
-    speedValueEl.textContent = Number.isFinite(knots) ? knots.toFixed(1) : '--';
+    speedValueEl.textContent = Number.isFinite(displaySpeed) ? displaySpeed.toFixed(1) : '--';
   }
 
   const speedUnitEl = document.getElementById('speed-gauge-unit');
   if (speedUnitEl) {
-    speedUnitEl.textContent = 'kt';
+    speedUnitEl.textContent = label;
   }
 
   Array.from(document.querySelectorAll('.speed-avg-gauge.gauge-block'))
@@ -679,10 +690,51 @@ export function updateSpeedGauge(speedMs) {
 
   const miniGauge = document.getElementById('gauge-speed');
   if (miniGauge) {
-    miniGauge.setAttribute('aria-label', `Speed ${Number.isFinite(knots) ? knots.toFixed(1) : '--'} knots`);
+    miniGauge.setAttribute('aria-label', `Speed ${Number.isFinite(displaySpeed) ? displaySpeed.toFixed(1) : '--'} ${label}`);
   }
 
-  updateAverageSpeed(knots);
+  if (speedDisplayState.count > 0) {
+    const avgMs = speedDisplayState.sumMs / speedDisplayState.count;
+    const avgDisplay = toDisplaySpeed(avgMs, unit);
+    const avgValueEl = document.getElementById('avg-gauge-value');
+    if (avgValueEl) {
+      avgValueEl.textContent = Number.isFinite(avgDisplay) ? avgDisplay.toFixed(1) : '--';
+    }
+  }
+
+  const avgUnitEl = document.getElementById('avg-gauge-unit');
+  if (avgUnitEl) {
+    avgUnitEl.textContent = label;
+  }
+  const avgValueEl = document.getElementById('avg-gauge-value');
+  if (avgValueEl && speedDisplayState.count === 0) {
+    avgValueEl.textContent = '--';
+  }
+}
+
+export function setSpeedUnit(unit) {
+  const normalized = normalizeSpeedUnit(unit);
+  speedDisplayState.unit = normalized;
+  TELEMETRY_CONFIG.speedGauge.unit = normalized;
+  renderSpeedDisplays();
+}
+
+export function updateSpeedGauge(speedMs) {
+  const speedNumber = Number(speedMs);
+  if (Number.isFinite(speedNumber)) {
+    speedDisplayState.lastSpeedMs = speedNumber;
+    speedDisplayState.sumMs += speedNumber;
+    speedDisplayState.count += 1;
+  } else {
+    speedDisplayState.lastSpeedMs = null;
+  }
+
+  renderSpeedDisplays();
+}
+
+if (typeof window !== 'undefined') {
+  window.__kiloSetSpeedUnit = setSpeedUnit;
+  window.__kiloRenderSpeedDisplays = renderSpeedDisplays;
 }
 
 export function updateEngineTempGauge(tempC) {

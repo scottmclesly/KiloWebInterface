@@ -557,8 +557,8 @@
 
                             <!-- Speed -->
                             <div class="gauge-line" id="speed-gauge-line">
-                                <span class="value value-lg" id="groundspeed_ms">38.6</span>
-                                <span class="unit unit-lg" id="speed-gauge-unit">km/h</span>
+                                <span class="value value-lg" id="groundspeed_ms">8.6</span>
+                                <span class="unit unit-lg" id="speed-gauge-unit">m/s</span>
                             </div>
 
                             <!-- gauge bar -->
@@ -569,8 +569,8 @@
                             <!-- AVG -->
                             <div class="gauge-line gauge-line--small" id="avg-gauge-line">
                                 <span class="label" id="avg-gauge-label">AVG&nbsp;</span>
-                                <span class="value value-sm" id="avg-gauge-value">38.6</span>
-                                <span class="unit unit-sm" id="avg-gauge-unit"> km/h</span>
+                                <span class="value value-sm" id="avg-gauge-value">8.6</span>
+                                <span class="unit unit-sm" id="avg-gauge-unit"> m/s</span>
                             </div>
                         </div>
                     </div>
@@ -2361,7 +2361,7 @@
         <div id="joystick-modal" class="info-modal-window" role="dialog" aria-modal="true" aria-labelledby="joystick-title" hidden>
             <button type="button" class="info-modal-close" aria-label="Close">✕</button>
             <div class="modal-content">
-                <h3 id="joystick-title">Joystick settings</h3>
+                <h3 id="joystick-title">Settings</h3>
 
                 <div class="joystick-settings-grid" role="group" aria-label="Joystick settings">
                     <div class="joystick-field joystick-field--2digit">
@@ -2415,7 +2415,7 @@
                     </div>
 
                     <div class="joystick-field joystick-field--1digit">
-                        <label class="joystick-field-label" for="js-battery-slot">Battery # to be displayed on the left gauge</label>
+                        <label class="joystick-field-label" for="js-battery-slot">Battery Stud #</label>
                         <div class="joystick-input-shell">
                             <input id="js-battery-slot" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="0">
                         </div>
@@ -2437,7 +2437,7 @@
                     </div>
 
                     <div class="joystick-field joystick-field--2digit">
-                        <label class="joystick-field-label" for="js-inactivity-minutes">Minutes of inactivity before forcing the app back to the splash screen</label>
+                        <label class="joystick-field-label" for="js-inactivity-minutes">Security lockout</label>
                         <div class="joystick-input-shell">
                             <input id="js-inactivity-minutes" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="00">
                             <span class="joystick-input-unit">min</span>

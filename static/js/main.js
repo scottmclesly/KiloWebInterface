@@ -54,7 +54,7 @@ const MAIN_CONFIG = {
     idleTimeoutMs: 8 * 60 * 60 * 1000,
     // Label used anywhere we render the craft/vehicle name in overlays or modals
     vehicleName: 'HP-1',
-    pilotCallsign: '',
+    pilotCallsign: 'Horatio McCallister',
     // Settings specific to the passive screensaver overlay
     screensaver: Object.freeze({
         // Delay before retrying the screensaver WebSocket connection (ms, keep >500)
@@ -68,6 +68,31 @@ const MAIN_CONFIG = {
 
 if (typeof window !== 'undefined') {
     window.__kiloMainConfig = MAIN_CONFIG;
+}
+
+function updateVehicleNameDisplays(name = MAIN_CONFIG.vehicleName) {
+    const displayName = name || MAIN_CONFIG.vehicleName || '';
+    if (!displayName) return;
+
+    const carouselTitle = document.querySelector('.carousel-title[data-screen="1"]');
+    if (carouselTitle) {
+        carouselTitle.textContent = displayName;
+    }
+
+    const statusText = document.querySelector('.status-text');
+    if (statusText) {
+        const tail = statusText.dataset.tail ?? statusText.textContent.replace(/^[^\s]+\s*/, '');
+        statusText.dataset.tail = tail;
+        const suffix = tail ? tail.trimStart() : '';
+        statusText.textContent = suffix ? `${displayName} ${suffix}` : displayName;
+    }
+
+    const splashTitle = document.getElementById('ss-title');
+    if (splashTitle) splashTitle.textContent = displayName;
+}
+
+if (typeof window !== 'undefined') {
+    window.__kiloUpdateVehicleNameDisplays = updateVehicleNameDisplays;
 }
 
 // ============================================================================
@@ -110,6 +135,8 @@ document.addEventListener('DOMContentLoaded', () => {
         applyScale();
         window.addEventListener('resize', applyScale);
     })();
+
+    updateVehicleNameDisplays();
 
     // Initialize all UI modules
     try {

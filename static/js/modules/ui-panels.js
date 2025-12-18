@@ -3,7 +3,7 @@
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
-const PANELS_CONFIG = Object.freeze({
+export const PANELS_CONFIG = {
     // Maximum percent (both directions) that the visual slider represents
     throttleVisualMaxPercent: 95,
     // Pixel padding at the top/bottom of the throttle track to avoid clipping
@@ -14,7 +14,11 @@ const PANELS_CONFIG = Object.freeze({
     blipDurationMs: 120,
     // Absolute steering angle allowed from the manual input field
     rudderClampDeg: 35
-});
+};
+
+if (typeof window !== 'undefined') {
+    window.__kiloPanelsConfig = PANELS_CONFIG;
+}
 
 export function initializeThrottleSlider() {
     const gearTrack = document.querySelector(".gear-track");

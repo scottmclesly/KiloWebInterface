@@ -121,6 +121,18 @@ KiloWebInterface/
 ### Roadmap
 
 - [ ] Persist tab/screen state across reloads (```localStorage```)
+- [ ] Hookup Ignition Button
+- [ ] Create WebSocket hookup for screensaver modal
+- [ ] Refractor Throttle Adress it being too twitchy on the lower range of travel, hard to set percicely, scaling is too agressive, introduce "inercia" limitation
+- [ ] Make throttle yellow ribbon represent RPM feedback. ()
+- [ ] Eges Switch Manual mode "2" implementation
+- [ ] Packaging for deployment on a Raspberry Pi or container
+- [ ] Create PTZ camera control elements (assign gamepad commands)
+- [ ] Create PTZ Camera position and zoom feedback
+- [ ] Create heading ribbon for map view
+- [ ] Create attitude gauge
+- [ ] Create a UI element that represents CAN bus activity
+- [ ] Create Electron standalone app
 - [x] Make Steering twice slower
 - [x] Actual steering feedback gauge
 - [x] Wire M20 control surface to backend
@@ -147,23 +159,13 @@ KiloWebInterface/
 - [x] Wire up oil temp gauge
 - [x] Wire up engine status page
 - [x] Create Tacktical Map View
-- [ ] Hookup Ignition Button
-- [ ] Create WebSocket hookup for screensaver modal
-- [ ] Refractor Throttle Adress it being too twitchy on the lower range of travel, hard to set percicely, scaling is too agressive, introduce "inercia" limitation
-- [ ] Make throttle yellow ribbon represent RPM feedback. ()
-- [ ] Eges Switch Manual mode "2" implementation
-- [ ] Packaging for deployment on a Raspberry Pi or container
-- [ ] Create PTZ camera control elements (assign gamepad commands)
-- [ ] Create PTZ Camera position and zoom feedback
-- [ ] Create heading ribbon for map view
-- [ ] Create attitude gauge
-- [ ] Create a UI element that represents CAN bus activity
-- [ ] Create Electron standalone app
 
 
 ```
 ### To-Do Frontend MVP
 
+- [ ] Add Battery status dot path
+- [ ] Adapt to keyboard
 - [X] Create boat attitude gauge widget
 - [x] Rework id="debug-panel" 
 - [x] Make Gear Popups with progress bar
@@ -181,8 +183,7 @@ KiloWebInterface/
 - [x] Make minimal size 1366 x 768, check other resolutions
 - [x] MODAL GAUGES PANEL, Voltage. Delete V duble
 - [x] Create Pi Status Widget
-- [ ] Add Battery status dot path
-- [ ] Adapt to keyboard
+
 
 ```
 ### To-Do Extra Effort 
@@ -202,14 +203,14 @@ KiloWebInterface/
 ```
 ### Parameters to expose in settings menu
 
-- [ ] Steering angle max deflection angle
-- [ ] Units of speed Knots / M/S
-- [ ] Craft Name, Pilots Callsign
-- [x] Joystick behaviour on throttle
-- [x] Joystick behaviour on steering
 - [ ] Throttle Sensitivity
 - [ ] Steering Sensitivity
-- [ ] Battery to be displayed on the left gauge 
-- [ ] Fuel Tank Max Capacity
-- [ ] Max Engine RPM
-- [ ] Minutes of inactivity before forcing the app back to the splash screen
+- [x] Steering angle max deflection angle
+- [x] Units of speed Knots / M/S
+- [x] Craft Name, Pilots Callsign
+- [x] Joystick behaviour on throttle
+- [x] Joystick behaviour on steering
+- [x] Battery to be displayed on the left gauge 
+- [x] Fuel Tank Max Capacity
+- [x] Max Engine RPM
+- [x] Minutes of inactivity before forcing the app back to the splash screen
