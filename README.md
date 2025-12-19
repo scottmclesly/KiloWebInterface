@@ -168,6 +168,7 @@ KiloWebInterface/
 - [ ] Add Battery status dot path
 - [ ] Adapt to keyboard
 - [ ] Refractor options menu
+- [ ] Expose Gear shift delay timing
 - [X] Create boat attitude gauge widget
 - [x] Rework id="debug-panel" 
 - [x] Make Gear Popups with progress bar

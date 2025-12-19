@@ -432,6 +432,7 @@ function playGifWithCrossfade(){
     setFieldValue('js-steering-deflection', gamepad?.rudderMaxDegrees);
     setFieldValue('js-throttle-forward-limit', gamepad?.throttleForwardLimitPercent ?? gamepad?.throttleLimitPercent ?? 100);
     setFieldValue('js-throttle-reverse-limit', gamepad?.throttleReverseLimitPercent ?? gamepad?.throttleLimitPercent ?? 100);
+    setFieldValue('js-gear-popup-duration', gamepad?.gearPopupDurationMs ?? GAMEPAD_CONFIG.gearPopupDurationMs);
     setFieldValue('js-steering-limit', gamepad?.steeringLimitPercent ?? 100);
 
     setFieldValue('js-speed-units', telem?.speedGauge?.unit || 'knots');
@@ -476,6 +477,11 @@ function playGifWithCrossfade(){
         gamepadControlState.throttle = clampedThrottle;
       }
       updateThrottleUI(gamepadControlState.throttle);
+    }
+
+    const gearPopupDuration = readNumber('js-gear-popup-duration', { min: 0, max: 10000 });
+    if (gamepad && gearPopupDuration !== null) {
+      gamepad.gearPopupDurationMs = gearPopupDuration;
     }
 
     const steeringLimit = readNumber('js-steering-limit', { min: 0, max: 100 });
