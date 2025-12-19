@@ -123,16 +123,17 @@ KiloWebInterface/
 - [ ] Persist tab/screen state across reloads (```localStorage```)
 - [ ] Hookup Ignition Button
 - [ ] Create WebSocket hookup for screensaver modal
-- [ ] Refractor Throttle Adress it being too twitchy on the lower range of travel, hard to set percicely, scaling is too agressive, introduce "inercia" limitation
-- [ ] Make throttle yellow ribbon represent RPM feedback. ()
+- [ ] Make throttle yellow ribbon represent RPM feedback.
 - [ ] Eges Switch Manual mode "2" implementation
-- [ ] Packaging for deployment on a Raspberry Pi or container
 - [ ] Create PTZ camera control elements (assign gamepad commands)
 - [ ] Create PTZ Camera position and zoom feedback
 - [ ] Create heading ribbon for map view
 - [ ] Create attitude gauge
 - [ ] Create a UI element that represents CAN bus activity
 - [ ] Create Electron standalone app
+- [ ] Packaging for deployment on a Raspberry Pi or container
+- [ ] Introduce gamepad input limits
+- [X] Refractor Throttle Adress it being too twitchy on the lower range of travel, hard to set percicely, scaling is too agressive, introduce "inercia" limitation
 - [x] Make Steering twice slower
 - [x] Actual steering feedback gauge
 - [x] Wire M20 control surface to backend
@@ -166,6 +167,8 @@ KiloWebInterface/
 
 - [ ] Add Battery status dot path
 - [ ] Adapt to keyboard
+- [ ] Refractor options menu
+- [ ] Expose Gear shift delay timing
 - [X] Create boat attitude gauge widget
 - [x] Rework id="debug-panel" 
 - [x] Make Gear Popups with progress bar
@@ -203,8 +206,8 @@ KiloWebInterface/
 ```
 ### Parameters to expose in settings menu
 
-- [ ] Throttle Sensitivity
-- [ ] Steering Sensitivity
+- [x] Throttle Sensitivity
+- [x] Steering Sensitivity
 - [x] Steering angle max deflection angle
 - [x] Units of speed Knots / M/S
 - [x] Craft Name, Pilots Callsign

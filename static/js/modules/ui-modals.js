@@ -1,4 +1,4 @@
-import { gamepadControlState, GAMEPAD_CONFIG } from './gamepad-handler.js';
+import { gamepadControlState, GAMEPAD_CONFIG, updateSteeringUI, updateThrottleUI } from './gamepad-handler.js';
 import { updateAllButtonStates } from './ui-buttons.js';
 import { TELEMETRY_CONFIG, setSpeedUnit } from './ui-telemetry.js';
 import { PANELS_CONFIG, updateRudderFromInput } from './ui-panels.js';
@@ -430,8 +430,10 @@ function playGifWithCrossfade(){
     const main = mainConfig();
 
     setFieldValue('js-steering-deflection', gamepad?.rudderMaxDegrees);
-    setFieldValue('js-throttle-sensitivity', gamepad?.throttleSensitivity);
-    setFieldValue('js-steering-sensitivity', gamepad?.steeringSensitivity);
+    setFieldValue('js-throttle-forward-limit', gamepad?.throttleForwardLimitPercent ?? gamepad?.throttleLimitPercent ?? 100);
+    setFieldValue('js-throttle-reverse-limit', gamepad?.throttleReverseLimitPercent ?? gamepad?.throttleLimitPercent ?? 100);
+    setFieldValue('js-gear-popup-duration', gamepad?.gearPopupDurationMs ?? GAMEPAD_CONFIG.gearPopupDurationMs);
+    setFieldValue('js-steering-limit', gamepad?.steeringLimitPercent ?? 100);
 
     setFieldValue('js-speed-units', telem?.speedGauge?.unit || 'knots');
     setFieldValue('js-craft-name', main?.vehicleName);
@@ -459,14 +461,37 @@ function playGifWithCrossfade(){
       }
     }
 
-    const throttleSensitivity = readNumber('js-throttle-sensitivity', { min: 0, max: 10, allowFloat: true });
-    if (gamepad && throttleSensitivity !== null) {
-      gamepad.throttleSensitivity = throttleSensitivity;
+    const throttleForwardLimit = readNumber('js-throttle-forward-limit', { min: 0, max: 100 });
+    const throttleReverseLimit = readNumber('js-throttle-reverse-limit', { min: 0, max: 100 });
+    if (gamepad) {
+      if (throttleForwardLimit !== null) {
+        gamepad.throttleForwardLimitPercent = throttleForwardLimit;
+      }
+      if (throttleReverseLimit !== null) {
+        gamepad.throttleReverseLimitPercent = throttleReverseLimit;
+      }
+      const forward = Math.max(0, Math.min(100, Math.round(gamepad.throttleForwardLimitPercent ?? 100)));
+      const reverse = Math.max(0, Math.min(100, Math.round(gamepad.throttleReverseLimitPercent ?? 100)));
+      const clampedThrottle = Math.max(-reverse, Math.min(forward, Math.round(gamepadControlState.throttle ?? 0)));
+      if (gamepadControlState.throttle !== clampedThrottle) {
+        gamepadControlState.throttle = clampedThrottle;
+      }
+      updateThrottleUI(gamepadControlState.throttle);
     }
 
-    const steeringSensitivity = readNumber('js-steering-sensitivity', { min: 0, max: 10, allowFloat: true });
-    if (gamepad && steeringSensitivity !== null) {
-      gamepad.steeringSensitivity = steeringSensitivity;
+    const gearPopupDuration = readNumber('js-gear-popup-duration', { min: 0, max: 10000 });
+    if (gamepad && gearPopupDuration !== null) {
+      gamepad.gearPopupDurationMs = gearPopupDuration;
+    }
+
+    const steeringLimit = readNumber('js-steering-limit', { min: 0, max: 100 });
+    if (gamepad && steeringLimit !== null) {
+      gamepad.steeringLimitPercent = steeringLimit;
+      const clampedSteering = Math.max(-steeringLimit, Math.min(steeringLimit, Math.round(gamepadControlState.steering ?? 0)));
+      if (gamepadControlState.steering !== clampedSteering) {
+        gamepadControlState.steering = clampedSteering;
+      }
+      updateSteeringUI(gamepadControlState.steering);
     }
 
     const batteryBank = readNumber('js-battery-slot', { min: 0, max: 99 });
