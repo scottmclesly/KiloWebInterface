@@ -13,6 +13,10 @@ export const GAMEPAD_CONFIG = {
     deadzone: 0.15, // normalized axis deadband for noisy sticks (0–1)
     throttleSensitivity: 2.5, // multiplier applied to throttle axis deltas
     steeringSensitivity: 3.0, // multiplier applied to steering axis deltas
+    throttleLimitPercent: 100, // legacy: absolute throttle command when stick is fully deflected (0–100)
+    throttleForwardLimitPercent: 100, // forward throttle command at full deflection (0–100)
+    throttleReverseLimitPercent: 100, // reverse throttle command at full deflection (0–100)
+    steeringLimitPercent: 100, // absolute steering command when stick is fully deflected (0–100)
     trimRate: 1, // percent-per-frame change when adjusting engine trim
     listingRate: 1, // percent-per-frame change when adjusting listing trim
     throttleVisualHalfPercent: 47.5, // percent span from neutral to track edge in the throttle UI
@@ -233,6 +237,37 @@ function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
 }
 
+function normalizePercent(value, fallback = 100) {
+    const numeric = Number(value);
+    const base = Number.isFinite(numeric) ? numeric : fallback;
+    return clamp(Math.abs(base), 0, 100);
+}
+
+function getAxisLimitPair(axis) {
+    if (axis === 'throttle') {
+        const legacy = normalizePercent(GAMEPAD_CONFIG.throttleLimitPercent, 100);
+        const forward = normalizePercent(GAMEPAD_CONFIG.throttleForwardLimitPercent, legacy);
+        const reverse = normalizePercent(GAMEPAD_CONFIG.throttleReverseLimitPercent, legacy);
+        return { pos: forward, neg: reverse };
+    }
+
+    const limit = normalizePercent(GAMEPAD_CONFIG.steeringLimitPercent, 100);
+    return { pos: limit, neg: limit };
+}
+
+function getAxisMaxLimit(axis) {
+    const { pos, neg } = getAxisLimitPair(axis);
+    return Math.max(pos, neg);
+}
+
+function clampAxisToLimit(axis, value) {
+    const { pos, neg } = getAxisLimitPair(axis);
+    const numeric = Number(value);
+    const safeValue = Number.isFinite(numeric) ? numeric : 0;
+    const bound = safeValue >= 0 ? pos : neg;
+    return clamp(safeValue, -bound, bound);
+}
+
 function setRudderPointerRotation(pointerEl, angleDeg) {
     if (!pointerEl) return;
     const clampedAngle = clamp(angleDeg, -GAMEPAD_CONFIG.rudderMaxDegrees, GAMEPAD_CONFIG.rudderMaxDegrees);
@@ -261,12 +296,14 @@ function formatAxisValue(value) {
 function getAxisRampDelta(axis, deltaMs) {
     const rampMs = AXIS_RAMP_MS[axis];
     if (!rampMs || rampMs <= 0 || !deltaMs) return Infinity;
-    return Math.max(GAMEPAD_CONFIG.axisRampMinPercentPerFrame, (deltaMs / rampMs) * 100);
+    const limit = getAxisMaxLimit(axis);
+    return Math.max(GAMEPAD_CONFIG.axisRampMinPercentPerFrame, (deltaMs / rampMs) * limit);
 }
 
 function applySpringyCommand(axis, desiredValue, deltaMs) {
-    desiredValue = clamp(Math.round(desiredValue), -100, 100);
-    const currentValue = gamepadControlState[axis];
+    const { pos, neg } = getAxisLimitPair(axis);
+    desiredValue = clamp(Math.round(desiredValue), -neg, pos);
+    const currentValue = clampAxisToLimit(axis, gamepadControlState[axis]);
     const deltaLimit = getAxisRampDelta(axis, deltaMs);
 
     let nextValue;
@@ -277,10 +314,13 @@ function applySpringyCommand(axis, desiredValue, deltaMs) {
         nextValue = Math.abs(diff) <= deltaLimit ? desiredValue : currentValue + Math.sign(diff) * deltaLimit;
     }
 
-    nextValue = Math.round(clamp(nextValue, -100, 100));
-    if (nextValue === currentValue) return;
+    let roundedNext = Math.round(clamp(nextValue, -neg, pos));
+    if (roundedNext === currentValue && desiredValue !== currentValue) {
+        roundedNext = clamp(currentValue + Math.sign(desiredValue - currentValue), -neg, pos);
+    }
+    if (roundedNext === currentValue) return;
 
-    gamepadControlState[axis] = nextValue;
+    gamepadControlState[axis] = roundedNext;
     if (axis === 'throttle') {
         updateThrottleUI(gamepadControlState.throttle);
     } else if (axis === 'steering') {
@@ -313,7 +353,7 @@ function togglePilotHold(axis) {
     if (!state) return;
     state.isHeld = !state.isHeld;
     if (state.isHeld) {
-        state.heldValue = gamepadControlState[axis] ?? 0;
+        state.heldValue = clampAxisToLimit(axis, gamepadControlState[axis] ?? 0);
         console.log(`Pilot Hold: ${axis} locked at ${formatAxisValue(state.heldValue)}`);
     } else {
         console.log(`Pilot Hold: ${axis} released`);
@@ -602,7 +642,7 @@ function startGamepadPolling() {
 // ============================================================================
 function processThrottleAxis(leftStickY, deltaMs) {
     if (axisSupportsPilotHold('throttle') && isPilotHoldActive('throttle')) {
-        const heldValue = Math.round(pilotHoldState.throttle.heldValue ?? 0);
+        const heldValue = clampAxisToLimit('throttle', Math.round(pilotHoldState.throttle.heldValue ?? 0));
         if (gamepadControlState.throttle !== heldValue) {
             gamepadControlState.throttle = heldValue;
             updateThrottleUI(gamepadControlState.throttle);
@@ -620,7 +660,7 @@ function processThrottleAxis(leftStickY, deltaMs) {
 
 function processSteeringAxis(rightStickX, deltaMs) {
     if (axisSupportsPilotHold('steering') && isPilotHoldActive('steering')) {
-        const heldValue = Math.round(pilotHoldState.steering.heldValue ?? 0);
+        const heldValue = clampAxisToLimit('steering', Math.round(pilotHoldState.steering.heldValue ?? 0));
         if (gamepadControlState.steering !== heldValue) {
             gamepadControlState.steering = heldValue;
             updateSteeringUI(gamepadControlState.steering);
@@ -637,7 +677,8 @@ function processSteeringAxis(rightStickX, deltaMs) {
 }
 
 function updateThrottleSticky(leftStickY, deltaMs) {
-    const currentValue = gamepadControlState.throttle;
+    const { pos, neg } = getAxisLimitPair('throttle');
+    const currentValue = clampAxisToLimit('throttle', gamepadControlState.throttle);
     const currentGear = getGearFromValue(currentValue);
     const { min: neutralMin, max: neutralMax } = GAMEPAD_CONFIG.gearNeutralBand;
 
@@ -651,7 +692,7 @@ function updateThrottleSticky(leftStickY, deltaMs) {
 
     const deltaLimit = getAxisRampDelta('throttle', deltaMs);
     const delta = clamp(-leftStickY * GAMEPAD_CONFIG.throttleSensitivity, -deltaLimit, deltaLimit);
-    let newThrottle = clamp(currentValue + delta, -100, 100);
+    let newThrottle = clamp(currentValue + delta, -neg, pos);
 
     const crossesForwardToReverse = currentGear === 'F' && newThrottle <= neutralMax;
     const crossesReverseToForward = currentGear === 'R' && newThrottle >= neutralMin;
@@ -683,7 +724,11 @@ function updateThrottleSticky(leftStickY, deltaMs) {
         return;
     }
 
-    gamepadControlState.throttle = Math.round(newThrottle);
+    let roundedThrottle = Math.round(newThrottle);
+    if (roundedThrottle === currentValue && delta !== 0) {
+        roundedThrottle = clamp(currentValue + Math.sign(delta), -neg, pos);
+    }
+    gamepadControlState.throttle = roundedThrottle;
 
     if (currentGear !== newGear) {
         showGearPopup(newGear);
@@ -698,7 +743,9 @@ function updateThrottleSticky(leftStickY, deltaMs) {
 
 function updateThrottleSpringy(leftStickY, deltaMs) {
     const normalized = clamp(-leftStickY, -1, 1);
-    const scaled = clamp(Math.round(normalized * 100), -100, 100);
+    const { pos, neg } = getAxisLimitPair('throttle');
+    const scale = normalized >= 0 ? pos : neg;
+    const scaled = clamp(Math.round(normalized * scale), -neg, pos);
 
     handleSpringyGearLifecycle(normalized, Date.now());
 
@@ -807,17 +854,26 @@ function getSpringyShiftTarget(direction) {
 
 function updateSteeringSticky(rightStickX, deltaMs) {
     if (rightStickX === 0) return;
+    const { pos } = getAxisLimitPair('steering');
+    const limit = pos;
+    const currentSteering = clampAxisToLimit('steering', gamepadControlState.steering);
     const delta = rightStickX * GAMEPAD_CONFIG.steeringSensitivity;
     const deltaLimit = getAxisRampDelta('steering', deltaMs);
     const limitedDelta = clamp(delta, -deltaLimit, deltaLimit);
 
-    let newSteering = clamp(gamepadControlState.steering + limitedDelta, -100, 100);
-    gamepadControlState.steering = Math.round(newSteering);
+    let newSteering = clamp(currentSteering + limitedDelta, -limit, limit);
+    let roundedSteering = Math.round(newSteering);
+    if (roundedSteering === currentSteering && delta !== 0) {
+        roundedSteering = clamp(currentSteering + Math.sign(delta), -limit, limit);
+    }
+    gamepadControlState.steering = roundedSteering;
     updateSteeringUI(gamepadControlState.steering);
 }
 
 function updateSteeringSpringy(rightStickX, deltaMs) {
-    const scaled = clamp(Math.round(rightStickX * 100), -100, 100);
+    const { pos } = getAxisLimitPair('steering');
+    const limit = pos;
+    const scaled = clamp(Math.round(rightStickX * limit), -limit, limit);
     applySpringyCommand('steering', scaled, deltaMs);
 }
 
@@ -825,7 +881,8 @@ function updateSteeringSpringy(rightStickX, deltaMs) {
 // UI EXPORTS
 // ============================================================================
 export function updateThrottleUI(throttle) {
-    const displayThrottle = getThrottleDisplayValue(throttle);
+    const limitedThrottle = clampAxisToLimit('throttle', throttle);
+    const displayThrottle = getThrottleDisplayValue(limitedThrottle);
 
     const gearFill = document.getElementById('gear-fill');
     if (gearFill) {
@@ -854,8 +911,8 @@ export function updateThrottleUI(throttle) {
     const textNeutral = gearThumbText?.querySelector('.text-neutral');
 
     if (textN && textNeutral) {
-        const gearLetter = resolveAxisBehavior('throttle') === 'springy' ? springyThrottleGear : getGearFromValue(throttle);
-        const percentValue = Math.round(Math.abs(throttle));
+        const gearLetter = resolveAxisBehavior('throttle') === 'springy' ? springyThrottleGear : getGearFromValue(limitedThrottle);
+        const percentValue = Math.round(Math.abs(limitedThrottle));
         if (gearLetter === 'N') {
             textN.textContent = 'N';
             textNeutral.textContent = 'NEUTRAL';
@@ -869,8 +926,19 @@ export function updateThrottleUI(throttle) {
 }
 
 function getThrottleDisplayValue(throttle) {
+    const { pos, neg } = getAxisLimitPair('throttle');
+    const limit = Math.max(pos, neg);
+    if (limit <= 0) return 0;
+
+    const limited = clampAxisToLimit('throttle', throttle);
+    const deflection = clamp(
+        (limited / (limited >= 0 ? pos || 100 : neg || 100)) * 100,
+        -100,
+        100
+    );
+
     if (resolveAxisBehavior('throttle') !== 'springy') {
-        return throttle;
+        return deflection;
     }
 
     const neutralEdge = GAMEPAD_CONFIG.gearNeutralBand.max;
@@ -879,19 +947,19 @@ function getThrottleDisplayValue(throttle) {
         return springyShiftCandidate.target === 'F' ? neutralEdge : -neutralEdge;
     }
 
-    if (springyThrottleGear === 'F' && Math.abs(throttle) < neutralEdge) {
+    if (springyThrottleGear === 'F' && Math.abs(deflection) < neutralEdge) {
         return neutralEdge;
     }
 
-    if (springyThrottleGear === 'R' && Math.abs(throttle) < neutralEdge) {
+    if (springyThrottleGear === 'R' && Math.abs(deflection) < neutralEdge) {
         return -neutralEdge;
     }
 
-    return throttle;
+    return deflection;
 }
 
 export function updateSteeringUI(steering) {
-    const percent = Number(steering);
+    const percent = clampAxisToLimit('steering', Number(steering));
     const degrees = clamp(
         ((Number.isFinite(percent) ? percent : 0) / 100) * GAMEPAD_CONFIG.rudderMaxDegrees,
         -GAMEPAD_CONFIG.rudderMaxDegrees,
