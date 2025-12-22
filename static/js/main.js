@@ -894,6 +894,7 @@ function updateScreensaverGauges(data) {
 
 
 
+
 /* =========================== DEV_AUTH_BYPASS START ===========================
    Drop-in dev bypass for local work:
    - Forces MAIN state without PIN or server.
@@ -962,3 +963,55 @@ function updateScreensaverGauges(data) {
   try { setAppState(APP_STATES.MAIN); } catch (_e) { /* ignore */ }
 })();
 /* ============================ DEV_AUTH_BYPASS END =========================== */
+
+
+
+
+
+/* =========================== Horizontal Slider ===================== */
+
+(function initDepthSlider() {
+  const root = document.getElementById("depth-slider");
+  if (!root) return;
+
+  const range = root.querySelector(".horizontal-slider__range");
+  const fill = root.querySelector(".horizontal-slider__fill");
+  const bubble = root.querySelector(".horizontal-slider__bubble");
+  const miniDisplay = document.querySelector("#slider-mini-display .display-value");
+  const minLabel = root.querySelector(".horizontal-slider__min");
+  const maxLabel = root.querySelector(".horizontal-slider__max");
+
+  // Normalize slider bounds
+  range.min = "0";
+  range.max = "200";
+  if (minLabel) minLabel.textContent = "0";
+  if (maxLabel) maxLabel.textContent = "200";
+
+  function update() {
+    const min = 0;
+    const max = 200;
+    const val = Number(range.value);
+
+    const percent = (val - min) / (max - min);
+    fill.style.width = `${percent * 100}%`;
+
+    if (bubble) {
+      bubble.textContent = `${val} m`;
+    }
+    if (miniDisplay) {
+      miniDisplay.textContent = `${val}`;
+    }
+
+    // Keep bubble centered above the thumb
+    if (bubble) {
+      const trackRect = range.getBoundingClientRect();
+      const thumbPx = 26; // Must match --thumb-size
+      const x = percent * (trackRect.width - thumbPx) + thumbPx / 2;
+      bubble.style.left = `${x}px`;
+    }
+  }
+
+  range.addEventListener("input", update);
+  window.addEventListener("resize", update);
+  update();
+})();
