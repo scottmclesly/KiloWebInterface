@@ -154,6 +154,7 @@ KiloWebInterface/
 
 ```
 ### To-Do Frontend MVP
+- [x] Create slider 
 - [ ] Create boat attitude gauge widget
 - [x] Rework id="debug-panel" 
 - [x] Make Gear Popups with progress bar
