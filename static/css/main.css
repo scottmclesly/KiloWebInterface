@@ -3339,8 +3339,16 @@ html {
         font: var(--type-button-regular);
 
         cursor: pointer;
-        transition: opacity .2s, background-color .2s, color .2s;
+        transition: opacity .2s, background-color .2s, color .2s, transform .1s, var(--hover-transition);
         box-sizing: border-box;
+        }
+
+        .drawer-button:hover {
+        filter: brightness(var(--hover-brightness));
+        }
+
+        .drawer-button:active {
+        transform: scale(0.98);
         }
 
         .drawer-button.active {

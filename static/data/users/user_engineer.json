@@ -1,0 +1,15 @@
+{
+  "user_id": "user_engineer",
+  "role": 1,
+  "role_label": "Technician",
+  "expiry_date": "2026-12-31",
+  "preferences": {
+    "speed_units": 1,
+    "throttle_schema": 1,
+    "steering_schema": 0,
+    "current_view": 1,
+    "throttle_f_limit": 20,
+    "throttle_r_limit": 20,
+    "steering_limit": 100
+    }
+}

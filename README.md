@@ -169,6 +169,10 @@ KiloWebInterface/
 - [ ] Adapt to keyboard
 - [ ] Refractor options menu
 - [ ] Expose Gear shift delay timing
+- [ ] Create Tiling map layer style
+- [ ] Create IMU bubble
+- [ ] Create slider UI element
+- [ ] Create heading ribbon
 - [X] Create boat attitude gauge widget
 - [x] Rework id="debug-panel" 
 - [x] Make Gear Popups with progress bar

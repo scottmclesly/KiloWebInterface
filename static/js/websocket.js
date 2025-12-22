@@ -168,10 +168,25 @@ function handleIncomingMessage(evt) {
       for (let i = 0; i < 20; i++) {
         const key = `switch_${i}`;
         if (msg[key] !== undefined) {
-          const state = msg[key];
+          const state = Number(msg[key]);
+          if (!Number.isFinite(state)) continue;
           const group = document.querySelector(`[data-m20-bank="${m20_bank}"][data-m20-switch="${i}"]`);
           if (group) {
+            const isMomentary = (group.dataset.momentary === 'true') ||
+                                group.querySelector('button[data-momentary="true"]') !== null;
             group.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+            if (isMomentary) {
+              // Momentary controls shouldn't appear "pressed" when idle; only flash when non-zero.
+              if (state !== 0) {
+                const activeBtn = group.querySelector(`button[data-state="${state}"]`);
+                if (activeBtn) {
+                  activeBtn.classList.add('active');
+                  setTimeout(() => activeBtn.classList.remove('active'), 250);
+                }
+              }
+              continue;
+            }
+
             const activeBtn = group.querySelector(`button[data-state="${state}"]`);
             if (activeBtn) {
               activeBtn.classList.add('active');

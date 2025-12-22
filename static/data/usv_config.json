@@ -1,0 +1,30 @@
+{
+  "usv_base": {
+    "usv_id": 6,
+    "usv_name": "HP-1",
+    "fuel_capacity": 135,
+    "main_battery_stud": 10,
+    "maintenance": {
+      "last_maintenance": "2024-11-15",
+      "maintenance_cycle": 500
+    }
+  },
+  "usv_limits": {
+    "gear_shift_delay": 500,
+    "steering_angle": 35,
+    "max_rpm": 6000,
+    "lockout_timeout": 300
+  },
+  "ui_boat_definitions": {
+    "rows": [
+      { "row_label": "Engine", "row_icon": "/static/images/engine.svg", "ui_element_type": 1, "button_icon": "/static/images/engine-power.svg", "button_label": "Ignition", "action": { "type": "m20relay.set", "bank": 1, "switch": 0, "state": 0 }},
+      { "row_label": "Horn", "row_icon": "/static/images/engine.svg", "ui_element_type": 1, "button_icon": "/static/images/engine-power.svg", "button_label": "Horn", "action": { "type": "m20relay.set", "bank": 1, "switch": 0, "state": 0 }},
+      { "row_label": "Strobe", "row_icon": "/static/images/lamp-icon.svg", "ui_element_type": 2, "button_icon": "/static/images/lamp-icon.svg", "button_label": "Strobe", "action": { "type": "m20relay.set", "bank": 1, "switch": 9, "state": 0 }},
+      { "row_label": "Nav+Anchor Lights", "row_icon": "/static/images/lamp-icon.svg", "ui_element_type": 2, "action": { "type": "m20relay.set", "bank": 1, "switch": 2, "state": 0 }},
+      { "row_label": "", "ui_element_type": 4, "button_icon": "/static/images/blower.svg", "button_icon2":"/static/images/bilge.svg", "button_label": "Console Fan", "button_label2": "Bilge Pump", "action": { "type": "m20relay.set", "bank": 1, "switch": 3, "state": 0 }, "action2": { "type": "m20relay.set", "bank": 1, "switch": 7, "state": 0 }},
+      { "row_label": "", "ui_element_type": 4, "button_icon": "/static/images/lamp-icon.svg", "button_icon2":"/static/images/lamp-icon.svg", "button_label": "Engine Lts", "button_label2": "Flood Lights", "action": { "type": "m20relay.set", "bank": 1, "switch": 5, "state": 0 }, "action2": { "type": "m20relay.set", "bank": 1, "switch": 8, "state": 0 }},
+      { "row_label": "Helm", "row_label2": "AP status", "ui_element_type": 5,  "button_label": "Manual", "button_label2": "Flood Lights", "action": "open_helm_modal", "action2": "open_ap_modal" },      
+      { "row_label": "Trim Tab", "row_label2": "Anchor", "ui_element_type": 5,  "button_label": "Manual", "button_label2": "Flood Lights", "action": "open_trim_tab_modal", "action2": "open_anchor_modal" }      
+    ]
+  }
+}
