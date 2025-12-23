@@ -16,6 +16,7 @@ export const GAMEPAD_CONFIG = {
     throttleLimitPercent: 100, // legacy: absolute throttle command when stick is fully deflected (0–100)
     throttleForwardLimitPercent: 100, // forward throttle command at full deflection (0–100)
     throttleReverseLimitPercent: 100, // reverse throttle command at full deflection (0–100)
+    throttleOffsetPercent: 1, // minimum offset applied in forward/reverse to avoid 0% throttle (0–100)
     steeringLimitPercent: 100, // absolute steering command when stick is fully deflected (0–100)
     trimRate: 1, // percent-per-frame change when adjusting engine trim
     listingRate: 1, // percent-per-frame change when adjusting listing trim
@@ -268,6 +269,23 @@ function clampAxisToLimit(axis, value) {
     return clamp(safeValue, -bound, bound);
 }
 
+function applyThrottleOffset(throttle, gear) {
+    const offset = normalizePercent(GAMEPAD_CONFIG.throttleOffsetPercent, 0);
+    const safeThrottle = clampAxisToLimit('throttle', throttle);
+    if (!offset) return safeThrottle;
+    const { pos, neg } = getAxisLimitPair('throttle');
+
+    if (gear === 'F') {
+        const adjusted = Math.max(offset, Math.max(0, safeThrottle));
+        return clamp(adjusted, 0, pos);
+    }
+    if (gear === 'R') {
+        const adjusted = Math.max(offset, Math.abs(Math.min(0, safeThrottle)));
+        return -clamp(adjusted, 0, neg);
+    }
+    return safeThrottle;
+}
+
 function setRudderPointerRotation(pointerEl, angleDeg) {
     if (!pointerEl) return;
     const clampedAngle = clamp(angleDeg, -GAMEPAD_CONFIG.rudderMaxDegrees, GAMEPAD_CONFIG.rudderMaxDegrees);
@@ -439,6 +457,11 @@ function getDisplayedThrottleGear() {
 
 export function getThrottleGearState() {
     return getDisplayedThrottleGear();
+}
+
+export function getThrottleCommandWithOffset() {
+    const gear = getDisplayedThrottleGear();
+    return applyThrottleOffset(gamepadControlState.throttle, gear);
 }
 
 function triggerThrottleIndicatorRing(indicator) {

@@ -432,6 +432,7 @@ function playGifWithCrossfade(){
     setFieldValue('js-steering-deflection', gamepad?.rudderMaxDegrees);
     setFieldValue('js-throttle-forward-limit', gamepad?.throttleForwardLimitPercent ?? gamepad?.throttleLimitPercent ?? 100);
     setFieldValue('js-throttle-reverse-limit', gamepad?.throttleReverseLimitPercent ?? gamepad?.throttleLimitPercent ?? 100);
+    setFieldValue('js-throttle-offset', gamepad?.throttleOffsetPercent ?? 1);
     setFieldValue('js-gear-popup-duration', gamepad?.gearPopupDurationMs ?? GAMEPAD_CONFIG.gearPopupDurationMs);
     setFieldValue('js-steering-limit', gamepad?.steeringLimitPercent ?? 100);
 
@@ -463,12 +464,16 @@ function playGifWithCrossfade(){
 
     const throttleForwardLimit = readNumber('js-throttle-forward-limit', { min: 0, max: 100 });
     const throttleReverseLimit = readNumber('js-throttle-reverse-limit', { min: 0, max: 100 });
+    const throttleOffset = readNumber('js-throttle-offset', { min: 0, max: 100 });
     if (gamepad) {
       if (throttleForwardLimit !== null) {
         gamepad.throttleForwardLimitPercent = throttleForwardLimit;
       }
       if (throttleReverseLimit !== null) {
         gamepad.throttleReverseLimitPercent = throttleReverseLimit;
+      }
+      if (throttleOffset !== null) {
+        gamepad.throttleOffsetPercent = throttleOffset;
       }
       const forward = Math.max(0, Math.min(100, Math.round(gamepad.throttleForwardLimitPercent ?? 100)));
       const reverse = Math.max(0, Math.min(100, Math.round(gamepad.throttleReverseLimitPercent ?? 100)));

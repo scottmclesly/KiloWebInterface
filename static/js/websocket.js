@@ -6,6 +6,7 @@
 
 import {
     gamepadControlState,
+    getThrottleCommandWithOffset,
     getThrottleGearState,
     // updateThrottleUI, // We DO NOT call this from WS
     updateSteeringUI,
@@ -79,7 +80,7 @@ function startGamepadHeartbeat() {
 
       const message = {
         type: 'gamepad.set',
-        throttle: gamepadControlState.throttle,
+        throttle: getThrottleCommandWithOffset(),
         gear: getThrottleGearState(),
         steering: gamepadControlState.steering,
         engine_trim: gamepadControlState.engine_trim,

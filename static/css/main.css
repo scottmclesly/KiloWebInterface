@@ -6338,8 +6338,8 @@ transition: color .2s ease;
 /* ================= JOYSTICK MODAL ================= */
 
 #joystick-modal.info-modal-window {
-  width: 720px;
-  max-width: 95vw;
+  width: 840px;
+  max-width: 98vw;
 }
 
 #joystick-modal .modal-content {
@@ -6358,8 +6358,27 @@ transition: color .2s ease;
 #joystick-modal .joystick-settings-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
   gap: 12px;
+  align-items: start;
+}
+
+#joystick-modal .joystick-settings-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 980px) {
+  #joystick-modal .joystick-settings-grid {
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  #joystick-modal .joystick-settings-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 #joystick-modal .joystick-field {
