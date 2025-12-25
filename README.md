@@ -160,7 +160,7 @@ KiloWebInterface/
 - [x] Wire up oil temp gauge
 - [x] Wire up engine status page
 - [x] Create Tacktical Map View
-
+```
 
 ```
 ### To-Do Frontend MVP
@@ -190,7 +190,7 @@ KiloWebInterface/
 - [x] Make minimal size 1366 x 768, check other resolutions
 - [x] MODAL GAUGES PANEL, Voltage. Delete V duble
 - [x] Create Pi Status Widget
-
+```
 
 ```
 ### To-Do Extra Effort 
@@ -206,7 +206,11 @@ KiloWebInterface/
 - [ ] Configure animation in legal-modal, add kilo-logo.svg
 - [ ] Repaint the central boat picture
 - [ ] "Safety" label becomes unreadable on bright FPV background.
-
+- [x] Battery to be displayed on the left gauge 
+- [x] Fuel Tank Max Capacity
+- [x] Max Engine RPM
+- [x] Minutes of inactivity before forcing the app back to the splash screen
+```
 ```
 ### Parameters to expose in settings menu
 
@@ -217,7 +221,31 @@ KiloWebInterface/
 - [x] Craft Name, Pilots Callsign
 - [x] Joystick behaviour on throttle
 - [x] Joystick behaviour on steering
-- [x] Battery to be displayed on the left gauge 
-- [x] Fuel Tank Max Capacity
-- [x] Max Engine RPM
-- [x] Minutes of inactivity before forcing the app back to the splash screen
+```
+```
+### Cameras integration
+
+- [ ] RSTP to something we can display in UI
+- [ ] PTZ control protocol implementation
+- [ ] Multi camera hardware infrastructure
+- [ ] Camera URL Setup screen
+```
+```
+### Intersession data retantion. PIN hashing.
+
+- [ ] HTTPS deployment
+- [ ] Intersession backend data retention
+- [ ] USV Preferences retention
+- [ ] User preferenses retention
+- [ ] Session variables
+- [ ] PIN saltesd hashes
+```
+```
+### Map tieling integration
+
+- [ ] Bathymetry tiles
+- [ ] Reagional tiles
+- [ ] Misson file creation
+- [ ] Mission file upload
+- [ ] Millsil file playback
+- [ ] Styling geojson data
