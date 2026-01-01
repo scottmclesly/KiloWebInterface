@@ -167,11 +167,11 @@ KiloWebInterface/
 
 - [ ] Add Battery status dot path
 - [ ] Adapt to keyboard
-- [ ] Refractor options menu
-- [ ] Expose Gear shift delay timing
+- [X] Refractor options menu
+- [X] Expose Gear shift delay timing
 - [ ] Create Tiling map layer style
 - [ ] Create IMU bubble
-- [ ] Create slider UI element
+- [X] Create slider UI element
 - [ ] Create heading ribbon
 - [X] Create boat attitude gauge widget
 - [x] Rework id="debug-panel" 
@@ -225,7 +225,7 @@ KiloWebInterface/
 ```
 ### Cameras integration
 
-- [ ] RSTP to something we can display in UI
+- [X] RSTP to something we can display in UI
 - [ ] PTZ control protocol implementation
 - [ ] Multi camera hardware infrastructure
 - [ ] Camera URL Setup screen
