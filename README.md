@@ -129,10 +129,11 @@ KiloWebInterface/
 - [ ] Create PTZ Camera position and zoom feedback
 - [ ] Create heading ribbon for map view
 - [ ] Create attitude gauge
+- [ ] Create ZEN mode
 - [ ] Create a UI element that represents CAN bus activity
 - [ ] Create Electron standalone app
 - [ ] Packaging for deployment on a Raspberry Pi or container
-- [ ] Introduce gamepad input limits
+- [x] Introduce gamepad input limits
 - [X] Refractor Throttle Adress it being too twitchy on the lower range of travel, hard to set percicely, scaling is too agressive, introduce "inercia" limitation
 - [x] Make Steering twice slower
 - [x] Actual steering feedback gauge
@@ -165,6 +166,7 @@ KiloWebInterface/
 ```
 ### To-Do Frontend MVP
 
+- [ ] Gauge cluster for ZEN mode
 - [ ] Add Battery status dot path
 - [ ] Adapt to keyboard
 - [X] Refractor options menu
