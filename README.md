@@ -165,6 +165,7 @@ KiloWebInterface/
 
 ```
 ### To-Do Frontend MVP
+- [x] Create slider 
 
 - [ ] Gauge cluster for ZEN mode
 - [ ] Add Battery status dot path

@@ -121,7 +121,7 @@
 
         DELETE:
         color: rgba(0, 0, 0, 0.7);
-        color: rgb(120, 120, 120);
+        color: var(--color-light);
         color: #
 
 */
@@ -1304,7 +1304,7 @@ html {
 
     /* Update feedback effect */
     .boat-stat.updating .boat-stat__value {
-    text-shadow: 0 0 8px rgba(255,255,255,0.15);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--color-white) 15%, transparent);
     }
 
     /* Compact styling when embedded in the left gauges column */
@@ -1374,25 +1374,25 @@ html {
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background-color: dodgerblue;
+            background-color: var(--gauge-blue);
             animation: pulse-connection 2s infinite;
         }
         @keyframes pulse-connection {
             0% { 
-                box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+                box-shadow: 0 0 5px var(--gauge-blue);
                 transform: scale(1);
             }
             50% { 
-                box-shadow: 0 0 25px rgba(52, 152, 219, 1);
+                box-shadow: 0 0 25px var(--gauge-blue);
                 transform: scale(1.1);
             }
             100% { 
-                box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+                box-shadow: 0 0 5px var(--gauge-blue);
                 transform: scale(1);
             }
         }
         .connection-indicator.disconnected {
-            background-color: red;
+            background-color: var(--gauge-red);
             animation: none;
         }
         .status-text {
@@ -1402,10 +1402,10 @@ html {
 
     /* Debug panel titles */
         body.connected .debug-box h3 {
-            color: dodgerblue;
+            color: var(--gauge-blue);
         }
         body.disconnected .debug-box h3 {
-            color: red;
+            color: var(--gauge-red);
         }
 
     /* Debug panel */
@@ -1479,7 +1479,7 @@ html {
         }
         .options-icon:hover {
             transform: scale(1.1);
-            filter: drop-shadow(0 0 8px white);
+            filter: drop-shadow(0 0 8px var(--color-white));
         } 
 
 
@@ -1495,7 +1495,7 @@ html {
 
         }
         .boat-image:hover {
-            filter: drop-shadow(0 0 8px rgb(100, 100, 100));
+            filter: drop-shadow(0 0 8px var(--color-light));
         }
         
 
@@ -1508,10 +1508,10 @@ html {
         body.editing-mode .control-button button {
             background-color:  var(--text-inactive);
             border: 2px dashed var(--color-white);
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+            box-shadow: inset 0 0 10px color-mix(in srgb, var(--color-black) 30%, transparent);
         }
         body.editing-mode .control-button button:hover {
-            box-shadow: 0 0 10px 2px rgb(100, 100, 100);
+            box-shadow: 0 0 10px 2px var(--color-light);
         }
         body.editing-mode .safety-cap {
             pointer-events: none;
@@ -1538,7 +1538,7 @@ html {
             padding: 20px;
             width: 400px;
             z-index: 3101;
-            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            box-shadow: 0 0 20px color-mix(in srgb, var(--color-black) 50%, transparent);
         }
         #edit-modal-container {
             position: fixed;
@@ -1566,7 +1566,7 @@ html {
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.8); /* match global backdrops */
+            background: color-mix(in srgb, var(--color-black) 80%, transparent); /* match global backdrops */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1677,7 +1677,7 @@ html {
         }
         .editor-preview-button:hover .editor-button-icon {
             filter: none; /* Shows original white icon on hover */
-            filter: drop-shadow(0 0 10px rgb(120, 120, 120));
+            filter: drop-shadow(0 0 10px var(--color-light));
         }
         .editor-icon-picker-modal {
             position: fixed;
@@ -1708,7 +1708,7 @@ html {
         .editor-icon-grid img:hover {
             filter: none;
             transform: scale(1.05);
-            filter: drop-shadow(0 0 10px rgb(120, 120, 120));
+            filter: drop-shadow(0 0 10px var(--color-light));
         }
         .editor-button-icon {
             transition: filter 0.2s ease, transform 0.2s ease;
@@ -1717,7 +1717,7 @@ html {
             filter: none;
         }
         .editor-preview-button:hover .editor-button-icon.icon-selected {
-            filter: drop-shadow(0 0 10px rgb(120, 120, 120));
+            filter: drop-shadow(0 0 10px var(--color-light));
             transform: scale(1.05);
         }
 
@@ -1737,8 +1737,8 @@ html {
             justify-content: center;
             align-items: center;
             font: var(--type-caption-mono-small);
-            color: rgba(0, 0, 0, 0.7);
-            text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.4);
+            color: color-mix(in srgb, var(--color-black) 70%, transparent);
+            text-shadow: 1px 1px 0 color-mix(in srgb, var(--color-white) 40%, transparent);
             pointer-events: none;
         }
         .editor-no-safety-cap {
@@ -2371,8 +2371,8 @@ html {
         z-index: 10;
         }
         .trim-thumb:hover {
-        filter: drop-shadow(0 0 8px rgb(100, 100, 100));
-        background: radial-gradient(ellipse 50% 50% at 50% 50%, #a8a8a8 0%, #848484 100%);
+        filter: drop-shadow(0 0 8px var(--color-light));
+        background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--color-light) 0%, var(--button-active) 100%);
         }
         /* Thumb SLIDER */
         .trim-slider-overlay {
@@ -2456,7 +2456,7 @@ html {
         display: none;
         }
         footer.screen-footer {
-        background: #111;
+        background: var(--color-black);
         padding: 10px;
         text-align: center;
         }
@@ -2793,7 +2793,7 @@ html {
     stroke-dashoffset: calc(-1 * var(--S));
     transform-origin: 50% 50%;
     transform: rotate(-90deg);
-    filter: drop-shadow(0 0 6px rgba(171,171,171,0.45));
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-light) 45%, transparent));
     }
     #throttle-indicator .throttle-ring.animate{
     animation: startPowerJitter var(--throttle-ring-fill-ms,1200ms) ease-in-out;
@@ -3086,7 +3086,7 @@ html {
         .kill-all-btn:active {
         background-color: var(--active-yellow);
         transform: translateY(1px);
-        box-shadow: 0 1px 0 rgba(246, 255, 127, 0.1) inset, 0 4px 10px rgba(0,0,0,.5);
+        box-shadow: 0 1px 0 color-mix(in srgb, var(--active-yellow) 10%, transparent) inset, 0 4px 10px color-mix(in srgb, var(--color-black) 50%, transparent);
         }
 
         
@@ -3204,9 +3204,9 @@ html {
 
         /* Chrome/Safari/Edge */
         .drawer-content::-webkit-scrollbar { width: 8px; }
-        .drawer-content::-webkit-scrollbar-track { background: var(--color-tech); }
-        .drawer-content::-webkit-scrollbar-thumb { background: var(--gauge-red); border-radius: 4px; }
-        .drawer-content::-webkit-scrollbar-thumb:hover { background: var(--gauge-green); }
+        .drawer-content::-webkit-scrollbar-track { background: var(--color-drawer-inactive-bg); }
+        .drawer-content::-webkit-scrollbar-thumb { background: var(--button-inactive); border-radius: 4px; }
+        .drawer-content::-webkit-scrollbar-thumb:hover { background: var(--button-active); }
         /* Firefox */
         .drawer-content { 
         scrollbar-color:  var(--button-inactive)  var(--color-drawer-bg); /* thumb track */
@@ -3373,6 +3373,12 @@ html {
         gap: 10px;
         }
 
+        .slider-display-row {
+        display: grid;
+        grid-template-columns: 16fr 6fr 1fr; /* two equal columns */
+        gap: 10px;
+        }
+
         /* Container for two half-width buttons stacked vertically */
         .button-half-block {
         display: flex;
@@ -3425,7 +3431,7 @@ html {
             /* Hover/pressed */
             /* Blue glow on hover */
             .battery-engine-status:hover {
-                background: #808080;
+                background: var(--color-light);
             }
 
             .battery-engine-status:active { transform: scale(0.98); }
@@ -3451,7 +3457,7 @@ html {
                 display: flex; 
                 align-items: center; 
                 border-radius: 6px;
-                box-shadow: 0 0 10px rgba(255, 255, 255, 0.253);
+                box-shadow: 0 0 10px color-mix(in srgb, var(--color-white) 25%, transparent);
                 justify-content: space-between; }
 
             .battery-engine-status[data-state="3"] .state-three { 
@@ -3474,7 +3480,7 @@ html {
 
             /* Hover effect on halves */
             .battery-engine-status .half:hover {
-                background: rgba(255,255,255,0.1);
+                background: var(--button-selected);
             }
 
             /* Hover effect on halves */
@@ -3501,6 +3507,220 @@ html {
             /* Your existing hover on the half */
             .battery-engine-status .half-off:hover {
             border-radius: 6px 0 0 6px; /* keep your corner change */
+            background: var(--button-inactive);
+            }
+
+
+
+
+
+
+
+
+
+
+            /* Hover effect on halves */
+            .battery-engine-status .half-start:hover {
+            border-radius: 0 6px 6px 0;
+            background: var(--active-yellow);
+            }
+
+            /* Pressed effect */
+            .battery-engine-status .half:active {
+            transform: scale(0.97);
+            }
+
+
+            .battery-engine-status .divider {
+            width: 1px;
+            height: 24px;
+            background: var(--color-white);
+            opacity:1;
+            }
+
+            /* Icon + label */
+            .battery-engine-status .button-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            filter: brightness(0) invert(1);   /* white */
+            transition: filter 0.2s;
+            }
+            .battery-engine-status .battery-engine-label {
+            color: var(--color-white);
+            transition: color 0.2s;
+            }
+
+            /* Ensure label stays white in all states (can be tuned per state if needed) */
+            .battery-engine-status[data-state="2"] .battery-engine-label,
+            .battery-engine-status[data-state="3"] .battery-engine-label {
+            color: var(--color-white);
+            }
+
+            /* --- state backgrounds --- */
+            .battery-engine-status[data-state="1"] { background: var(--button-active); } /* single (gray) */
+            .battery-engine-status[data-state="2"] { background: var(--color-light); } /* split */
+            .battery-engine-status[data-state="3"] { background: var(--color-light);   
+                animation: blue-pulse 2.2s ease-in-out infinite; /* smooth, even pulse */
+            } 
+
+  
+            /* Keyframes: keep color, change blur/intensity slightly */
+            @keyframes blue-pulse {
+            0%, 100% { box-shadow: 0 0 8px color-mix(in srgb, var(--color-white) 35%, transparent); } /* base */
+            50%      { box-shadow: 0 0 14px color-mix(in srgb, var(--color-white) 75%, transparent); } /* brighter */
+            }
+
+            /* Respect reduced motion */
+            @media (prefers-reduced-motion: reduce) {
+            .battery-engine-status:hover { animation: none; box-shadow: 0 0 10px color-mix(in srgb, var(--color-white) 55%, transparent); }
+            }
+
+
+            /* --- hover per state (place AFTER the rules above) --- */
+            .battery-engine-status[data-state="1"]:hover { 
+            background: var(--button-active);          /* darker gray on hover */
+            box-shadow: 0 0 14px color-mix(in srgb, var(--color-white) 15%, transparent);
+            }
+
+            .battery-engine-status[data-state="3"]:hover { 
+            background: var(--color-light);          /* slightly darker green on hover */
+            }
+
+            /* Ensure label can host an overlay */
+            .battery-engine-status .battery-engine-label{
+            position: relative;      /* create containing block for ::after */
+            display: inline-block;   /* stable overlay box */
+            }
+
+            /* On hover: hide original text and show replacement */
+            .battery-engine-status[data-state="3"]:hover .battery-engine-label{
+            color: transparent;      /* hide original string */
+            }
+            .battery-engine-status[data-state="3"]:hover .battery-engine-label::after{
+            content: "Stop Engine";  /* replacement text */
+            position: absolute;
+            inset: 0;                /* fill the label box */
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-white);             /* choose text color for green bg */
+            pointer-events: none;    /* keep hover on the parent */
+            }
+
+
+            /* pressed is fine to keep generic */
+            .battery-engine-status:active { transform: scale(0.98); }
+
+
+        
+
+
+
+            /* TAB 1: Engine Status Ignition, Off | Start, Engine Kill */
+
+            /* Base button */
+            .battery-engine-status {
+                position: relative;
+                height: 48px;
+                padding: 2px;
+                background: var(--button-inactive);    /* default = state 1 */
+                border: none;
+                border-radius: 6px;
+                display: flex;
+                align-items: center;    /* center icon+text vertically */
+                justify-content: center;/* center content horizontally */
+                gap: 8px;
+
+
+                font: var(--type-button-bold);
+                letter-spacing: 0.5px;
+                color: var(--color-white);
+
+                cursor: pointer;
+                transition: background 0.2s, transform 0.1s, color 0.2s;
+                box-sizing: border-box;
+            }
+
+            /* Hover/pressed */
+            /* Blue glow on hover */
+            .battery-engine-status:hover {
+                background: var(--button-selected);
+            }
+
+            .battery-engine-status:active { transform: scale(0.98); }
+
+
+            /* Hide all states by default */
+            .battery-engine-status .state-one,
+            .battery-engine-status .state-two,
+            .battery-engine-status .state-three {
+                display: none;
+                width: 100%;
+                height: 100%;
+            }
+
+            /* Show only the state that matches data-state */
+            .battery-engine-status[data-state="1"] .state-one   { 
+                display: flex; 
+                align-items: center; 
+                justify-content: center; 
+                gap: 8px; }
+
+            .battery-engine-status[data-state="2"] .state-two   { 
+                display: flex; 
+                align-items: center; 
+                border-radius: 6px;
+                box-shadow: 0 0 10px color-mix(in srgb, var(--color-white) 25%, transparent);
+                justify-content: space-between; }
+
+            .battery-engine-status[data-state="3"] .state-three { 
+                display: flex; 
+                align-items: center; 
+                justify-content: center; 
+                gap: 8px; }
+
+            /* Split layout (state 2) */
+            .battery-engine-status .half {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                height: 100%;
+                transition: background 0.2s, transform 0.1s;
+                cursor: pointer; /* make it clickable */
+            }
+
+            /* Hover effect on halves */
+            .battery-engine-status .half:hover {
+                background: color-mix(in srgb, var(--color-white) 10%, transparent);
+            }
+
+            /* Hover effect on halves */
+            .battery-engine-status .half-off:hover {
+                border-radius: 6px 0 0 6px;
+            }
+
+
+
+
+
+
+            /* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*/
+
+            /* On hover of the left half, remove the parent's glow */
+            /* Requires :has() support */
+            .battery-engine-status[data-state="2"] .state-two {
+            transition: box-shadow .2s ease; /* smoother toggle */
+            }
+            .battery-engine-status[data-state="2"] .state-two:has(.half-off:hover) {
+            box-shadow: none; /* hide glow while hovering .half-off */
+            }
+
+            /* Your existing hover on the half */
+            .battery-engine-status .half-off:hover {
+            border-radius: 6px 0 0 6px;
             }
 
 
@@ -3550,245 +3770,33 @@ html {
             }
 
             /* --- state backgrounds --- */
-            .battery-engine-status[data-state="1"] { background:#606060; } /* single (gray) */
-            .battery-engine-status[data-state="2"] { background:#909090; } /* split */
-            .battery-engine-status[data-state="3"] { background:#bbbbbb;   
+            .battery-engine-status[data-state="1"] { background: var(--button-inactive); } /* single (gray) */
+            .battery-engine-status[data-state="2"] { background: var(--button-selected); } /* split */
+            .battery-engine-status[data-state="3"] { background: var(--button-active);   
                 animation: blue-pulse 2.2s ease-in-out infinite; /* smooth, even pulse */
             } 
 
   
             /* Keyframes: keep color, change blur/intensity slightly */
             @keyframes blue-pulse {
-            0%, 100% { box-shadow: 0 0 8px rgba(255, 255, 255, 0.35); } /* base */
-            50%      { box-shadow: 0 0 14px rgba(255, 255, 255, 0.75); } /* brighter */
+            0%, 100% { box-shadow: 0 0 8px color-mix(in srgb, var(--color-white) 35%, transparent); } /* base */
+            50%      { box-shadow: 0 0 14px color-mix(in srgb, var(--color-white) 75%, transparent); } /* brighter */
             }
 
             /* Respect reduced motion */
             @media (prefers-reduced-motion: reduce) {
-            .battery-engine-status:hover { animation: none; box-shadow: 0 0 10px rgba(255, 255, 255, 0.55); }
+            .battery-engine-status:hover { animation: none; box-shadow: 0 0 10px color-mix(in srgb, var(--color-white) 55%, transparent); }
             }
 
 
             /* --- hover per state (place AFTER the rules above) --- */
             .battery-engine-status[data-state="1"]:hover { 
-            background: var(--button-active);          /* darker gray on hover */
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.15);
+            background: var(--button-selected);          /* darker gray on hover */
+            box-shadow: 0 0 14px color-mix(in srgb, var(--color-white) 15%, transparent);
             }
 
             .battery-engine-status[data-state="3"]:hover { 
-            background:#909090;          /* slightly darker green on hover */
-            }
-
-            /* Ensure label can host an overlay */
-            .battery-engine-status .battery-engine-label{
-            position: relative;      /* create containing block for ::after */
-            display: inline-block;   /* stable overlay box */
-            }
-
-            /* On hover: hide original text and show replacement */
-            .battery-engine-status[data-state="3"]:hover .battery-engine-label{
-            color: transparent;      /* hide original string */
-            }
-            .battery-engine-status[data-state="3"]:hover .battery-engine-label::after{
-            content: "Stop Engine";  /* replacement text */
-            position: absolute;
-            inset: 0;                /* fill the label box */
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--color-white);             /* choose text color for green bg */
-            pointer-events: none;    /* keep hover on the parent */
-            }
-
-
-            /* pressed is fine to keep generic */
-            .battery-engine-status:active { transform: scale(0.98); }
-
-
-        
-
-
-
-            /* TAB 1: Engine Status Ignition, Off | Start, Engine Kill */
-
-            /* Base button */
-            .battery-engine-status {
-                position: relative;
-                height: 48px;
-                padding: 2px;
-                background: #303030;    /* default = state 1 */
-                border: none;
-                border-radius: 6px;
-                display: flex;
-                align-items: center;    /* center icon+text vertically */
-                justify-content: center;/* center content horizontally */
-                gap: 8px;
-
-
-                font: var(--type-button-bold);
-                letter-spacing: 0.5px;
-                color: #fff;
-
-                cursor: pointer;
-                transition: background 0.2s, transform 0.1s, color 0.2s;
-                box-sizing: border-box;
-            }
-
-            /* Hover/pressed */
-            /* Blue glow on hover */
-            .battery-engine-status:hover {
-                background: #808080;
-            }
-
-            .battery-engine-status:active { transform: scale(0.98); }
-
-
-            /* Hide all states by default */
-            .battery-engine-status .state-one,
-            .battery-engine-status .state-two,
-            .battery-engine-status .state-three {
-                display: none;
-                width: 100%;
-                height: 100%;
-            }
-
-            /* Show only the state that matches data-state */
-            .battery-engine-status[data-state="1"] .state-one   { 
-                display: flex; 
-                align-items: center; 
-                justify-content: center; 
-                gap: 8px; }
-
-            .battery-engine-status[data-state="2"] .state-two   { 
-                display: flex; 
-                align-items: center; 
-                border-radius: 6px;
-                box-shadow: 0 0 10px rgba(255, 255, 255, 0.253);
-                justify-content: space-between; }
-
-            .battery-engine-status[data-state="3"] .state-three { 
-                display: flex; 
-                align-items: center; 
-                justify-content: center; 
-                gap: 8px; }
-
-            /* Split layout (state 2) */
-            .battery-engine-status .half {
-                flex: 1;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-                height: 100%;
-                transition: background 0.2s, transform 0.1s;
-                cursor: pointer; /* make it clickable */
-            }
-
-            /* Hover effect on halves */
-            .battery-engine-status .half:hover {
-                background: rgba(255,255,255,0.1);
-            }
-
-            /* Hover effect on halves */
-            .battery-engine-status .half-off:hover {
-                border-radius: 6px 0 0 6px;
-            }
-
-
-
-
-
-
-            /* !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*/
-
-            /* On hover of the left half, remove the parent's glow */
-            /* Requires :has() support */
-            .battery-engine-status[data-state="2"] .state-two {
-            transition: box-shadow .2s ease; /* smoother toggle */
-            }
-            .battery-engine-status[data-state="2"] .state-two:has(.half-off:hover) {
-            box-shadow: none; /* hide glow while hovering .half-off */
-            }
-
-            /* Your existing hover on the half */
-            .battery-engine-status .half-off:hover {
-            border-radius: 6px 0 0 6px; /* keep your corner change */
-            }
-
-
-
-
-
-
-
-
-
-
-            /* Hover effect on halves */
-            .battery-engine-status .half-start:hover {
-            border-radius: 0 6px 6px 0;
-            }
-
-            /* Pressed effect */
-            .battery-engine-status .half:active {
-            transform: scale(0.97);
-            }
-
-
-            .battery-engine-status .divider {
-            width: 1px;
-            height: 24px;
-            background: #fff;
-            opacity:1;
-            }
-
-            /* Icon + label */
-            .battery-engine-status .button-icon {
-            width: 24px;
-            height: 24px;
-            flex-shrink: 0;
-            filter: brightness(0) invert(1);   /* white */
-            transition: filter 0.2s;
-            }
-            .battery-engine-status .battery-engine-label {
-            color: #fff;
-            transition: color 0.2s;
-            }
-
-            /* Ensure label stays white in all states (can be tuned per state if needed) */
-            .battery-engine-status[data-state="2"] .battery-engine-label,
-            .battery-engine-status[data-state="3"] .battery-engine-label {
-            color: #fff;
-            }
-
-            /* --- state backgrounds --- */
-            .battery-engine-status[data-state="1"] { background:#606060; } /* single (gray) */
-            .battery-engine-status[data-state="2"] { background:#909090; } /* split */
-            .battery-engine-status[data-state="3"] { background:#bbbbbb;   
-                animation: blue-pulse 2.2s ease-in-out infinite; /* smooth, even pulse */
-            } 
-
-  
-            /* Keyframes: keep color, change blur/intensity slightly */
-            @keyframes blue-pulse {
-            0%, 100% { box-shadow: 0 0 8px rgba(255, 255, 255, 0.35); } /* base */
-            50%      { box-shadow: 0 0 14px rgba(255, 255, 255, 0.75); } /* brighter */
-            }
-
-            /* Respect reduced motion */
-            @media (prefers-reduced-motion: reduce) {
-            .battery-engine-status:hover { animation: none; box-shadow: 0 0 10px rgba(255, 255, 255, 0.55); }
-            }
-
-
-            /* --- hover per state (place AFTER the rules above) --- */
-            .battery-engine-status[data-state="1"]:hover { 
-            background:#707070;          /* darker gray on hover */
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.15);
-            }
-
-            .battery-engine-status[data-state="3"]:hover { 
-            background:#909090;          /* slightly darker green on hover */
+            background: var(--button-selected);          /* slightly darker green on hover */
             }
 
             /* Ensure label can host an overlay */
@@ -3836,13 +3844,13 @@ html {
             #start-loader.show{ opacity: 1; }
 
             /* Fullscreen slot */
-            #start-loader .loader-slot{
-            width: 100vw; height: 100vh;
-            display: grid; place-items: center;
-            background: rgba(0, 0, 0, 0.6);
-            font: 600 18px/1.2 Inter, system-ui, sans-serif;
-            color: var(--color-white); text-transform: uppercase; letter-spacing: .08em;
-            }
+        #start-loader .loader-slot{
+        width: 100vw; height: 100vh;
+        display: grid; place-items: center;
+        background: color-mix(in srgb, var(--color-black) 60%, transparent);
+        font: 600 18px/1.2 Inter, system-ui, sans-serif;
+        color: var(--color-white); text-transform: uppercase; letter-spacing: .08em;
+        }
 
             /* (optional) background pulse – remove if you don't use it */
             #start-loader.show .loader-slot{
@@ -3877,10 +3885,10 @@ html {
             }
 
             /* Progress arc (pathLength=1), starts at 1 o’clock, jerky fill with easing */
-            .start-power__progress{
-            --C: 1;
-            --S: var(--start-frac, 0.0833333);    /* 30°/360 */
-            --ARC: var(--sweep-frac, 0.8333333);  /* 300°/360 */
+        .start-power__progress{
+        --C: 1;
+        --S: var(--start-frac, 0.0833333);    /* 30°/360 */
+        --ARC: var(--sweep-frac, 0.8333333);  /* 300°/360 */
 
             fill: none;
             stroke: var(--color-white);
@@ -3894,8 +3902,8 @@ html {
 
             /* last chosen timing: cubic-bezier(.42,0,.58,1) */
             animation: startPowerFillJerk var(--fill-ms,2000ms) cubic-bezier(.42,0,.58,1) forwards;
-            filter: drop-shadow(0 0 6px rgba(171,171,171,0.45));
-            }
+        filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-light) 45%, transparent));
+        }
 
             /* Jerky/stuttered growth */
             @keyframes startPowerFillJerk{
@@ -3941,7 +3949,7 @@ html {
             }
             .start-power.is-filled .start-power__line{
             animation: startPowerLine var(--line-ms,1000ms) ease forwards;
-            filter: drop-shadow(0 0 8px rgba(115,115,115,0.65));
+            filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-light) 65%, transparent));
             }
             @keyframes startPowerLine{ from{opacity:0} to{opacity:1} }
 
@@ -4617,6 +4625,27 @@ html {
             color: var(--color-white);                /* make text visible */
             }
 
+            .slider-display { 
+            display: flex;
+            justify-content: center;    /* center horizontally */
+            align-items: center;        /* align icon and text vertically in the middle */
+            line-height: 1;             /* consistent vertical alignment */
+            width: 100%;
+            box-sizing: border-box;
+            }
+
+            .drawer-slider-display { 
+            display: flex;
+            justify-content: center;    /* center horizontally */
+            align-items: center;        /* align icon and text vertically in the middle */
+            gap: 8px;                   /* space between icon and text */
+            background:  var(--color-black);
+            border-radius: 6px;
+            line-height: 1;             /* consistent vertical alignment */
+            width: 100%;
+            box-sizing: border-box;
+            }
+
             .drawer-display .display-icon {
             width: 24px;
             height: 24px;
@@ -4694,7 +4723,7 @@ html {
             transform-origin: top center;
             transition: transform 0.3s ease-out;
             box-shadow: inset 0 0 0 2px var(--inactive-yellow),
-                        0 4px 8px rgba(0, 0, 0, 0.4);
+                        0 4px 8px color-mix(in srgb, var(--color-black) 40%, transparent);
             cursor: pointer;
             display: flex;
             justify-content: center;
@@ -4711,7 +4740,7 @@ html {
         .safety-cap:hover {
             box-shadow:
                 inset 0 0 0 2px var(--inactive-yellow),
-                0 0 10px 2px rgb(90, 90, 90);
+                0 0 10px 2px var(--color-light);
         }
 
         .safety-cap img {
@@ -4819,7 +4848,7 @@ html {
         .control-button button.armed:hover,
         .control-button button.active:hover,
         .control-button button.on:hover {
-        box-shadow: 0 0 10px 2px rgb(100, 100, 100);
+        box-shadow: 0 0 10px 2px var(--color-light);
         }
 
         /* Button label (reduced) */
@@ -4827,7 +4856,7 @@ html {
         margin-top: 6px;         /* was 8px */
         color: var(--color-white);
         text-align: center;
-        font: var(--type-button-regular);
+        font: var(--type-h4);
         letter-spacing: 0.5px;     /* technical look */
         line-height: 18px; /* e.g., 16px for compact but readable lines */
 
@@ -5211,7 +5240,7 @@ html {
             .mission-pleer .mission-waypoint{
             position: absolute; top: 50%;
             width: 12px; height: 12px; border-radius: 50%;
-            background: #d9d9d9;
+            background: var(--color-light);
             transform: translate(-50%, -50%);
             box-shadow: inset 0 0 0 2px  var(--button-inactive);
 
@@ -5878,7 +5907,7 @@ html {
         .coach-mask {
         position: absolute;
         inset: 0;
-        background: var(--color-black-hover, #000);
+        background: var(--color-black-hover);
         opacity: 0.7;
         /* The hole is made via CSS variables set from JS */
         -webkit-mask:
@@ -6606,7 +6635,131 @@ transition: color .2s ease;
 
 
 
+/* Horizontal Slider */
+
+
+.horizontal-slider {
+  font: var(--type-button-regular);
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 1.55em 0 0;
+  background: transparent;
+}
+
+.horizontal-slider__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "track track"
+    "min   max";
+  align-items: center;
+  row-gap: 0.5em;
+  width: 100%;
+}
+
+.horizontal-slider__min,
+.horizontal-slider__max {
+  font: var(--type-caption-regular);
+  color: var(--color-light);
+  white-space: nowrap;
+}
+
+.horizontal-slider__min {
+  grid-area: min;
+  justify-self: start;
+}
+
+.horizontal-slider__max {
+  grid-area: max;
+  justify-self: end;
+  text-align: right;
+}
+
+.horizontal-slider__track {
+  grid-area: track;
+  position: relative;
+  height: 0.55em;
+  border-radius: 999px;
+  background: var(--button-inactive);
+  box-shadow: inset 0 0 0 1px var(--color-drawer-bg);
+}
+
+.horizontal-slider__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: var(--button-active);
+  border-radius: inherit;
+}
+
+.horizontal-slider__range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 0.55em;
+  background: transparent;
+  position: relative;
+  z-index: 2;
+  margin: 0;
+}
+
+.horizontal-slider__range::-webkit-slider-runnable-track {
+  height: 0.55em;
+  background: transparent;
+}
+
+.horizontal-slider__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: var(--button-active);
+  border: 2px solid var(--color-drawer-bg);
+  margin-top: calc((0.55em - 1.6em) / 2);
+  cursor: pointer;
+  transition: var(--hover-transition);
+}
+
+.horizontal-slider__range::-moz-range-track {
+  height: 0.55em;
+  background: transparent;
+}
+
+.horizontal-slider__range::-moz-range-thumb {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: var(--button-active);
+  border: 2px solid var(--color-drawer-bg);
+  cursor: pointer;
+}
+.horizontal-slider__range::-webkit-slider-thumb {
+  transform: translateY(-7px);
+}
+
+.horizontal-slider__range::-moz-range-thumb {
+  transform: translateY(-7px);
+}
+
+.horizontal-slider__bubble {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -15%);
+  background: var(--color-black);
+  color: var(--color-white);
+  padding: 0.25em 0.55em;
+  border-radius: 6px;
+  font: var(--type-caption-mono-regular);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+
+
+
+
         /* MAGENTA / ERROR / BORDER / TECH TEST COLOR*/
     * {
-    outline: 1px dashed rgba(181, 90, 169, 0);
+    outline: 1px dashed color-mix(in srgb, var(--color-tech) 0%, transparent);
     }
