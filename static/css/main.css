@@ -3128,7 +3128,7 @@ html {
 
         .zen-gauge__main {
         position: relative;
-        width: var(--zen-main-size, 200px);
+        width: var(--zen-main-size, 180px);
         aspect-ratio: 1 / 1;
         display: flex;
         align-items: center;
@@ -3146,7 +3146,7 @@ html {
         flex-direction: column;
         align-items: center;
         gap: 4px;
-        --zen-throttle-height: 120px;
+        --zen-throttle-height: calc(var(--zen-main-size, 160px) * 0.8);
         }
 
         .zen-icon {
@@ -3232,6 +3232,7 @@ html {
         align-items: flex-start;
         gap: 6px;
         text-align: left;
+        transform: translateY(-8px);
         }
 
         .zen-gauge-main-metric {
