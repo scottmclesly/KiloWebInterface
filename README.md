@@ -167,7 +167,7 @@ KiloWebInterface/
 ### To-Do Frontend MVP
 - [x] Create slider 
 
-- [ ] Gauge cluster for ZEN mode
+- [ ] Gauge cluster for ZEN mode (in progress)
 - [ ] Add Battery status dot path
 - [ ] Adapt to keyboard
 - [X] Refractor options menu

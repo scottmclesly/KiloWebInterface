@@ -157,6 +157,7 @@
                     <div class="status-text">HP-1 ↗️ 48° 10m/s [00:00:00] Buoy Release Safety Designated</div>
                 </div>
                 <div class="options-icons">
+                    <img alt="Zen-gauge" class="options-icon" src="/static/images/zen-gauge-icon.svg"/>
                     <img alt="Settings" class="options-icon" src="/static/images/edit.svg"/>
                     <img alt="Joystick" class="options-icon" id="joystick-trigger" src="/static/images/joystick-settings-icon.svg"/>
                     <img alt="Help" class="options-icon" id="help-trigger" src="/static/images/help.svg"/>
@@ -195,8 +196,8 @@
             <!-- BOAT -->
             <img class="boat-image" onclick="openTrimModal()" src="/static/images/kilo.svg" style="cursor: pointer;"/>
 
+            <!-- Rudder Angle Indicator -->
             <div class="group-container" id="rudder-trim-gauges">
-                <!-- Rudder Angle Indicator -->
                 <div class="rudder-gauge">
                     <svg 
                         xmlns="http://www.w3.org/2000/svg" 
@@ -528,155 +529,152 @@
             <div class="loader-slot" role="img" aria-label="Starting…">STARTING…</div>
         </div>
 
-
-        
         <!-- MODAL GAUGES PANEL -->
         <div class="gauges-button-panel">
   
-                <div class="gauges-panel">
+            <!-- GAUGES PANEL -->
+            <div class="gauges-panel">
 
-                    <!-- Active Helm Gauge -->
-                    <div class="active-helm-gauge gauge-block" id="active-helm-gauge">
-                        <img src="/static/images/helm-icon.svg" alt="Rudder Icon" class="gauge-icon">
-                        <div class="gauge-label" id="helm-gauge-label">Active Helm</div>
-                        <div class="gauge-value" id="helm-gauge-value">Main</div>
-                    </div>
+                <!-- Active Helm Gauge -->
+                <div class="active-helm-gauge gauge-block" id="active-helm-gauge">
+                    <img src="/static/images/helm-icon.svg" alt="Rudder Icon" class="gauge-icon">
+                    <div class="gauge-label" id="helm-gauge-label">Active Helm</div>
+                    <div class="gauge-value" id="helm-gauge-value">Main</div>
+                </div>
 
-                    <!-- AP Status Gauge -->
-                    <div class="ap-status-gauge gauge-block" id="ap-status-gauge">
-                        <img src="/static/images/autopilot-icon.svg" alt="AP Status Icon" class="gauge-icon">
-                        <div class="gauge-label" id="ap-gauge-label">AP status</div>
-                        <div class="gauge-value" id="ap_mode">Mission</div>
-                    </div>
+                <!-- AP Status Gauge -->
+                <div class="ap-status-gauge gauge-block" id="ap-status-gauge">
+                    <img src="/static/images/autopilot-icon.svg" alt="AP Status Icon" class="gauge-icon">
+                    <div class="gauge-label" id="ap-gauge-label">AP status</div>
+                    <div class="gauge-value" id="ap_mode">Mission</div>
+                </div>
 
-                    <!-- Speed / Avg Gauge -->
-                    <div class="speed-avg-gauge gauge-block" id="speed-avg-gauge">
-                        <div class="speed-avg-gauge gauge-block" style="--pct: 39%;">
-                            <!-- icon -->
-                            <img src="/static/images/speed.svg" alt="Speed Icon" class="gauge-icon">
+                <!-- Speed / Avg Gauge -->
+                <div class="speed-avg-gauge gauge-block" id="speed-avg-gauge">
+                    <div class="speed-avg-gauge gauge-block" style="--pct: 39%;">
+                        <!-- icon -->
+                        <img src="/static/images/speed.svg" alt="Speed Icon" class="gauge-icon">
 
-                            <!-- Speed -->
-                            <div class="gauge-line" id="speed-gauge-line">
-                                <span class="value value-lg" id="groundspeed_ms">8.6</span>
-                                <span class="unit unit-lg" id="speed-gauge-unit">m/s</span>
-                            </div>
-
-                            <!-- gauge bar -->
-                            <div class="mini-gauge" id="gauge-speed">
-                                <div class="mini-gauge-fill" id="gauge-fill-speed"></div>
-                            </div>
-
-                            <!-- AVG -->
-                            <div class="gauge-line gauge-line--small" id="avg-gauge-line">
-                                <span class="label" id="avg-gauge-label">AVG&nbsp;</span>
-                                <span class="value value-sm" id="avg-gauge-value">8.6</span>
-                                <span class="unit unit-sm" id="avg-gauge-unit"> m/s</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- RPM Gauge block -->
-                    <div class="rpm-gauge gauge-block" id="rpm-gauge">
-                        <div class="rpm-gauge gauge-block" style="--pct: 64%;">
-                            <!-- icon -->
-                            <img src="/static/images/rpm-icon.svg" alt="RPM Icon" class="gauge-icon">
-
-                            <!-- value line -->
-                            <div class="gauge-line">
-                                <span class="value value-lg" id="rpm-gauge-value">3.200</span>
-                                <span class="unit unit-lg" id="rpm-gauge-unit"> RPM</span>
-                            </div>
-
-                            <!-- gauge bar -->
-                            <div class="mini-gauge" id="mini-gauge-rpm" role="img" aria-label="RPM level">
-                                <div class="mini-gauge-fill" id="rpm-gauge-fill"></div>
-                            </div>
+                        <!-- Speed -->
+                        <div class="gauge-line" id="speed-gauge-line">
+                            <span class="value value-lg" id="groundspeed_ms">8.6</span>
+                            <span class="unit unit-lg" id="speed-gauge-unit">m/s</span>
                         </div>
 
-                    </div>
-
-                    <!-- Engine Temperature Gauge -->
-                    <div class="engine-temperature-gauge gauge-block" id="engine-temp-gauge">
-                        <div class="engine-temperature-gauge gauge-block hot" style="--pct: 72%;">
-                            <!-- icon -->
-                            <img src="/static/images/engine.svg" alt="Engine Temperature Icon" class="gauge-icon">
-
-                            <!-- Temperature -->
-                            <div class="gauge-line" id="engine-temperature-gauge">
-                                <span class="value value-lg" id="engine-temperature-gauge-value">134</span>
-                                <span class="unit unit-lg" id="engine-temperature-gauge-unit">ºC</span>
-                            </div>
-
-                            <!-- gauge bar -->
-                            <div class="mini-gauge" id="engine-temperature-mini-gauge" role="img" aria-label="Engine temperature level">
-                                <div class="mini-gauge-fill" id="engine-temperature-mini-gauge-fill"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Battery Voltage Gauge block -->
-                    <div class="battery-voltage-gauge gauge-block" id="battery-gauge-10-6" style="--pct: 0%;">
-                        <img src="/static/images/battery.svg" alt="Battery Icon" class="gauge-icon">
-
-                        <!-- Voltage -->
-                        <div class="gauge-line" id="battery-voltage-gauge">
-                            <span class="label-muted" id="voltage-gauge-label">Start&nbsp;</span>
-                            <span class="value-strong js-voltage" id="voltage-gauge-value">14.3</span>
-                            <span class="unit-muted" id="voltage-gauge-unit">V</span>
-                        </div>
-                        
-                        <div class="mini-gauge" id="voltage-mini-gauge" role="img" aria-label="Battery level">
-                            <div class="mini-gauge-fill" id="voltage-mini-gauge-fill"></div>
-                        </div>
-                    </div>
-
-                    <!-- Fuel Gauge block -->
-                    <div class="fuel-gauge gauge-block" id="fuel-gauge">
-                        <!-- Fuel Gauge (like Speed) -->
-                        <div class="fuel-gauge gauge-block" style="--pct: 37%;">
-                            <!-- icon -->
-                            <img src="/static/images/fuel.svg" alt="Fuel Icon" class="gauge-icon">
-
-                            <!-- main value (gallons) -->
-                            <div class="gauge-line" id="fuel-gauge-line">
-                                <span class="value value-lg" id="fuel-gauge-value">12.23</span>
-                                <span class="unit unit-lg" id="fuel-gauge-unit">gal</span>
-                            </div>
-
-                            <!-- gauge bar -->
-                            <div class="mini-gauge" id="fuel-mini-gauge" role="img" aria-label="Fuel level">
-                                <div class="mini-gauge-fill" id="fuel-mini-gauge-fill"></div>
-                            </div>
-
-                            <!-- burn rate -->
-                            <div class="gauge-line gauge-line--rate" id="fuel-burn-rate-gauge">
-                                <span class="value-rate" id="fuel-burn-gauge-value">3.5</span>
-                                <span class="unit-rate" id="fuel-burn-gauge-unit">G/Hr</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="gauge-boat-stats boat-stats-row">
-                        <div class="boat-stat" id="boat-rudder-stat" aria-label="Rudder angle" title="Rudder angle (°) — live rudder position">
-                            <span class="boat-stat__icon" aria-hidden="true">
-                                <img src="/static/images/rudder-icon.svg" alt="" class="boat-icon">
-                            </span>
-                            <span class="boat-stat__value">
-                                <span id="rudder-angle-value">0</span><span class="deg">°</span>
-                            </span>
+                        <!-- gauge bar -->
+                        <div class="mini-gauge" id="gauge-speed">
+                            <div class="mini-gauge-fill" id="gauge-fill-speed"></div>
                         </div>
 
-                        <div class="boat-stat" id="boat-trim-stat" aria-label="Trim" title="Trim angle (°) — engine trim position">
-                            <span class="boat-stat__icon" aria-hidden="true">
-                                <img src="/static/images/trim.svg" alt="" class="boat-icon">
-                            </span>
-                            <span class="boat-stat__value">
-                                <span id="trim-value">0</span><span class="deg">°</span>
-                            </span>
+                        <!-- AVG -->
+                        <div class="gauge-line gauge-line--small" id="avg-gauge-line">
+                            <span class="label" id="avg-gauge-label">AVG&nbsp;</span>
+                            <span class="value value-sm" id="avg-gauge-value">8.6</span>
+                            <span class="unit unit-sm" id="avg-gauge-unit"> m/s</span>
                         </div>
                     </div>
                 </div>
 
+                <!-- RPM Gauge block -->
+                <div class="rpm-gauge gauge-block" id="rpm-gauge">
+                    <div class="rpm-gauge gauge-block" style="--pct: 64%;">
+                        <!-- icon -->
+                        <img src="/static/images/rpm-icon.svg" alt="RPM Icon" class="gauge-icon">
 
+                        <!-- value line -->
+                        <div class="gauge-line">
+                            <span class="value value-lg" id="rpm-gauge-value">3.200</span>
+                            <span class="unit unit-lg" id="rpm-gauge-unit"> RPM</span>
+                        </div>
+
+                        <!-- gauge bar -->
+                        <div class="mini-gauge" id="mini-gauge-rpm" role="img" aria-label="RPM level">
+                            <div class="mini-gauge-fill" id="rpm-gauge-fill"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Engine Temperature Gauge -->
+                <div class="engine-temperature-gauge gauge-block" id="engine-temp-gauge">
+                    <div class="engine-temperature-gauge gauge-block hot" style="--pct: 72%;">
+                        <!-- icon -->
+                        <img src="/static/images/engine.svg" alt="Engine Temperature Icon" class="gauge-icon">
+
+                        <!-- Temperature -->
+                        <div class="gauge-line" id="engine-temperature-gauge">
+                            <span class="value value-lg" id="engine-temperature-gauge-value">134</span>
+                            <span class="unit unit-lg" id="engine-temperature-gauge-unit">ºC</span>
+                        </div>
+
+                        <!-- gauge bar -->
+                        <div class="mini-gauge" id="engine-temperature-mini-gauge" role="img" aria-label="Engine temperature level">
+                            <div class="mini-gauge-fill" id="engine-temperature-mini-gauge-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Battery Voltage Gauge block -->
+                <div class="battery-voltage-gauge gauge-block" id="battery-gauge-10-6" style="--pct: 0%;">
+                    <img src="/static/images/battery.svg" alt="Battery Icon" class="gauge-icon">
+
+                    <!-- Voltage -->
+                    <div class="gauge-line" id="battery-voltage-gauge">
+                        <span class="label-muted" id="voltage-gauge-label">Start&nbsp;</span>
+                        <span class="value-strong js-voltage" id="voltage-gauge-value">14.3</span>
+                        <span class="unit-muted" id="voltage-gauge-unit">V</span>
+                    </div>
+                    
+                    <div class="mini-gauge" id="voltage-mini-gauge" role="img" aria-label="Battery level">
+                        <div class="mini-gauge-fill" id="voltage-mini-gauge-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Fuel Gauge block -->
+                <div class="fuel-gauge gauge-block" id="fuel-gauge">
+                    <!-- Fuel Gauge (like Speed) -->
+                    <div class="fuel-gauge gauge-block" style="--pct: 37%;">
+                        <!-- icon -->
+                        <img src="/static/images/fuel.svg" alt="Fuel Icon" class="gauge-icon">
+
+                        <!-- main value (gallons) -->
+                        <div class="gauge-line" id="fuel-gauge-line">
+                            <span class="value value-lg" id="fuel-gauge-value">12.23</span>
+                            <span class="unit unit-lg" id="fuel-gauge-unit">gal</span>
+                        </div>
+
+                        <!-- gauge bar -->
+                        <div class="mini-gauge" id="fuel-mini-gauge" role="img" aria-label="Fuel level">
+                            <div class="mini-gauge-fill" id="fuel-mini-gauge-fill"></div>
+                        </div>
+
+                        <!-- burn rate -->
+                        <div class="gauge-line gauge-line--rate" id="fuel-burn-rate-gauge">
+                            <span class="value-rate" id="fuel-burn-gauge-value">3.5</span>
+                            <span class="unit-rate" id="fuel-burn-gauge-unit">G/Hr</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gauge-boat-stats boat-stats-row">
+                    <div class="boat-stat" id="boat-rudder-stat" aria-label="Rudder angle" title="Rudder angle (°) — live rudder position">
+                        <span class="boat-stat__icon" aria-hidden="true">
+                            <img src="/static/images/rudder-icon.svg" alt="" class="boat-icon">
+                        </span>
+                        <span class="boat-stat__value">
+                            <span id="rudder-angle-value">0</span><span class="deg">°</span>
+                        </span>
+                    </div>
+
+                    <div class="boat-stat" id="boat-trim-stat" aria-label="Trim" title="Trim angle (°) — engine trim position">
+                        <span class="boat-stat__icon" aria-hidden="true">
+                            <img src="/static/images/trim.svg" alt="" class="boat-icon">
+                        </span>
+                        <span class="boat-stat__value">
+                            <span id="trim-value">0</span><span class="deg">°</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
 
             <!-- KILL ALL BUTTON -->
             <div class="safety-block">
@@ -688,6 +686,70 @@
                 <button class="kill-all-btn" id="kill-all-button" type="button" data-action="kill_all">KILL ALL</button>
             </div>
 
+        </div>
+
+        <!-- ZEN GAUGE -->
+        <div class="zen-gauge-block">
+                <div class="zen-gauge" id="zen-gauge" role="group" aria-label="Zen gauge">
+                    <div class="zen-gauge__main">
+                        <div class="zen-gauge__arc"  id="zen-speed-arc" data-zen-arc="speed" role="img" aria-label="Speed gauge"></div>
+                        <div class="zen-gauge-readout">
+                            <div class="zen-gauge-main-metric">
+                                <div class="zen-gauge__inline" id="zen-speed">
+                                    <div class="zen-gauge-main-value" data-zen-field="speed" data-precision="1">24</div>
+                                    <div class="zen-gauge-main-unit">m/s</div>
+                                </div>
+                            </div>
+
+                            <div class="zen-gauge__metric">
+                                <div class="zen-gauge__inline" id="zen-distance">
+                                    <img class="zen-icon" src="/static/images/range.svg" alt="Range">
+                                    <div class="zen-gauge__value" data-zen-field="distance" data-precision="1">0,8</div>
+                                    <div class="zen-gauge__unit">km</div>
+                                </div>
+                            </div>
+
+                            <div class="zen-gauge__metric">
+                                <div class="zen-gauge__inline" id="zen-fuel">
+                                    <img class="zen-icon" src="/static/images/fuel.svg" alt="Fuel">
+                                    <div class="zen-gauge__value" data-zen-field="fuel" data-precision="0">27</div>
+                                    <div class="zen-gauge__unit">gal</div>
+                                </div>
+                            </div>
+
+                            <div class="zen-gauge__metric">
+                                <div class="zen-gauge__inline" id="zen-voltage">
+                                    <img class="zen-icon" src="/static/images/battery.svg" alt="Battery">
+                                    <div class="zen-gauge__value" data-zen-field="voltage-gauge-value" data-precision="1">5.9</div>
+                                    <div class="zen-gauge__unit">V</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="zen-gauge__metrics" id="zen-rudder">
+                        <div class="zen-gauge__metric">
+                            <div class="mini-gauge zen-rudder-gauge">
+                                <div class="mini-gauge-fill zen-rudder-fill"></div>
+                            </div>
+                            <div class="zen-gauge__value" data-zen-field="rudder" data-precision="0">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="zen-gauge__metrics" id="zen-throttle">
+                        <div class="zen-gauge-main-metric">
+                            <div class="zen-gauge__inline" id="zen-speed">
+                                <div class="zen-gauge-main-value" data-zen-field="throttle" data-precision="1">35</div>
+                                <div class="zen-gauge-main-unit">%</div>
+                            </div>
+                        </div>
+                        <div class="zen-gauge__line" data-zen-line="throttle"></div>
+                        
+                    </div>
+                </div>
+
+
+            </div>
         </div>
 
 

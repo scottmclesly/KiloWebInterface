@@ -50,6 +50,7 @@ export function initializeGaugePanelLogic() {
   const parent = document.querySelector('.gauges-button-panel');
   const panel = parent?.querySelector('.gauges-panel');
   const safety = parent?.querySelector('.safety-block');
+  const zenGauge = parent?.querySelector('.zen-gauge-block');
   const footer = document.getElementById('footer');
 
   if (!parent || !panel || !safety || !footer) return;
@@ -78,10 +79,21 @@ export function initializeGaugePanelLogic() {
     safety.style.marginTop = '0';
   };
 
+  const placeZenGauge = () => {
+    if (!zenGauge) return;
+    const gap = TELEMETRY_CONFIG.gaugeSafetySideOffsetPx;
+    const leftPx = safety.offsetLeft + safety.offsetWidth + gap;
+    zenGauge.style.position = 'absolute';
+    zenGauge.style.left = `${leftPx}px`;
+    zenGauge.style.top = `${safety.offsetTop}px`;
+    zenGauge.style.marginTop = '0';
+  };
+
   const update = () => {
     placeStacked();
     requestAnimationFrame(() => {
       if (overlapsFooter()) placeSide();
+      placeZenGauge();
     });
   };
 
@@ -552,6 +564,85 @@ export function updateTelemetryValue(key, value, toFixed) {
   }
 }
 
+export function updateZenGaugeField(field, value) {
+  const nodes = document.querySelectorAll(`[data-zen-field="${field}"]`);
+  nodes.forEach(node => {
+    const precision = node.dataset.precision;
+    if (value === undefined || value === null || value === '') {
+      node.textContent = '--';
+      return;
+    }
+    if (precision !== undefined && precision !== '') {
+      const numeric = Number(value);
+      node.textContent = Number.isFinite(numeric) ? numeric.toFixed(Number(precision)) : '--';
+      return;
+    }
+    node.textContent = value;
+  });
+}
+
+const setZenScaleVars = (el, value, min = 0, max = 100) => {
+  if (!el) return;
+  const numericValue = Number(value);
+  const numericMin = Number(min);
+  const numericMax = Number(max);
+  const safeMin = Number.isFinite(numericMin) ? numericMin : 0;
+  const safeMax = Number.isFinite(numericMax) && numericMax !== safeMin ? numericMax : 100;
+  const clamped = Number.isFinite(numericValue)
+    ? Math.max(Math.min(numericValue, Math.max(safeMin, safeMax)), Math.min(safeMin, safeMax))
+    : safeMin;
+  const ratio = (clamped - safeMin) / (safeMax - safeMin);
+
+  el.style.setProperty('--value', clamped.toString());
+  el.style.setProperty('--min', safeMin.toString());
+  el.style.setProperty('--max', safeMax.toString());
+  el.style.setProperty('--ratio', Math.max(0, Math.min(1, ratio)).toString());
+};
+
+const setZenBidirectionalVars = (el, value, min = -100, max = 100) => {
+  if (!el) return;
+  const numericValue = Number(value);
+  const numericMin = Number(min);
+  const numericMax = Number(max);
+  const safeMin = Number.isFinite(numericMin) ? numericMin : -100;
+  const safeMax = Number.isFinite(numericMax) ? numericMax : 100;
+  const center = (safeMin + safeMax) / 2;
+  const halfRange = (safeMax - safeMin) / 2 || 1;
+  const clamped = Number.isFinite(numericValue)
+    ? Math.max(safeMin, Math.min(safeMax, numericValue))
+    : center;
+  const ratioPos = Math.max(-1, Math.min(1, (clamped - center) / halfRange));
+  const width = Math.abs(ratioPos) * 50;
+  const start = ratioPos >= 0 ? 50 : 50 - width;
+
+  el.style.setProperty('--value', clamped.toString());
+  el.style.setProperty('--min', safeMin.toString());
+  el.style.setProperty('--max', safeMax.toString());
+  el.style.setProperty('--ratio', Math.abs(ratioPos).toString());
+  el.style.setProperty('--bi-width', width.toFixed(3));
+  el.style.setProperty('--bi-start', start.toFixed(3));
+  el.style.setProperty('--rudder-fill-width', width.toFixed(3));
+  el.style.setProperty('--rudder-fill-start', start.toFixed(3));
+};
+
+export function setZenSpeed(value, max = 100, min = 0) {
+  updateZenGaugeField('speed', value);
+  const arcEl = document.querySelector('[data-zen-arc="speed"]');
+  setZenScaleVars(arcEl, value, min, max);
+}
+
+export function setZenThrottle(value, min = -100, max = 100) {
+  updateZenGaugeField('throttle', value);
+  const lineEl = document.querySelector('[data-zen-line="throttle"]');
+  setZenBidirectionalVars(lineEl, value, min, max);
+}
+
+export function setZenRudder(value, min = -100, max = 100) {
+  updateZenGaugeField('rudder', value);
+  const gaugeEl = document.getElementById('zen-rudder');
+  setZenBidirectionalVars(gaugeEl, value, min, max);
+}
+
 const ENGINE_PARAM_FIELD_MAP = Object.freeze({
   engine_coolant_temp: 'coolant-temperature',
   engine_oil_temp: 'oil-temperature',
@@ -673,6 +764,7 @@ function renderSpeedDisplays() {
   if (speedValueEl) {
     speedValueEl.textContent = Number.isFinite(displaySpeed) ? displaySpeed.toFixed(1) : '--';
   }
+  setZenSpeed(displaySpeed, maxForUnit || 100);
 
   const speedUnitEl = document.getElementById('speed-gauge-unit');
   if (speedUnitEl) {
@@ -735,6 +827,9 @@ export function updateSpeedGauge(speedMs) {
 if (typeof window !== 'undefined') {
   window.__kiloSetSpeedUnit = setSpeedUnit;
   window.__kiloRenderSpeedDisplays = renderSpeedDisplays;
+  window.__kiloSetZenSpeed = setZenSpeed;
+  window.__kiloSetZenThrottle = setZenThrottle;
+  window.__kiloSetZenRudder = setZenRudder;
 }
 
 export function updateEngineTempGauge(tempC) {
@@ -786,6 +881,10 @@ export function updateEngineParameters(state = {}) {
   if (fuelBurnUnitEl) {
     fuelBurnUnitEl.textContent = 'G/Hr';
   }
+
+  if (state.traveled_distance !== undefined) {
+    updateZenGaugeField('distance', state.traveled_distance);
+  }
 }
 
 /**
@@ -827,6 +926,8 @@ export function updateRelayVoltage(msg) {
     } else {
       gaugeEl.classList.remove('is-low');
     }
+
+    updateZenGaugeField('voltage-gauge-value', volts);
   }
 }
 
@@ -867,6 +968,8 @@ export function updateFuelGauge(percentage) {
   Array.from(document.querySelectorAll('#fuel-mini-gauge'))
     .filter(isVisibleGauge)
     .forEach((el) => el.setAttribute('aria-label', `Fuel level ${pctDisplay}%`));
+
+  updateZenGaugeField('fuel', clampedPct);
 }
 
 /**

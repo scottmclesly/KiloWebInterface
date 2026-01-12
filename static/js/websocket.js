@@ -23,7 +23,9 @@ import {
     updateM20RelayCurrent, // <-- Handles M20 current (Tab 8)
     updateFuelGauge,
     updatePiState,
-    updateEngineParameters
+    updateEngineParameters,
+    setZenThrottle,
+    setZenRudder
 } from './modules/ui-telemetry.js';
 import { updateMapFromMavlink } from './map-layer.js';
 
@@ -478,9 +480,11 @@ function handleControlStateFeedback(msg) {
   
   if (msg.throttle !== undefined) {
     handleThrottleFeedback(msg.throttle, msg.gear, msg.rpm_percent);
+    setZenThrottle(msg.throttle, -100, 100);
   }
   if (msg.steering !== undefined) {
     updateSteeringFeedbackUI(msg.steering);
+    setZenRudder(msg.steering, -100, 100);
   }
   if (msg.engine_trim !== undefined) {
     updateEngineTrimUI(msg.engine_trim);
