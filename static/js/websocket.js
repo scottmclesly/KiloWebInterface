@@ -25,7 +25,9 @@ import {
     updatePiState,
     updateEngineParameters,
     setZenThrottle,
-    setZenRudder
+    setZenRudder,
+    updateZenGaugeIdValue,
+    updateZenGaugeField
 } from './modules/ui-telemetry.js';
 import { updateMapFromMavlink } from './map-layer.js';
 
@@ -451,6 +453,10 @@ function bindClickHandlers() {
     updateMapFromMavlink(msg);
     updateSpeedGauge(msg.gps_speed_ms);
     updateTelemetryValue('ap_mode', msg.ap_mode || '--');
+    if (msg.home_distance_m !== undefined) {
+      updateZenGaugeField('distance', msg.home_distance_m);
+      updateZenGaugeIdValue('zen-distance', msg.home_distance_m, 1);
+    }
     if (msg.ap_mode) {
       window.__kiloLatestApMode = msg.ap_mode;
       window.__kiloSetApModeDisplay?.(msg.ap_mode);
@@ -485,6 +491,9 @@ function handleControlStateFeedback(msg) {
   if (msg.steering !== undefined) {
     updateSteeringFeedbackUI(msg.steering);
     setZenRudder(msg.steering, -100, 100);
+  }
+  if (msg.gear !== undefined) {
+    updateZenGaugeIdValue('zen-gear', msg.gear);
   }
   if (msg.engine_trim !== undefined) {
     updateEngineTrimUI(msg.engine_trim);

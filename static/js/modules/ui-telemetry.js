@@ -581,6 +581,21 @@ export function updateZenGaugeField(field, value) {
   });
 }
 
+export function updateZenGaugeIdValue(id, value, toFixed) {
+  const container = document.getElementById(id);
+  if (!container) return;
+  const target = container.querySelector('[data-zen-field], .zen-gauge-main-value, .zen-gauge__value') || container;
+  if (value === undefined || value === null || value === '') {
+    target.textContent = '--';
+    return;
+  }
+  if (typeof value === 'number' && toFixed !== undefined) {
+    target.textContent = value.toFixed(toFixed);
+    return;
+  }
+  target.textContent = value;
+}
+
 const setZenScaleVars = (el, value, min = 0, max = 100) => {
   if (!el) return;
   const numericValue = Number(value);
@@ -627,18 +642,21 @@ const setZenBidirectionalVars = (el, value, min = -100, max = 100) => {
 
 export function setZenSpeed(value, max = 100, min = 0) {
   updateZenGaugeField('speed', value);
+  updateZenGaugeIdValue('zen-speed', value, 1);
   const arcEl = document.querySelector('[data-zen-arc="speed"]');
   setZenScaleVars(arcEl, value, min, max);
 }
 
 export function setZenThrottle(value, min = -100, max = 100) {
   updateZenGaugeField('throttle', value);
+  updateZenGaugeIdValue('zen-throttle', value, 0);
   const lineEl = document.querySelector('[data-zen-line="throttle"]');
   setZenBidirectionalVars(lineEl, value, min, max);
 }
 
 export function setZenRudder(value, min = -100, max = 100) {
   updateZenGaugeField('rudder', value);
+  updateZenGaugeIdValue('zen-rudder', value, 0);
   const gaugeEl = document.getElementById('zen-rudder');
   setZenBidirectionalVars(gaugeEl, value, min, max);
 }
@@ -884,6 +902,7 @@ export function updateEngineParameters(state = {}) {
 
   if (state.traveled_distance !== undefined) {
     updateZenGaugeField('distance', state.traveled_distance);
+    updateZenGaugeIdValue('zen-distance', state.traveled_distance, 1);
   }
 }
 
@@ -928,6 +947,7 @@ export function updateRelayVoltage(msg) {
     }
 
     updateZenGaugeField('voltage-gauge-value', volts);
+    updateZenGaugeIdValue('zen-voltage', volts, 1);
   }
 }
 
@@ -970,6 +990,7 @@ export function updateFuelGauge(percentage) {
     .forEach((el) => el.setAttribute('aria-label', `Fuel level ${pctDisplay}%`));
 
   updateZenGaugeField('fuel', clampedPct);
+  updateZenGaugeIdValue('zen-fuel', clampedPct, 0);
 }
 
 /**
