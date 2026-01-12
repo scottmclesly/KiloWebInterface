@@ -651,7 +651,24 @@ export function setZenThrottle(value, min = -100, max = 100) {
   updateZenGaugeField('throttle', value);
   updateZenGaugeIdValue('zen-throttle', value, 0);
   const lineEl = document.querySelector('[data-zen-line="throttle"]');
-  setZenBidirectionalVars(lineEl, value, min, max);
+  if (lineEl) {
+    const numericValue = Number(value);
+    const numericMin = Number(min);
+    const numericMax = Number(max);
+    const safeMin = Number.isFinite(numericMin) ? numericMin : -100;
+    const safeMax = Number.isFinite(numericMax) ? numericMax : 100;
+    const center = (safeMin + safeMax) / 2;
+    const halfRange = (safeMax - safeMin) / 2 || 1;
+    const clamped = Number.isFinite(numericValue)
+      ? Math.max(safeMin, Math.min(safeMax, numericValue))
+      : center;
+    const ratioPos = Math.max(-1, Math.min(1, (clamped - center) / halfRange));
+    const height = Math.abs(ratioPos) * 50;
+    const start = ratioPos >= 0 ? 50 - height : 50;
+
+    lineEl.style.setProperty('--throttle-fill-height', height.toFixed(3));
+    lineEl.style.setProperty('--throttle-fill-start', start.toFixed(3));
+  }
 }
 
 export function setZenRudder(value, min = -100, max = 100) {
@@ -782,7 +799,7 @@ function renderSpeedDisplays() {
   if (speedValueEl) {
     speedValueEl.textContent = Number.isFinite(displaySpeed) ? displaySpeed.toFixed(1) : '--';
   }
-  setZenSpeed(displaySpeed, maxForUnit || 100);
+  syncZenSpeedFromGauge();
 
   const speedUnitEl = document.getElementById('speed-gauge-unit');
   if (speedUnitEl) {
@@ -819,6 +836,42 @@ function renderSpeedDisplays() {
   const avgValueEl = document.getElementById('avg-gauge-value');
   if (avgValueEl && speedDisplayState.count === 0) {
     avgValueEl.textContent = '--';
+  }
+}
+
+function syncZenSpeedFromGauge() {
+  const speedValueEl = document.getElementById('groundspeed_ms');
+  const unitEl = document.getElementById('speed-gauge-unit');
+  if (!speedValueEl) return;
+
+  const rawText = (speedValueEl.textContent || '').trim();
+  const numeric = Number(rawText.replace(',', '.'));
+  const unitLabel = (unitEl?.textContent || '').trim();
+  const unit = normalizeSpeedUnit(unitLabel);
+  const maxForUnit = getSpeedMaxForUnit(unit) || 100;
+  const ratio = Number.isFinite(numeric) && maxForUnit > 0
+    ? Math.max(0, Math.min(1, numeric / maxForUnit))
+    : 0;
+
+  const zenSpeed = document.getElementById('zen-speed');
+  if (zenSpeed) {
+    const valueEl = zenSpeed.querySelector('[data-zen-field="speed"]');
+    if (valueEl) {
+      valueEl.textContent = Number.isFinite(numeric) ? rawText : '--';
+    }
+    const unitNode = zenSpeed.querySelector('.zen-gauge-main-unit');
+    if (unitNode && unitLabel) {
+      unitNode.textContent = unitLabel;
+    }
+  }
+
+  const arcEl = document.getElementById('zen-speed-arc')
+    || document.querySelector('[data-zen-arc="speed"]');
+  if (arcEl) {
+    arcEl.style.setProperty('--ratio', ratio.toString());
+    arcEl.style.setProperty('--value', Number.isFinite(numeric) ? numeric.toString() : '0');
+    arcEl.style.setProperty('--min', '0');
+    arcEl.style.setProperty('--max', maxForUnit.toString());
   }
 }
 

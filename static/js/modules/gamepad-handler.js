@@ -906,6 +906,9 @@ function updateSteeringSpringy(rightStickX, deltaMs) {
 export function updateThrottleUI(throttle) {
     const limitedThrottle = clampAxisToLimit('throttle', throttle);
     const displayThrottle = getThrottleDisplayValue(limitedThrottle);
+    const gearLetter = resolveAxisBehavior('throttle') === 'springy'
+        ? springyThrottleGear
+        : getGearFromValue(limitedThrottle);
 
     const gearFill = document.getElementById('gear-fill');
     if (gearFill) {
@@ -934,7 +937,6 @@ export function updateThrottleUI(throttle) {
     const textNeutral = gearThumbText?.querySelector('.text-neutral');
 
     if (textN && textNeutral) {
-        const gearLetter = resolveAxisBehavior('throttle') === 'springy' ? springyThrottleGear : getGearFromValue(limitedThrottle);
         const percentValue = Math.round(Math.abs(limitedThrottle));
         if (gearLetter === 'N') {
             textN.textContent = 'N';
@@ -943,6 +945,36 @@ export function updateThrottleUI(throttle) {
             textN.textContent = gearLetter;
             textNeutral.textContent = `${percentValue}%`;
         }
+    }
+
+    const zenThrottle = document.getElementById('zen-throttle');
+    if (zenThrottle) {
+        const zenLine = zenThrottle.querySelector('.zen-gauge__line');
+        if (zenLine) {
+            const ratio = clamp(displayThrottle / 100, -1, 1);
+            const height = Math.abs(ratio) * 50;
+            const start = ratio >= 0 ? 50 - height : 50;
+            zenLine.style.setProperty('--throttle-fill-height', height.toFixed(3));
+            zenLine.style.setProperty('--throttle-fill-start', start.toFixed(3));
+        }
+
+        const valueEl = zenThrottle.querySelector('[data-zen-field="throttle"]');
+        if (valueEl) {
+            const precision = valueEl.dataset.precision;
+            const numeric = Number(displayThrottle);
+            if (Number.isFinite(numeric)) {
+                valueEl.textContent = precision !== undefined && precision !== ''
+                    ? numeric.toFixed(Number(precision))
+                    : numeric.toString();
+            } else {
+                valueEl.textContent = '--';
+            }
+        }
+    }
+
+    const zenGear = document.getElementById('zen-gear');
+    if (zenGear) {
+        zenGear.textContent = gearLetter || 'N';
     }
 
     expandThrottleWrapper();

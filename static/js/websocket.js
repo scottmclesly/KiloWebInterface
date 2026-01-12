@@ -24,7 +24,6 @@ import {
     updateFuelGauge,
     updatePiState,
     updateEngineParameters,
-    setZenThrottle,
     setZenRudder,
     updateZenGaugeIdValue,
     updateZenGaugeField
@@ -486,7 +485,6 @@ function handleControlStateFeedback(msg) {
   
   if (msg.throttle !== undefined) {
     handleThrottleFeedback(msg.throttle, msg.gear, msg.rpm_percent);
-    setZenThrottle(msg.throttle, -100, 100);
   }
   if (msg.steering !== undefined) {
     updateSteeringFeedbackUI(msg.steering);
