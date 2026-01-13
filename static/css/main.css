@@ -3120,7 +3120,7 @@ html {
         --attitude-pitch: 0;
         --attitude-pitch-scale: 1.2px;
         --start-angle: -120deg;
-        --sweep-angle: 240deg;
+        --sweep-angle: 360deg;
         --line-thickness: 4px;
         --active-color: var(--color-white);
         --inactive-color: var(--button-inactive);
@@ -3142,15 +3142,12 @@ html {
         -webkit-clip-path: circle(calc(50% - 6px) at 50% 50%);
         clip-path: circle(calc(50% - 6px) at 50% 50%);
         overflow: hidden;
-        }
-
-        .attitude-gauge__horizon-clip::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at center, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 1) 70%);
-        mix-blend-mode: destination-out;
-        pointer-events: none;
+        -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 1) 70%, rgba(0, 0, 0, 0) 90%);
+        mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 20%, rgba(0, 0, 0, 0) 70%);
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
         }
 
         .attitude-gauge__horizon {
@@ -3165,6 +3162,90 @@ html {
         transition: transform 120ms ease;
         }
 
+        .attitude-gauge__graduation {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        z-index: 2;
+        pointer-events: none;
+        transform: rotate(var(--attitude-roll, 0deg));
+        transform-origin: 50% 50%;
+        }
+
+        .attitude-gauge__graduation::before,
+        .attitude-gauge__graduation::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        }
+
+        .attitude-gauge__graduation::before {
+        background: conic-gradient(
+            var(--color-light) 0deg 1deg,
+            transparent 1deg 29deg,
+            var(--color-light) 29deg 31deg,
+            transparent 31deg 59deg,
+            var(--color-light) 59deg 61deg,
+            transparent 61deg 299deg,
+            var(--color-light) 299deg 301deg,
+            transparent 301deg 329deg,
+            var(--color-light) 329deg 331deg,
+            transparent 331deg 359deg,
+            var(--color-light) 359deg 360deg
+        );
+        -webkit-mask-image: radial-gradient(
+            circle at center,
+            transparent calc(50% - 10px),
+            #000 calc(50% - 10px),
+            #000 calc(50% - 2px),
+            transparent calc(50% - 2px)
+        );
+        mask-image: radial-gradient(
+            circle at center,
+            transparent calc(50% - 10px),
+            #000 calc(50% - 10px),
+            #000 calc(50% - 2px),
+            transparent calc(50% - 2px)
+        );
+        }
+
+        .attitude-gauge__graduation::after {
+        background: conic-gradient(
+            transparent 0deg 10deg,
+            var(--color-light) 10deg 11deg,
+            transparent 11deg 20deg,
+            var(--color-light) 20deg 21deg,
+            transparent 21deg 40deg,
+            var(--color-light) 40deg 41deg,
+            transparent 41deg 50deg,
+            var(--color-light) 50deg 51deg,
+            transparent 51deg 310deg,
+            var(--color-light) 310deg 311deg,
+            transparent 311deg 320deg,
+            var(--color-light) 320deg 321deg,
+            transparent 321deg 340deg,
+            var(--color-light) 340deg 341deg,
+            transparent 341deg 350deg,
+            var(--color-light) 350deg 351deg,
+            transparent 351deg 360deg
+        );
+        -webkit-mask-image: radial-gradient(
+            circle at center,
+            transparent calc(50% - 8px),
+            #000 calc(50% - 8px),
+            #000 calc(50% - 2px),
+            transparent calc(50% - 2px)
+        );
+        mask-image: radial-gradient(
+            circle at center,
+            transparent calc(50% - 8px),
+            #000 calc(50% - 8px),
+            #000 calc(50% - 2px),
+            transparent calc(50% - 2px)
+        );
+        }
+
         .attitude-gauge__sky {
         flex: 1;
         background: var(--gauge-blue);
@@ -3172,7 +3253,7 @@ html {
 
         .attitude-gauge__ground {
         flex: 1;
-        background: var(--inactive-yellow);
+        background: var(--color-black);
         }
 
         .attitude-gauge__line {
@@ -3189,9 +3270,9 @@ html {
         position: absolute;
         left: 50%;
         top: 50%;
-        width: 18px;
+        width: 48px;
         height: 2px;
-        background: var(--color-white);
+        background: var(--active-yellow);
         transform: translate(-50%, -50%);
         z-index: 3;
         }
@@ -3202,8 +3283,21 @@ html {
         left: 50%;
         top: 50%;
         width: 2px;
-        height: 10px;
-        background: var(--color-white);
+        height: 16px;
+        background: var(--active-yellow);
+        transform: translate(-50%, -50%);
+        }
+
+        .attitude-gauge__center::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: calc(50% - 42px);
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-bottom: 14px solid var(--active-yellow);
         transform: translate(-50%, -50%);
         }
 
