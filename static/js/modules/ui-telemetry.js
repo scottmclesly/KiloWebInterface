@@ -102,6 +102,40 @@ export function initializeGaugePanelLogic() {
   update();
 }
 
+export function initializeZenGaugeModeToggle() {
+  const toggles = document.querySelectorAll('.options-icon[alt="Zen-gauge"]');
+  if (!toggles.length) return;
+  const safetyBlock = document.querySelector('.safety-block');
+  const controlScreen = document.querySelector('.control-screen');
+  const originalParent = safetyBlock?.parentElement || null;
+  const originalNextSibling = safetyBlock?.nextElementSibling || null;
+
+  const setSafetyParent = (enabled) => {
+    if (!safetyBlock || !originalParent || !controlScreen) return;
+    if (enabled) {
+      if (safetyBlock.parentElement !== controlScreen) {
+        controlScreen.appendChild(safetyBlock);
+      }
+      return;
+    }
+    if (safetyBlock.parentElement !== originalParent) {
+      if (originalNextSibling && originalNextSibling.parentElement === originalParent) {
+        originalParent.insertBefore(safetyBlock, originalNextSibling);
+      } else {
+        originalParent.appendChild(safetyBlock);
+      }
+    }
+  };
+
+  toggles.forEach((icon) => {
+    icon.addEventListener('click', (event) => {
+      event.preventDefault();
+      const enabled = document.body.classList.toggle('mode-zen');
+      setSafetyParent(enabled);
+    });
+  });
+}
+
 
 /* MODAL DRAWER PANEL   */
 export function initializeDrawerTabs() {

@@ -1463,7 +1463,7 @@ html {
         }
         .options-icons {
             display: flex;
-            gap: 16px;
+            gap: 22px;
             margin-top: 10px;
         }
         #status-bar .options-icons{
@@ -3089,13 +3089,146 @@ html {
         box-shadow: 0 1px 0 color-mix(in srgb, var(--active-yellow) 10%, transparent) inset, 0 4px 10px color-mix(in srgb, var(--color-black) 50%, transparent);
         }
 
+    
+    
+    /* ATTITUDE INDICATOR GAUGE */
+        .attitude-gauge-block {
+        position: fixed;
+        left: 24px;
+        bottom: 10px;
+        width: var(--zen-main-size, 170px);
+        aspect-ratio: 1 / 1;
+        height: auto;
+        transform: translateY(-50%);
+        display: block;
+        overflow: visible;
+        }
+
+        
+        .attitude-gauge {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: auto max-content;
+        grid-template-rows: auto auto;
+        grid-template-areas:
+            "throttle main"
+            ". rudder";
+        align-items: start;
+        column-gap: 12px;
+        row-gap: 10px;
+        font-variant-numeric: tabular-nums;
+
+        --value: 0;
+        --min: 0;
+        --max: 100;
+        --ratio: 0;
+        --start-angle: -120deg;
+        --sweep-angle: 240deg;
+        --line-thickness: 4px;
+        --active-color: var(--color-white);
+        --inactive-color: var(--button-inactive);
+        --zen-rudder-width: 70%;
+        --zen-line-width: 70%;
+        }
+
+        .attitude-gauge__arc {
+        position: absolute;
+        inset: 0;
+        }
+
+        .attitude-gauge__arc::before,
+        .attitude-gauge__arc::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: var(--line-thickness) solid var(--inactive-color);
+        -webkit-mask: conic-gradient(
+            from var(--start-angle),
+            #000 0deg,
+            #000 var(--sweep-angle),
+            transparent 0deg
+        );
+        mask: conic-gradient(
+            from var(--start-angle),
+            #000 0deg,
+            #000 var(--sweep-angle),
+            transparent 0deg
+        );
+        }
+
+        .attitude-gauge__arc::after {
+        border-color: var(--active-color);
+        -webkit-mask: conic-gradient(
+            from var(--start-angle),
+            #000 0deg,
+            #000 calc(var(--sweep-angle) * var(--ratio)),
+            transparent 0deg
+        );
+        mask: conic-gradient(
+            from var(--start-angle),
+            #000 0deg,
+            #000 calc(var(--sweep-angle) * var(--ratio)),
+            transparent 0deg
+        );
+        transition: -webkit-mask 180ms ease, mask 180ms ease;
+        }
+
+
+
     /* ZEN GAUGE */
         .zen-gauge-block {
-        position: absolute;
-        width: 170px;
-        height: 150px;
-        left: 190px;
-        top: 190px;
+        position: fixed;
+        right: 24px;
+        bottom: 75px;
+        display: none;
+        }
+
+        body.mode-zen .zen-gauge-block {
+        display: block;
+        }
+
+        body.mode-zen .drawer-panel {
+        display: none;
+        }
+
+        body.mode-zen .gauges-button-panel {
+        visibility: hidden;
+        }
+
+        body.mode-zen .throttle-wrapper {
+        display: none;
+        }
+
+        body.mode-zen .gauges-button-panel .safety-block {
+        visibility: visible;
+        }
+
+        body.mode-zen .safety-block {
+        position: fixed;
+        left: 18px;
+        top: 40px;
+        bottom: auto;
+        right: auto;
+        width: 64px;
+        height: 64px;
+        gap: 2px;
+        z-index: 10001;
+        pointer-events: auto;
+        }
+
+        body.mode-zen .safety-block .drawer-button-header {
+        display: none;
+        }
+
+        body.mode-zen .safety-block .kill-all-btn {
+        width: 64px;
+        height: 45px;
+        font: var(--type-caption-mono-bold);
+        line-height: 1.1;
+        white-space: normal;
         }
 
         .zen-gauge {
@@ -3119,7 +3252,7 @@ html {
         --ratio: 0;
         --start-angle: -120deg;
         --sweep-angle: 240deg;
-        --line-thickness: 3px;
+        --line-thickness: 4px;
         --active-color: var(--color-white);
         --inactive-color: var(--button-inactive);
         --zen-rudder-width: 70%;
@@ -3298,6 +3431,7 @@ html {
         height: var(--line-thickness);
         width: 100%;
         background: var(--inactive-color);
+        border-radius: 4px;
         overflow: hidden;
         }
 
@@ -3308,6 +3442,7 @@ html {
         top: 0;
         height: 100%;
         width: calc(var(--ratio) * 100%);
+        border-radius: 4px;
         background: var(--active-color);
         transform-origin: left center;
         transition: width 180ms ease;
@@ -3359,9 +3494,9 @@ html {
         .zen-rudder-gauge {
         position: relative;
         width: 100%;
-        height: 2px;
+        height: 4px;
         background: var(--button-inactive);
-        border-radius: 3px;
+        border-radius: 4px;
         overflow: hidden;
         --value: 0;
         --min: -100;
@@ -7060,5 +7195,5 @@ transition: color .2s ease;
 
         /* MAGENTA / ERROR / BORDER / TECH TEST COLOR*/
     * {
-    outline: 1px dashed color-mix(in srgb, var(--color-tech) 55%, transparent);
+    outline: 1px dashed color-mix(in srgb, var(--color-tech) 0%, transparent);
     }

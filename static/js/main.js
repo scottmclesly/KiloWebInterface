@@ -22,7 +22,8 @@ import {
     initializePlayerToggle,
     initializeSafetyButtons,
     initializeSensorToggles,
-    initializePiStatusWidgets
+    initializePiStatusWidgets,
+    initializeZenGaugeModeToggle
 } from './modules/ui-telemetry.js';
 import { 
     initializeSafetyCaps, 
@@ -150,6 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Initialize Telemetry/Drawer/Panel logic
         initializeGaugePanelLogic();
+        initializeZenGaugeModeToggle();
         initializeDrawerTabs();
         initializeCommToggles();
         initializeSoloToggles();
