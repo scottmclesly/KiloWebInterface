@@ -23,7 +23,8 @@ import {
     initializeSafetyButtons,
     initializeSensorToggles,
     initializePiStatusWidgets,
-    initializeZenGaugeModeToggle
+    initializeZenGaugeModeToggle,
+    startAttitudeDemo
 } from './modules/ui-telemetry.js';
 import { 
     initializeSafetyCaps, 
@@ -177,6 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeThrottleSlider();
         initializeRudderTrimBridge();
         initializeRudderIndicator();
+        startAttitudeDemo();
 
         // Initialize Gamepad
         initializeGamepadHandler();

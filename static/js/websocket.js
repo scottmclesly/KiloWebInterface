@@ -24,6 +24,7 @@ import {
     updateFuelGauge,
     updatePiState,
     updateEngineParameters,
+    updateAttitudeGauge,
     setZenRudder,
     updateZenGaugeIdValue,
     updateZenGaugeField
@@ -464,6 +465,9 @@ function bindClickHandlers() {
     if (msg.imu_roll_deg !== undefined) {
       window.__kiloLatestRoll = msg.imu_roll_deg;
       window.__kiloSetGyroRoll?.(msg.imu_roll_deg);
+    }
+    if (msg.imu_roll_deg !== undefined || msg.imu_pitch_deg !== undefined) {
+      updateAttitudeGauge(msg.imu_roll_deg ?? 0, msg.imu_pitch_deg ?? 0);
     }
     
     handleStatusIndicator('joystick-indicator', msg.joystick_connected);

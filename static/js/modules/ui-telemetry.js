@@ -734,6 +734,11 @@ const clampPercent = (pct) => {
   return Math.max(0, Math.min(100, pct));
 };
 
+const clampNumber = (value, min, max) => {
+  if (!Number.isFinite(value)) return min;
+  return Math.max(min, Math.min(max, value));
+};
+
 const KNOTS_PER_MS = 1.94384;
 const msToKnots = (ms) => (Number.isFinite(ms) ? ms * KNOTS_PER_MS : null);
 const normalizeSpeedUnit = (unit) => {
@@ -764,6 +769,37 @@ const speedDisplayState = {
   sumMs: 0,
   count: 0
 };
+
+const ATTITUDE_CONFIG = Object.freeze({
+  rollMaxDeg: 60,
+  pitchMaxDeg: 30,
+  pitchScalePx: 1.2
+});
+
+export function updateAttitudeGauge(rollDeg, pitchDeg) {
+  const gauge = document.getElementById('attitude-gauge');
+  if (!gauge) return;
+  const roll = clampNumber(Number(rollDeg), -ATTITUDE_CONFIG.rollMaxDeg, ATTITUDE_CONFIG.rollMaxDeg);
+  const pitch = clampNumber(Number(pitchDeg), -ATTITUDE_CONFIG.pitchMaxDeg, ATTITUDE_CONFIG.pitchMaxDeg);
+
+  gauge.style.setProperty('--attitude-roll', `${roll}deg`);
+  gauge.style.setProperty('--attitude-pitch', pitch.toFixed(2));
+  gauge.style.setProperty('--attitude-pitch-scale', `${ATTITUDE_CONFIG.pitchScalePx}px`);
+}
+
+export function startAttitudeDemo() {
+  const gauge = document.getElementById('attitude-gauge');
+  if (!gauge) return;
+  let t = 0;
+  function loop() {
+    t += 0.015;
+    const roll = Math.sin(t) * 25;
+    const pitch = Math.cos(t * 0.7) * 10;
+    updateAttitudeGauge(roll, pitch);
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
 
 const deriveRpmPercent = (rpmValue, percentValue) => {
   if (percentValue !== undefined && percentValue !== null) {
@@ -935,6 +971,8 @@ if (typeof window !== 'undefined') {
   window.__kiloSetZenSpeed = setZenSpeed;
   window.__kiloSetZenThrottle = setZenThrottle;
   window.__kiloSetZenRudder = setZenRudder;
+  window.__kiloSetAttitudeGauge = updateAttitudeGauge;
+  window.__kiloStartAttitudeDemo = startAttitudeDemo;
 }
 
 export function updateEngineTempGauge(tempC) {
