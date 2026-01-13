@@ -3144,6 +3144,15 @@ html {
         overflow: hidden;
         }
 
+        .attitude-gauge__horizon-clip::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 1) 70%);
+        mix-blend-mode: destination-out;
+        pointer-events: none;
+        }
+
         .attitude-gauge__horizon {
         position: absolute;
         inset: -50%;
@@ -3158,12 +3167,12 @@ html {
 
         .attitude-gauge__sky {
         flex: 1;
-        background: var(--color-bg);
+        background: var(--gauge-blue);
         }
 
         .attitude-gauge__ground {
         flex: 1;
-        background: var(--color-black);
+        background: var(--inactive-yellow);
         }
 
         .attitude-gauge__line {
