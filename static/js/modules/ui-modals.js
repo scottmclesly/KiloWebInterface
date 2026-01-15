@@ -1474,11 +1474,7 @@ function initializeBottomDepthControl() {
             });
         });
 
-        const onContainerClick = (event) => {
-            const backdropEl = modalContainer.querySelector('.editor-modal-backdrop');
-            if (event.target === backdropEl) teardownEditorModal();
-        };
-        modalContainer?.addEventListener('click', onContainerClick, { once: true });
+        // Backdrop is handled by #modal-backdrop (no inner editor backdrop).
     }
 
     function openEditorForDevice(deviceName) {
@@ -1492,7 +1488,7 @@ function initializeBottomDepthControl() {
         const settings = extractButtonSettings(control);
         const modalWindow = renderEditorModal(settings);
         if (modalWindow) {
-            modalContainer.style.display = 'block';
+            modalContainer.style.display = 'flex';
             bindEditorEvents(deviceName);
         }
     }
@@ -1504,6 +1500,17 @@ function initializeBottomDepthControl() {
         if (!modalContainer) {
             console.warn('Button editor modal container not found');
             return;
+        }
+        if (modalBackdrop) {
+            modalBackdrop.addEventListener('click', () => {
+                const modalOpen = modalContainer
+                    && modalContainer.style.display !== 'none'
+                    && modalContainer.querySelector('.editor-modal-window');
+                if (editMode && !modalOpen) {
+                    teardownEditorModal();
+                    updateAllButtonStates();
+                }
+            });
         }
 
         if (typeof window.editMode === 'undefined') {

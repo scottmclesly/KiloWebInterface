@@ -1573,6 +1573,20 @@ html {
             z-index: 9998;
             pointer-events: auto;
         }
+
+        #edit-modal-container {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10002;
+            pointer-events: none;
+        }
+
+        #edit-modal-container .editor-modal-window {
+            pointer-events: auto;
+        }
         .editor-modal-window {
             background-color:  var(--color-bg);
             padding: 0px 0px;
