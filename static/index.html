@@ -759,12 +759,12 @@
         <div class="attitude-gauge-block">
                 <div class="attitude-gauge" id="attitude-gauge" role="group" aria-label="attitude gauge">
                     <div class="attitude-gauge__main">
-                        <div class="attitude-gauge__horizon-clip">
-                            <div class="attitude-gauge__horizon">
-                                <div class="attitude-gauge__sky"></div>
-                                <div class="attitude-gauge__ground"></div>
-                                <div class="attitude-gauge__line"></div>
-                                <div class="attitude-gauge__ladder">
+                        <div class="attitude-gauge__horizon-clip" id="attitude-horizon-clip">
+                            <div class="attitude-gauge__horizon" id="attitude-horizon">
+                                <div class="attitude-gauge__sky" id="attitude-sky"></div>
+                                <div class="attitude-gauge__ground" id="attitude-ground"></div>
+                                <div class="attitude-gauge__line" id="attitude-horizon-line"></div>
+                                <div class="attitude-gauge__ladder" id="attitude-ladder">
                                     <span class="attitude-gauge__ladder-rung"></span>
                                     <span class="attitude-gauge__ladder-rung"></span>
                                     <span class="attitude-gauge__ladder-rung"></span>
@@ -775,14 +775,14 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="attitude-gauge__center"></div>
-                        <div class="attitude-gauge__graduation"></div>
-                        <div class="attitude-gauge__destination-orbit">
-                            <div class="attitude-gauge__destination-dot"></div>
+                        <div class="attitude-gauge__center" id="attitude-center"></div>
+                        <div class="attitude-gauge__graduation" id="attitude-graduation"></div>
+                        <div class="attitude-gauge__destination-orbit" id="attitude-destination-orbit">
+                            <div class="attitude-gauge__destination-dot" id="attitude-destination-dot"></div>
                         </div>
-                        <div class="attitude-gauge__compass">
+                        <div class="attitude-gauge__compass" id="attitude-compass">
                             <div class="attitude-gauge__arc"  id="attitude-compass-arc" data-zen-arc="compass" role="img" aria-label="Compass gauge"></div>
-                            <div class="attitude-gauge__compass-label" aria-hidden="true">N</div>
+                            <div class="attitude-gauge__compass-label" id="attitude-compass-label" aria-hidden="true">N</div>
                         </div>
 
                     </div>
