@@ -764,11 +764,26 @@
                                 <div class="attitude-gauge__sky"></div>
                                 <div class="attitude-gauge__ground"></div>
                                 <div class="attitude-gauge__line"></div>
+                                <div class="attitude-gauge__ladder">
+                                    <span class="attitude-gauge__ladder-rung"></span>
+                                    <span class="attitude-gauge__ladder-rung"></span>
+                                    <span class="attitude-gauge__ladder-rung"></span>
+                                    <span class="attitude-gauge__ladder-rung attitude-gauge__ladder-rung--center"></span>
+                                    <span class="attitude-gauge__ladder-rung"></span>
+                                    <span class="attitude-gauge__ladder-rung"></span>
+                                    <span class="attitude-gauge__ladder-rung"></span>
+                                </div>
                             </div>
                         </div>
                         <div class="attitude-gauge__center"></div>
                         <div class="attitude-gauge__graduation"></div>
-                        <div class="attitude-gauge__arc"  id="attitude-compass-arc" data-zen-arc="compass" role="img" aria-label="Compass gauge"></div>
+                        <div class="attitude-gauge__destination-orbit">
+                            <div class="attitude-gauge__destination-dot"></div>
+                        </div>
+                        <div class="attitude-gauge__compass">
+                            <div class="attitude-gauge__arc"  id="attitude-compass-arc" data-zen-arc="compass" role="img" aria-label="Compass gauge"></div>
+                            <div class="attitude-gauge__compass-label" aria-hidden="true">N</div>
+                        </div>
 
                     </div>
                 </div>
@@ -2663,6 +2678,26 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="joystick-grid-full">
+                        <!-- Attitude Gauge -->
+                        <div class="drawer-button-block" id="js-attitude-gauge-block">
+                            <div class="drawer-button-header">
+                                <img class="drawer-button-icon" src="/static/images/helm-icon.svg" alt="">
+                                <span class="drawer-button-title">Attitude Gauge</span>
+                            </div>
+                            <div class="solo3-controls">
+                                <!-- Unique group id to avoid collisions -->
+                                <div class="solo3-toggle" id="js-attitude-gauge-toggle" role="group" aria-label="Attitude Gauge">
+                                    <button class="solo3-btn off active" type="button" data-mode="pitch-only">Pitch Only</button>
+                                    <button class="solo3-btn silent"     type="button" data-mode="banked">Banked</button>
+                                    <button class="solo3-btn on"         type="button" data-mode="coupled">Coupled</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
                 </div>
                 <p class="modal-text">Choose behavior for each axis. You can change this later.</p>
             </div>

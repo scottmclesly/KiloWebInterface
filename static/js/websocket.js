@@ -25,6 +25,7 @@ import {
     updatePiState,
     updateEngineParameters,
     updateAttitudeGauge,
+    updateAttitudeCompass,
     setZenRudder,
     updateZenGaugeIdValue,
     updateZenGaugeField
@@ -468,6 +469,9 @@ function bindClickHandlers() {
     }
     if (msg.imu_roll_deg !== undefined || msg.imu_pitch_deg !== undefined) {
       updateAttitudeGauge(msg.imu_roll_deg ?? 0, msg.imu_pitch_deg ?? 0);
+    }
+    if (msg.heading_deg !== undefined) {
+      updateAttitudeCompass(msg.heading_deg);
     }
     
     handleStatusIndicator('joystick-indicator', msg.joystick_connected);

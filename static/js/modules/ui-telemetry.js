@@ -221,6 +221,26 @@ export function initializeSolo3Toggles() {
   });
 }
 
+export function initializeAttitudeGaugeModeToggle() {
+  const gauge = document.getElementById('attitude-gauge');
+  const group = document.getElementById('js-attitude-gauge-toggle');
+  if (!gauge || !group) return;
+
+  const applyMode = (mode) => {
+    if (!mode) return;
+    gauge.dataset.attitudeMode = mode;
+  };
+
+  const activeBtn = group.querySelector('.solo3-btn.active') || group.querySelector('.solo3-btn');
+  applyMode(activeBtn?.dataset.mode || 'pitch-only');
+
+  group.addEventListener('click', (e) => {
+    const btn = e.target.closest('.solo3-btn');
+    if (!btn || !group.contains(btn)) return;
+    applyMode(btn.dataset.mode);
+  });
+}
+
 export function initializePumpLogic() {
   document.querySelectorAll('.half-relay').forEach(group => {
     const autoBtn = group.querySelector('.relay-btn.auto');
@@ -787,6 +807,15 @@ export function updateAttitudeGauge(rollDeg, pitchDeg) {
   gauge.style.setProperty('--attitude-pitch-scale', `${ATTITUDE_CONFIG.pitchScalePx}px`);
 }
 
+export function updateAttitudeCompass(headingDeg) {
+  const gauge = document.getElementById('attitude-gauge');
+  if (!gauge) return;
+  const numeric = Number(headingDeg);
+  if (!Number.isFinite(numeric)) return;
+  const normalized = ((numeric % 360) + 360) % 360;
+  gauge.style.setProperty('--compass-rotate', `${-normalized}deg`);
+}
+
 export function startAttitudeDemo() {
   const gauge = document.getElementById('attitude-gauge');
   if (!gauge) return;
@@ -972,6 +1001,7 @@ if (typeof window !== 'undefined') {
   window.__kiloSetZenThrottle = setZenThrottle;
   window.__kiloSetZenRudder = setZenRudder;
   window.__kiloSetAttitudeGauge = updateAttitudeGauge;
+  window.__kiloSetAttitudeCompass = updateAttitudeCompass;
   window.__kiloStartAttitudeDemo = startAttitudeDemo;
 }
 

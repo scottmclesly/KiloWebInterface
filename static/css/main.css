@@ -3100,7 +3100,7 @@ html {
         aspect-ratio: 1 / 1;
         height: auto;
         transform: translateY(-50%);
-        display: block;
+        display: none;
         overflow: visible;
         }
 
@@ -3119,13 +3119,14 @@ html {
         --attitude-roll: 0deg;
         --attitude-pitch: 0;
         --attitude-pitch-scale: 1.2px;
-        --start-angle: -120deg;
-        --sweep-angle: 360deg;
+        --start-angle: -84deg;
+        --sweep-angle: 348deg;
         --line-thickness: 4px;
         --active-color: var(--color-white);
         --inactive-color: var(--button-inactive);
         --zen-rudder-width: 70%;
         --zen-line-width: 70%;
+        --compass-rotate: 40deg;
         }
 
         .attitude-gauge__main {
@@ -3133,7 +3134,7 @@ html {
         width: 100%;
         height: 100%;
         border-radius: 50%;
-        overflow: hidden;
+        overflow: visible;
         }
 
         .attitude-gauge__horizon-clip {
@@ -3168,8 +3169,15 @@ html {
         border-radius: 50%;
         z-index: 2;
         pointer-events: none;
-        transform: rotate(var(--attitude-roll, 0deg));
+        transform: rotate(var(--attitude-roll, 0deg)) scale(1.04);
         transform-origin: 50% 50%;
+        }
+
+        .attitude-gauge[data-attitude-mode="coupled"] .attitude-gauge__graduation {
+        transform:
+            translateY(calc(var(--attitude-pitch, 0) * var(--attitude-pitch-scale, 1px)))
+            rotate(var(--attitude-roll, 0deg))
+            scale(1.04);
         }
 
         .attitude-gauge__graduation::before,
@@ -3246,6 +3254,26 @@ html {
         );
         }
 
+        .attitude-gauge__destination-orbit {
+        position: absolute;
+        inset: 14px;
+        border-radius: 50%;
+        z-index: 3;
+        pointer-events: none;
+        }
+
+        .attitude-gauge__destination-dot {
+        position: absolute;
+        left: 50%;
+        top: -2px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gauge-red);
+        transform: translate(-50%, 0);
+        z-index: 5;
+        }
+
         .attitude-gauge__sky {
         flex: 1;
         background: var(--gauge-blue);
@@ -3266,12 +3294,71 @@ html {
         transform: translateY(-1px);
         }
 
+        .attitude-gauge__ladder {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        transform: rotate(calc(-1 * var(--attitude-roll, 0deg)));
+        transform-origin: 50% 50%;
+        }
+
+        .attitude-gauge[data-attitude-mode="banked"] .attitude-gauge__ladder,
+        .attitude-gauge[data-attitude-mode="coupled"] .attitude-gauge__ladder {
+        transform: none;
+        }
+
+        .attitude-gauge__ladder-rung {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        height: 1px;
+        background: var(--color-white);
+        transform: translate(-50%, -50%);
+        }
+
+        .attitude-gauge__ladder-rung:nth-child(1) {
+        width: 48px;
+        transform: translate(-50%, calc(-50% - 36px));
+        }
+
+        .attitude-gauge__ladder-rung:nth-child(2) {
+        width: 34px;
+        transform: translate(-50%, calc(-50% - 24px));
+        }
+
+        .attitude-gauge__ladder-rung:nth-child(3) {
+        width: 22px;
+        transform: translate(-50%, calc(-50% - 12px));
+        }
+
+        .attitude-gauge__ladder-rung--center {
+        width: 48px;
+        transform: translate(-50%, -50%);
+        }
+
+        .attitude-gauge__ladder-rung:nth-child(5) {
+        width: 22px;
+        transform: translate(-50%, calc(-50% + 12px));
+        }
+
+        .attitude-gauge__ladder-rung:nth-child(6) {
+        width: 34px;
+        transform: translate(-50%, calc(-50% + 24px));
+        }
+
+        .attitude-gauge__ladder-rung:nth-child(7) {
+        width: 48px;
+        transform: translate(-50%, calc(-50% + 36px));
+        }
+
         .attitude-gauge__center {
         position: absolute;
         left: 50%;
         top: 50%;
         width: 48px;
-        height: 2px;
+        height: 3px;
+        border-radius: 4px;
         background: var(--active-yellow);
         transform: translate(-50%, -50%);
         z-index: 3;
@@ -3282,8 +3369,9 @@ html {
         position: absolute;
         left: 50%;
         top: 50%;
-        width: 2px;
+        width: 3px;
         height: 16px;
+        border-radius: 4px;
         background: var(--active-yellow);
         transform: translate(-50%, -50%);
         }
@@ -3301,11 +3389,32 @@ html {
         transform: translate(-50%, -50%);
         }
 
-        .attitude-gauge__arc {
+        .attitude-gauge__compass {
         position: absolute;
         inset: 0;
         z-index: 4;
+        transform: rotate(var(--compass-rotate, 0deg));
+        transform-origin: 50% 50%;
         pointer-events: none;
+        }
+
+        .attitude-gauge__compass-label {
+        position: absolute;
+        left: 50%;
+        top: -8px;
+        transform: translateX(-50%);
+        font: var(--type-caption-mono-bold);
+        color: var(--color-light);
+        letter-spacing: 0.5px;
+        z-index: 5;
+        }
+
+        .attitude-gauge__arc {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transform: rotate(90deg);
+        transform-origin: 50% 50%;
         }
 
         .attitude-gauge__arc::before,
@@ -3357,6 +3466,10 @@ html {
         }
 
         body.mode-zen .zen-gauge-block {
+        display: block;
+        }
+
+        body.mode-zen .attitude-gauge-block {
         display: block;
         }
 

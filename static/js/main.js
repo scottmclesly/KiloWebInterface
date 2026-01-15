@@ -14,6 +14,7 @@ import {
     initializeCommToggles,
     initializeSoloToggles,
     initializeSolo3Toggles,
+    initializeAttitudeGaugeModeToggle,
     initializePumpLogic,
     initializeIgnitionButton,
     initializeHouseRelay,
@@ -157,6 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeCommToggles();
         initializeSoloToggles();
         initializeSolo3Toggles();
+        initializeAttitudeGaugeModeToggle();
         initializePumpLogic();
         initializeIgnitionButton();
         initializeHouseRelay();
