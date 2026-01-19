@@ -351,8 +351,8 @@
         <!-- BUTTON EDITOR TEMPLATE -->
         <template id="editor-modal-template">
             <div class="editor-modal-window">
-                    <h2 class="editor-modal-title">Button edit</h2>
-                    <div class="editor-modal-close" data-editor-close>✕</div>
+                    <h2 class="modal-title">Button edit</h2>
+                    <div class="modal-close" data-editor-close>✕</div>
                     <div class="editor-modal-content">
                         <div class="editor-preview-frame">
                             <div class="editor-preview-content">
@@ -472,8 +472,8 @@
             <div class="editor-modal-backdrop">
 
                 <div class="editor-modal-window">
-                    <h2 class="editor-modal-title">Trim Control</h2>
-                    <div class="editor-modal-close" onclick="applyTrimSettings()">✕</div>
+                    <h2 class="modal-title">Trim Control</h2>
+                    <div class="modal-close" onclick="applyTrimSettings()">✕</div>
 
 
                     <!-- TRIM MODAL Background image -->
@@ -793,7 +793,6 @@
 
 
 
-
         <!-- MODAL DRAWER PANEL -->
         <div class="drawer-panel">
         
@@ -1044,118 +1043,120 @@
                     <div class="pane-title">
                         <span>Payload Control</span>
                     </div>
+                    <div class="pane-grid">
 
-                    <!-- Release Authorized / Prohibited -->
-                    <div class="drawer-button-block">
-                        <div class="drawer-display" id="payload-deployment-display">
-                            <img class="display-icon" src="/static/images/unlock-icon.svg" alt="Unlock">
-                            <span class="display-value">Release Authorized</span>
+                        <!-- Release status / Prohibited -->
+                        <div class="drawer-button-block" id="payload-deployment">
+                            <div class="drawer-button-header">
+                                <img class="drawer-button-icon" src="/static/images/lock-icon.svg" alt="Release status icon">
+                                <span class="drawer-button-title">Release status</span>
+                            </div>
+                            <div class="drawer-button drawer-display" id="payload-deployment-display" role="status" aria-live="polite">
+                                <img class="display-icon" src="/static/images/unlock-icon.svg" alt="Unlock">
+                                <span class="display-value">Authorized</span>
+                            </div>
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="payload-button-block" id="payload-buttons">
+        
+                            <div class="button-1"> 
+                                <div class="control-button" data-device="buoy1">
+                                    <div class="safety-cap">
+                                    <img alt="Actuator" src="/static/images/buoy.svg"/>
+                                    </div>
+
+                                    <button data-bit="0" data-id="0x550">
+                                    <img alt="Actuator" class="button-icon" src="/static/images/buoy.svg"/>
+                                    </button>
+
+                                    <div class="button-label">Buoy 1</div>
+                                </div>
+                            </div> 
+                            <div class="button-2"> 
+                                <div class="control-button" data-device="buoy2">
+                                    <div class="safety-cap">
+                                    <img alt="engine" src="/static/images/buoy.svg"/>
+                                    </div>
+                                    
+                                    <button data-bit="1" data-id="0x550">
+                                    <img alt="engine" class="button-icon" src="/static/images/buoy.svg"/>
+                                    </button>
+                                    <div class="button-label">Buoy 3</div>
+                                </div>
+                            </div>
+                            <div class="button-3"> 
+                                <div class="control-button" data-device="12v_house_charging">
+                                    <div class="safety-cap">
+                                    <img alt="12V Charging" src="/static/images/vtol.svg"/>
+                                    </div>
+                                    <button data-bit="2" data-id="0x550">
+                                    <img alt="12V Charging" class="button-icon" src="/static/images/vtol.svg"/>
+                                    </button>
+                                    <div class="button-label">VTOL Port</div>
+                                </div>
+                            </div>
+                            <div class="button-4"> 
+                                <div class="control-button" data-device="UUV">
+                                    <div class="safety-cap">
+                                    <img alt="12V Charging" src="/static/images/torpedo.svg"/>
+                                    </div>
+                                    <button data-bit="2" data-id="0x550">
+                                    <img alt="12V Charging" class="button-icon" src="/static/images/torpedo.svg"/>
+                                    </button>
+                                    <div class="button-label">UUV</div>
+                                </div>
+                            </div>
+                            <div class="button-5"> 
+                                <div class="control-button" data-device="buoy2">
+                                    <div class="safety-cap">
+                                    <img alt="Actuator" src="/static/images/buoy.svg"/>
+                                    </div>
+
+                                    <button data-bit="0" data-id="0x550">
+                                    <img alt="Actuator" class="button-icon" src="/static/images/buoy.svg"/>
+                                    </button>
+
+                                    <div class="button-label">Buoy 2</div>
+                                </div>
+                            </div> 
+                            <div class="button-6"> 
+                                <div class="control-button" data-device="buoy4">
+                                    <div class="safety-cap">
+                                    <img alt="engine" src="/static/images/buoy.svg"/>
+                                    </div>
+                                    
+                                    <button data-bit="1" data-id="0x550">
+                                    <img alt="engine" class="button-icon" src="/static/images/buoy.svg"/>
+                                    </button>
+                                    <div class="button-label">Buoy 4</div>
+                                </div>
+                            </div>
+                            <div class="button-7"> 
+                                <div class="control-button" data-device="VTOLStbd">
+                                    <div class="safety-cap">
+                                    <img alt="12V Charging" src="/static/images/vtol.svg"/>
+                                    </div>
+                                    <button data-bit="2" data-id="0x550">
+                                    <img alt="12V Charging" class="button-icon" src="/static/images/vtol.svg"/>
+                                    </button>
+                                    <div class="button-label">VTOL Stbd</div>
+                                </div>
+                            </div>
+                            <div class="button-8"> 
+                                <div class="control-button" data-device="rov">
+                                    <div class="safety-cap">
+                                    <img alt="12V Charging" src="/static/images/rov.svg"/>
+                                    </div>
+                                    <button data-bit="2" data-id="0x550">
+                                    <img alt="12V Charging" class="button-icon" src="/static/images/rov.svg"/>
+                                    </button>
+                                    <div class="button-label">ROV</div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
-
-         
-
-
-                    <!-- BUTTONS -->
-                    <div class="payload-button-block" id="payload-buttons">
-     
-                        <div class="button-1"> 
-                            <div class="control-button" data-device="buoy1">
-                                <div class="safety-cap">
-                                <img alt="Actuator" src="/static/images/buoy.svg"/>
-                                </div>
-
-                                <button data-bit="0" data-id="0x550">
-                                <img alt="Actuator" class="button-icon" src="/static/images/buoy.svg"/>
-                                </button>
-
-                                <div class="button-label">Buoy 1</div>
-                            </div>
-                        </div> 
-                        <div class="button-2"> 
-                            <div class="control-button" data-device="buoy2">
-                                <div class="safety-cap">
-                                <img alt="engine" src="/static/images/buoy.svg"/>
-                                </div>
-                                
-                                <button data-bit="1" data-id="0x550">
-                                <img alt="engine" class="button-icon" src="/static/images/buoy.svg"/>
-                                </button>
-                                <div class="button-label">Buoy 3</div>
-                            </div>
-                        </div>
-                        <div class="button-3"> 
-                            <div class="control-button" data-device="12v_house_charging">
-                                <div class="safety-cap">
-                                <img alt="12V Charging" src="/static/images/vtol.svg"/>
-                                </div>
-                                <button data-bit="2" data-id="0x550">
-                                <img alt="12V Charging" class="button-icon" src="/static/images/vtol.svg"/>
-                                </button>
-                                <div class="button-label">VTOL Port</div>
-                            </div>
-                        </div>
-                        <div class="button-4"> 
-                            <div class="control-button" data-device="UUV">
-                                <div class="safety-cap">
-                                <img alt="12V Charging" src="/static/images/torpedo.svg"/>
-                                </div>
-                                <button data-bit="2" data-id="0x550">
-                                <img alt="12V Charging" class="button-icon" src="/static/images/torpedo.svg"/>
-                                </button>
-                                <div class="button-label">UUV</div>
-                            </div>
-                        </div>
-                        <div class="button-5"> 
-                            <div class="control-button" data-device="buoy2">
-                                <div class="safety-cap">
-                                <img alt="Actuator" src="/static/images/buoy.svg"/>
-                                </div>
-
-                                <button data-bit="0" data-id="0x550">
-                                <img alt="Actuator" class="button-icon" src="/static/images/buoy.svg"/>
-                                </button>
-
-                                <div class="button-label">Buoy 2</div>
-                            </div>
-                        </div> 
-                        <div class="button-6"> 
-                            <div class="control-button" data-device="buoy4">
-                                <div class="safety-cap">
-                                <img alt="engine" src="/static/images/buoy.svg"/>
-                                </div>
-                                
-                                <button data-bit="1" data-id="0x550">
-                                <img alt="engine" class="button-icon" src="/static/images/buoy.svg"/>
-                                </button>
-                                <div class="button-label">Buoy 4</div>
-                            </div>
-                        </div>
-                        <div class="button-7"> 
-                            <div class="control-button" data-device="VTOLStbd">
-                                <div class="safety-cap">
-                                <img alt="12V Charging" src="/static/images/vtol.svg"/>
-                                </div>
-                                <button data-bit="2" data-id="0x550">
-                                <img alt="12V Charging" class="button-icon" src="/static/images/vtol.svg"/>
-                                </button>
-                                <div class="button-label">VTOL Stbd</div>
-                            </div>
-                        </div>
-                        <div class="button-8"> 
-                            <div class="control-button" data-device="rov">
-                                <div class="safety-cap">
-                                <img alt="12V Charging" src="/static/images/rov.svg"/>
-                                </div>
-                                <button data-bit="2" data-id="0x550">
-                                <img alt="12V Charging" class="button-icon" src="/static/images/rov.svg"/>
-                                </button>
-                                <div class="button-label">ROV</div>
-                            </div>
-                        </div>
-
-                    </div>
-
                 </div>
 
                 <!-- TAB 3: Engine Status -->
@@ -1172,7 +1173,7 @@
                             <div class="engine-status-controls" id="coolant-temperature">
                                 <div class="status-header">
                                     <img class="status-icon" src="/static/images/coolant-temp.svg" alt="Coolant temperature">
-                                    <span class="status-title">Engine coolant temp</span>
+                                    <span class="status-title">Engine coolant temperature</span>
                                 </div>
 
                                 <div class="status-display">
@@ -1539,194 +1540,187 @@
                         <span>Mission Playlist</span>
                     </div>
 
+                    <div class="pane-grid">
 
-                
-                    <!-- Mission-PLEER -->
-                    <div class="mission-pleer-block" id="mission-pleer">
+                        <!-- Mission-PLEER -->
+                        <div class="mission-pleer-block" id="mission-pleer">
 
-                        <div class="drawer-button-header">
-                            <img class="drawer-button-icon" src="/static/images/range.svg" alt="Communication">
-                            <span class="drawer-button-title">Mission</span>
-                        </div>
+                            <div class="drawer-button-header">
+                                <img class="drawer-button-icon" src="/static/images/range.svg" alt="Range">
+                                <span class="drawer-button-title">Mission</span>
+                            </div>
 
-                        <div class="mission-pleer">
-
-
-                                    <!-- ======= Mission-PLEER content ======= -->
-
-                                    <div class="mission-meta">
-                                        <!-- left time -->
-                                        <span class="mission-value">00:00:00</span>
-                                        <!-- mission title -->
-                                        <span class="mission-name">Mission Name</span>
-                                        <!-- right time -->
-                                        <span class="mission-value">00:00:00</span>
-                                    </div>
-
-                                    <!-- timeline -->
-                                    <div class="mission-timeline" data-points="8">
-                                        <div class="timeline-track">
-                                            <!-- waypoints (auto-positioned by JS) -->
-                                            <span class="mission-waypoint" data-label="1"></span>
-                                            <span class="mission-waypoint" data-label="2"></span>
-                                            <span class="mission-waypoint" data-label="#"></span>
-                                            <span class="mission-waypoint" data-label="A"></span>
+                            <div class="mission-pleer">
 
 
-                                            <!-- yellow cursor (moves to active waypoint) -->
-                                            <span class="mission-cursor" aria-hidden="true"></span>
-                                        </div>
-                                    </div>
+                                        <!-- ======= Mission-PLEER content ======= -->
 
-                                    <!-- controls row -->
-                                    <div class="mission-controls">
-
-                                        <div class="pleer-buttons">
-                                            <!-- home / back / pause / next -->
-                                            <button class="pleer-btn" type="button" title="Home" disabled>
-                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 14l6-6 6 6"/></svg>
-                                            </button>
-                                            <button class="pleer-btn js-prev" type="button" title="Previous">
-                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
-                                            </button>
-                                            <button class="pleer-btn js-play-toggle" type="button" title="Pause">
-                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                                                    <path d="M8 6v12M16 6v12"/>
-                                                </svg>
-                                            </button>
-                                            <button class="pleer-btn js-next" type="button" title="Next">
-                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
-                                            </button>
+                                        <div class="mission-meta">
+                                            <!-- left time -->
+                                            <span class="mission-value">00:00:00</span>
+                                            <!-- mission title -->
+                                            <span class="mission-name">Mission Name</span>
+                                            <!-- right time -->
+                                            <span class="mission-value">00:00:00</span>
                                         </div>
 
-                                        <div class="pleer-data">
-                                            <div class="pleer-data-item">
-                                                <span class="pleer-data-name">DST:</span>
-                                                <span class="pleer-data-value">240</span>
-                                                <span class="pleer-data-unit">m</span>
-                                            </div>
-                                            <div class="pleer-data-item">
-                                                <span class="pleer-data-name">HDN:</span>
-                                                <span class="pleer-data-value">310</span>
-                                                <span class="pleer-data-unit">°</span>
+                                        <!-- timeline -->
+                                        <div class="mission-timeline" data-points="8">
+                                            <div class="timeline-track">
+                                                <!-- waypoints (auto-positioned by JS) -->
+                                                <span class="mission-waypoint" data-label="1"></span>
+                                                <span class="mission-waypoint" data-label="2"></span>
+                                                <span class="mission-waypoint" data-label="#"></span>
+                                                <span class="mission-waypoint" data-label="A"></span>
+
+
+                                                <!-- yellow cursor (moves to active waypoint) -->
+                                                <span class="mission-cursor" aria-hidden="true"></span>
                                             </div>
                                         </div>
-                                        
-                                    </div>
+
+                                        <!-- controls row -->
+                                        <div class="mission-controls">
+
+                                            <div class="pleer-buttons">
+                                                <!-- home / back / pause / next -->
+                                                <button class="pleer-btn" type="button" title="Home" disabled>
+                                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 14l6-6 6 6"/></svg>
+                                                </button>
+                                                <button class="pleer-btn js-prev" type="button" title="Previous">
+                                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                                                </button>
+                                                <button class="pleer-btn js-play-toggle" type="button" title="Pause">
+                                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M8 6v12M16 6v12"/>
+                                                    </svg>
+                                                </button>
+                                                <button class="pleer-btn js-next" type="button" title="Next">
+                                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+                                                </button>
+                                            </div>
+
+                                            <div class="pleer-data">
+                                                <div class="pleer-data-item">
+                                                    <span class="pleer-data-name">DST:</span>
+                                                    <span class="pleer-data-value">240</span>
+                                                    <span class="pleer-data-unit">m</span>
+                                                </div>
+                                                <div class="pleer-data-item">
+                                                    <span class="pleer-data-name">HDN:</span>
+                                                    <span class="pleer-data-value">310</span>
+                                                    <span class="pleer-data-unit">°</span>
+                                                </div>
+                                            </div>
+                                            
+                                        </div>
 
 
+                            </div>
+
+                        </div>
+
+
+                        <!-- Mission CARDS -->
+
+                        <!-- 23 Kilo -->
+                        <div class="mission-card" id="mission-card-kilo">
+                            <div class="mission-card__header">
+                                <div class="mission-card__title">23 Kilo</div>
+                                <img class="mission-card__icon" src="/static/images/kilo-icon.svg" alt="Link status">
+                            </div>
+
+                            <div class="mission-card__list">
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/in-formation.svg" alt="">
+                                <span class="mission-card__item-text">In Formation</span>
+                                </div>
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/true-north.svg" alt="">
+                                <span class="mission-card__item-text">HDG 120°</span>
+                                </div>
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/range.svg" alt="">
+                                <span class="mission-card__item-text">320 NM</span>
+                                </div>
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/altimeter-icon.svg" alt="">
+                                <span class="mission-card__item-text">0 m AGL</span>
+                                </div>
+                                <div class="mission-card__item">
+                                    <img class="mission-card__item-icon" src="/static/images/coordinates-icon.svg" alt="Coordinates">
+                                    <span class="mission-card__item-text">0.000000, 0.000000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 7 VTOL -->
+                        <div class="mission-card" id="mission-card-vtol">
+                            <div class="mission-card__header">
+                                <div class="mission-card__title">7 VTOL</div>
+                                <img class="mission-card__icon" src="/static/images/vtol.svg" alt="Link status">
+                                <img class="mission-card__icon" src="/static/images/vtol.svg" alt="Link status">
+                                <img class="mission-card__icon" src="/static/images/vtol.svg" alt="Link status">
+                            </div>
+
+                            <div class="mission-card__list">
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/in-formation.svg" alt="">
+                                <span class="mission-card__item-text">In Formation</span>
+                                </div>
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/true-north.svg" alt="">
+                                <span class="mission-card__item-text">HDG 120°</span>
+                                </div>
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/range.svg" alt="">
+                                <span class="mission-card__item-text">320 NM</span>
+                                </div>
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/altimeter-icon.svg" alt="">
+                                <span class="mission-card__item-text">0 m AGL</span>
+                                </div>
+                                <div class="mission-card__item">
+                                    <img class="mission-card__item-icon" src="/static/images/coordinates-icon.svg" alt="Coordinates">
+                                    <span class="mission-card__item-text">0.000000, 0.000000</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 14 Quadro -->
+                        <div class="mission-card" id="mission-card-quadro">
+                            <div class="mission-card__header">
+                                <div class="mission-card__title">14 Quadro</div>
+                                <img class="mission-card__icon" src="/static/images/quadro-icon.svg" alt="Link status">
+                                <img class="mission-card__icon" src="/static/images/quadro-icon.svg" alt="Link status">
+
+                            </div>
+
+                            <div class="mission-card__list">
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/in-formation.svg" alt="">
+                                <span class="mission-card__item-text">In Formation</span>
+                                </div>
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/true-north.svg" alt="">
+                                <span class="mission-card__item-text">HDG 120°</span>
+                                </div>
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/range.svg" alt="">
+                                <span class="mission-card__item-text">320 NM</span>
+                                </div>
+                                <div class="mission-card__item">
+                                <img class="mission-card__item-icon" src="/static/images/altimeter-icon.svg" alt="">
+                                <span class="mission-card__item-text">0 m AGL</span>
+                                </div>
+                                <div class="mission-card__item">
+                                    <img class="mission-card__item-icon" src="/static/images/coordinates-icon.svg" alt="Coordinates">
+                                    <span class="mission-card__item-text">0.000000, 0.000000</span>
+                                </div>
+                            </div>
                         </div>
 
                     </div>
-
-
-
-
-
-
-
-
-
-                    <!-- Mission CARDS -->
-
-                    <!-- 23 Kilo -->
-                    <div class="mission-card" id="mission-card-kilo">
-                        <div class="mission-card__header">
-                            <div class="mission-card__title">23 Kilo</div>
-                            <img class="mission-card__icon" src="/static/images/radio-icon.svg" alt="Link status">
-                        </div>
-
-                        <div class="mission-card__list">
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/in-formation.svg" alt="">
-                            <span class="mission-card__item-text">In Formation</span>
-                            </div>
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/true-north.svg" alt="">
-                            <span class="mission-card__item-text">HDG 120°</span>
-                            </div>
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/range.svg" alt="">
-                            <span class="mission-card__item-text">320 NM</span>
-                            </div>
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/altimeter-icon.svg" alt="">
-                            <span class="mission-card__item-text">0 m AGL</span>
-                            </div>
-                            <div class="mission-card__item">
-                                <img class="mission-card__item-icon" src="/static/images/coordinates-icon.svg" alt="Coordinates">
-                                <span class="mission-card__item-text">0.000000, 0.000000</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 7 VTOL -->
-                    <div class="mission-card" id="mission-card-vtol">
-                        <div class="mission-card__header">
-                            <div class="mission-card__title">7 VTOL</div>
-                            <img class="mission-card__icon" src="/static/images/vtol.svg" alt="Link status">
-                            <img class="mission-card__icon" src="/static/images/vtol.svg" alt="Link status">
-                            <img class="mission-card__icon" src="/static/images/vtol.svg" alt="Link status">
-                        </div>
-
-                        <div class="mission-card__list">
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/in-formation.svg" alt="">
-                            <span class="mission-card__item-text">In Formation</span>
-                            </div>
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/true-north.svg" alt="">
-                            <span class="mission-card__item-text">HDG 120°</span>
-                            </div>
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/range.svg" alt="">
-                            <span class="mission-card__item-text">320 NM</span>
-                            </div>
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/altimeter-icon.svg" alt="">
-                            <span class="mission-card__item-text">0 m AGL</span>
-                            </div>
-                            <div class="mission-card__item">
-                                <img class="mission-card__item-icon" src="/static/images/coordinates-icon.svg" alt="Coordinates">
-                                <span class="mission-card__item-text">0.000000, 0.000000</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 14 Quadro -->
-                    <div class="mission-card" id="mission-card-quadro">
-                        <div class="mission-card__header">
-                            <div class="mission-card__title">14 Quadro</div>
-                            <img class="mission-card__icon" src="/static/images/quadro-icon.svg" alt="Link status">
-                            <img class="mission-card__icon" src="/static/images/quadro-icon.svg" alt="Link status">
-
-                        </div>
-
-                        <div class="mission-card__list">
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/in-formation.svg" alt="">
-                            <span class="mission-card__item-text">In Formation</span>
-                            </div>
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/true-north.svg" alt="">
-                            <span class="mission-card__item-text">HDG 120°</span>
-                            </div>
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/range.svg" alt="">
-                            <span class="mission-card__item-text">320 NM</span>
-                            </div>
-                            <div class="mission-card__item">
-                            <img class="mission-card__item-icon" src="/static/images/altimeter-icon.svg" alt="">
-                            <span class="mission-card__item-text">0 m AGL</span>
-                            </div>
-                            <div class="mission-card__item">
-                                <img class="mission-card__item-icon" src="/static/images/coordinates-icon.svg" alt="Coordinates">
-                                <span class="mission-card__item-text">0.000000, 0.000000</span>
-                            </div>
-                        </div>
-                    </div>
-
-
 
 
 
@@ -2373,7 +2367,7 @@
 
                 <div class="editor-modal-window">
                     <h2 class="pane-title">Trim Tab Control & Gyroscope</h2>
-                    <div class="editor-modal-close" onclick="trimTabApplySettings()">✕</div>
+                    <div class="modal-close" onclick="trimTabApplySettings()">✕</div>
                     <div class="trim-image-wrapper">
 
                         <div class="gyro-feedback">
@@ -2436,7 +2430,7 @@
 
                 <div class="editor-modal-window">
                     <h2 class="pane-title">Anchor Control</h2>
-                    <div class="editor-modal-close" onclick="anchorApplySettings()">✕</div>
+                    <div class="modal-close" onclick="anchorApplySettings()">✕</div>
 
                     <div class="trim-image-wrapper">
                         <img alt="KILO" class="anchor-boat-image" id="anchor-boat" src="/static/images/kilo-half-anchor.svg"/>
@@ -2520,185 +2514,215 @@
             </div>
         </div>
 
-    </div>
+            </div>
         </div>
+
 
 
         <!-- === JOYSTICK MODAL === -->
         <!-- Joystick trigger -->
         <div id="joystick-backdrop" class="modal-backdrop" hidden></div>
         <div id="joystick-modal" class="info-modal-window" role="dialog" aria-modal="true" aria-labelledby="joystick-title" hidden>
-            <button type="button" class="info-modal-close" aria-label="Close">✕</button>
+            <h2 class="modal-title">Settings</h2>
+            <p class="modal-subtitle">Choose behavior for each axis. You can change this later.</p>
+            <button type="button" class="modal-close" aria-label="Close">✕</button>
             <div class="modal-content">
-                <h3 id="joystick-title">Settings</h3>
-
                 <div class="joystick-settings-grid" role="group" aria-label="Joystick settings">
-                    <div class="joystick-settings-col">
-                        <div class="joystick-field">
-                            <label class="joystick-field-label" for="js-craft-name">Craft Name</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-craft-name" type="text" name="craft-name" autocomplete="off" placeholder="Craft name">
-                            </div>
-                        </div>
 
-                        <div class="joystick-field">
-                            <label class="joystick-field-label" for="js-pilot-callsign">Pilot's Callsign</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-pilot-callsign" type="text" name="pilot-callsign" autocomplete="off" placeholder="Callsign">
-                            </div>
-                        </div>
+                    <!-- IDENTIFIERS -->
+                    <div class="joystick-settings-col joystick-section" aria-labelledby="joystick-identifiers-title">
+                        <h4 class="joystick-section-title" id="joystick-identifiers-title">Identifiers</h4>
+                        <div class="joystick-one-grid">
 
-                        <div class="joystick-field">
-                            <label class="joystick-field-label" for="js-speed-units">Units of speed</label>
-                            <div class="joystick-input-shell">
-                                <select id="js-speed-units" name="speed-units">
-                                    <option value="knots">Knots</option>
-                                    <option value="ms">M/S</option>
-                                </select>
+                            <!-- Craft Name -->
+                            <div class="joystick-field">
+                                <label class="joystick-field-label" for="js-craft-name">Craft Name</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-craft-name" type="text" name="craft-name" autocomplete="off" placeholder="Craft name">
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="joystick-field joystick-field--2digit">
-                            <label class="joystick-field-label" for="js-steering-deflection">Steering angle max deflection</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-steering-deflection" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="00">
-                                <span class="joystick-input-unit">°</span>
-                            </div>
-                        </div>
-
-                        <div class="joystick-field joystick-field--5digit">
-                            <label class="joystick-field-label" for="js-max-rpm">Max Engine RPM</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-max-rpm" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99999" placeholder="00000">
-                                <span class="joystick-input-unit">RPM</span>
-                            </div>
-                        </div>
-
-                        <div class="joystick-field joystick-field--3digit">
-                            <label class="joystick-field-label" for="js-tank-capacity">Tank Max Capacity</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-tank-capacity" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="000">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="joystick-settings-col">
-                        <div class="joystick-field joystick-field--3digit">
-                            <label class="joystick-field-label" for="js-throttle-forward-limit">Throttle Forward Limit</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-throttle-forward-limit" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" placeholder="100" value="100">
-                                <span class="joystick-input-unit">%</span>
-                            </div>
-                        </div>
-
-                        <div class="joystick-field joystick-field--3digit">
-                            <label class="joystick-field-label" for="js-throttle-reverse-limit">Throttle Reverse Limit</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-throttle-reverse-limit" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" placeholder="100" value="100">
-                                <span class="joystick-input-unit">%</span>
-                            </div>
-                        </div>
-
-                        <div class="joystick-field joystick-field--3digit">
-                            <label class="joystick-field-label" for="js-steering-limit">Steering Limit</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-steering-limit" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" placeholder="100" value="100">
-                                <span class="joystick-input-unit">%</span>
-                            </div>
-                        </div>
-
-                        <div class="joystick-field joystick-field--3digit">
-                            <label class="joystick-field-label" for="js-throttle-offset">Throttle offset</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-throttle-offset" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" placeholder="1" value="1">
-                                <span class="joystick-input-unit">%</span>
-                            </div>
-                        </div>
-
-                        <div class="joystick-field joystick-field--5digit">
-                            <label class="joystick-field-label" for="js-gear-popup-duration">Gear Shift Display Time</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-gear-popup-duration" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="10000" placeholder="500" value="500">
-                                <span class="joystick-input-unit">ms</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="joystick-settings-col">
-                        <div class="joystick-field joystick-field--1digit">
-                            <label class="joystick-field-label" for="js-battery-slot">Battery Stud #</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-battery-slot" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="0">
-                            </div>
-                        </div>
-
-                        <div class="joystick-field joystick-field--2digit">
-                            <label class="joystick-field-label" for="js-inactivity-minutes">Security lockout</label>
-                            <div class="joystick-input-shell">
-                                <input id="js-inactivity-minutes" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="00">
-                                <span class="joystick-input-unit">min</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="joystick-grid-full">
-                        <!-- Throttle Axis -->
-                        <div class="drawer-button-block" id="js-throttle-block">
-                            <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/speed.svg" alt="">
-                                <span class="drawer-button-title">Throttle Axis</span>
-                            </div>
-                            <div class="solo3-controls">
-                                <!-- Unique group id to avoid collisions -->
-                                <div class="solo3-toggle" id="js-throttle-toggle" role="group" aria-label="Throttle Axis">
-                                    <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
-                                    <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
-                                    <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot Hold</button>
+                            <!-- Pilot's Callsign -->
+                            <div class="joystick-field">
+                                <label class="joystick-field-label" for="js-pilot-callsign">Pilot's Callsign</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-pilot-callsign" type="text" name="pilot-callsign" autocomplete="off" placeholder="Callsign">
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="joystick-grid-full">
-                        <!-- Steering Axis -->
-                        <div class="drawer-button-block" id="js-steering-block">
-                            <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/helm-icon.svg" alt="">
-                                <span class="drawer-button-title">Steering Axis</span>
-                            </div>
-                            <div class="solo3-controls">
-                                <!-- Unique group id to avoid collisions -->
-                                <div class="solo3-toggle" id="js-steering-toggle" role="group" aria-label="Steering Axis">
-                                    <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
-                                    <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
-                                    <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot Hold</button>
+
+                    <!-- ATTRIBUTES -->
+                    <div class="joystick-settings-col joystick-section joystick-section--attributes" aria-labelledby="joystick-attributes-title">
+                        <h4 class="joystick-section-title" id="joystick-attributes-title">Attributes</h4>
+                        <div class="joystick-two-grid">
+
+                            <!-- Units of speed -->
+                            <div class="joystick-field">
+                                <label class="joystick-field-label" for="js-speed-units">Units of speed</label>
+                                <div class="joystick-input-shell">
+                                    <select id="js-speed-units" name="speed-units">
+                                        <option value="knots">Knots</option>
+                                        <option value="ms">M/S</option>
+                                    </select>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <div class="joystick-grid-full">
-                        <!-- Attitude Gauge -->
-                        <div class="drawer-button-block" id="js-attitude-gauge-block">
-                            <div class="drawer-button-header">
-                                <img class="drawer-button-icon" src="/static/images/helm-icon.svg" alt="">
-                                <span class="drawer-button-title">Attitude Gauge</span>
-                            </div>
-                            <div class="solo3-controls">
-                                <!-- Unique group id to avoid collisions -->
-                                <div class="solo3-toggle" id="js-attitude-gauge-toggle" role="group" aria-label="Attitude Gauge">
-                                    <button class="solo3-btn off active" type="button" data-mode="pitch-only">Pitch Only</button>
-                                    <button class="solo3-btn silent"     type="button" data-mode="banked">Banked</button>
-                                    <button class="solo3-btn on"         type="button" data-mode="coupled">Coupled</button>
+                            <!-- Max Engine RPM -->
+                            <div class="joystick-field joystick-field--5digit">
+                                <label class="joystick-field-label" for="js-max-rpm">Max Engine RPM</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-max-rpm" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99999" placeholder="00000">
+                                    <span class="joystick-input-unit">RPM</span>
                                 </div>
                             </div>
+
+                            <!-- Steering angle max deflection -->
+                            <div class="joystick-field joystick-field--2digit">
+                                <label class="joystick-field-label" for="js-steering-deflection">Steering angle max deflection</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-steering-deflection" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="00">
+                                    <span class="joystick-input-unit">°</span>
+                                </div>
+                            </div>
+
+
+
+                            <!-- Tank Max Capacity -->
+                            <div class="joystick-field joystick-field--3digit">
+                                <label class="joystick-field-label" for="js-tank-capacity">Tank Max Capacity</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-tank-capacity" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="000">
+                                </div>
+                            </div>
+
+                            <!-- Throttle Forward Limit -->
+                            <div class="joystick-field joystick-field--3digit">
+                                <label class="joystick-field-label" for="js-throttle-forward-limit">Throttle Forward Limit</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-throttle-forward-limit" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" placeholder="100" value="100">
+                                    <span class="joystick-input-unit">%</span>
+                                </div>
+                            </div>
+
+                            <!-- Throttle Reverse Limit -->
+                            <div class="joystick-field joystick-field--3digit">
+                                <label class="joystick-field-label" for="js-throttle-reverse-limit">Throttle Reverse Limit</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-throttle-reverse-limit" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" placeholder="100" value="100">
+                                    <span class="joystick-input-unit">%</span>
+                                </div>
+                            </div>
+
+                            <!-- Steering Limit -->
+                            <div class="joystick-field joystick-field--3digit">
+                                <label class="joystick-field-label" for="js-steering-limit">Steering Limit</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-steering-limit" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" placeholder="100" value="100">
+                                    <span class="joystick-input-unit">%</span>
+                                </div>
+                            </div>
+
+                            <!-- Throttle Offset -->
+                            <div class="joystick-field joystick-field--3digit">
+                                <label class="joystick-field-label" for="js-throttle-offset">Throttle offset</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-throttle-offset" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" placeholder="1" value="1">
+                                    <span class="joystick-input-unit">%</span>
+                                </div>
+                            </div>
+
+
+
+                            <!-- Battery Stud # -->
+                            <div class="joystick-field joystick-field--1digit">
+                                <label class="joystick-field-label" for="js-battery-slot">Battery Stud #</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-battery-slot" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="0">
+                                </div>
+                            </div>
+
+                            <!-- Security lockout -->
+                            <div class="joystick-field joystick-field--2digit">
+                                <label class="joystick-field-label" for="js-inactivity-minutes">Security lockout</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-inactivity-minutes" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="00">
+                                    <span class="joystick-input-unit">min</span>
+                                </div>
+                            </div>
+
+                            <!-- Gear Shift Display Time -->
+                            <div class="joystick-field joystick-field--5digit">
+                                <label class="joystick-field-label" for="js-gear-popup-duration">Gear Shift Display Time</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-gear-popup-duration" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="10000" placeholder="500" value="500">
+                                    <span class="joystick-input-unit">ms</span>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
+                    
+                    <!-- MODES -->
+                    <div class="joystick-settings-col joystick-section joystick-section--modes" aria-labelledby="joystick-modes-title">
+                        <h4 class="joystick-section-title" id="joystick-modes-title">Modes</h4>
+                        <div class="joystick-one-grid">
 
+                            <!-- Throttle Axis -->
+                            <div class="drawer-button-block" id="js-throttle-block">
+                                <div class="drawer-button-header">
+                                    <img class="drawer-button-icon" src="/static/images/speed.svg" alt="">
+                                    <span class="drawer-button-title">Throttle Axis</span>
+                                </div>
+                                <div class="solo3-controls">
+                                    <!-- Unique group id to avoid collisions -->
+                                    <div class="solo3-toggle" id="js-throttle-toggle" role="group" aria-label="Throttle Axis">
+                                        <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
+                                        <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
+                                        <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot Hold</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Steering Axis -->
+                            <div class="drawer-button-block" id="js-steering-block">
+                                <div class="drawer-button-header">
+                                    <img class="drawer-button-icon" src="/static/images/helm-icon.svg" alt="">
+                                    <span class="drawer-button-title">Steering Axis</span>
+                                </div>
+                                <div class="solo3-controls">
+                                    <!-- Unique group id to avoid collisions -->
+                                    <div class="solo3-toggle" id="js-steering-toggle" role="group" aria-label="Steering Axis">
+                                        <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
+                                        <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
+                                        <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot Hold</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Attitude Gauge -->
+                            <div class="drawer-button-block" id="js-attitude-gauge-block">
+                                <div class="drawer-button-header">
+                                    <img class="drawer-button-icon" src="/static/images/helm-icon.svg" alt="">
+                                    <span class="drawer-button-title">Attitude Gauge</span>
+                                </div>
+                                <div class="solo3-controls">
+                                    <!-- Unique group id to avoid collisions -->
+                                    <div class="solo3-toggle" id="js-attitude-gauge-toggle" role="group" aria-label="Attitude Gauge">
+                                        <button class="solo3-btn off active" type="button" data-mode="pitch-only">Pitch Only</button>
+                                        <button class="solo3-btn silent"     type="button" data-mode="banked">Banked</button>
+                                        <button class="solo3-btn on"         type="button" data-mode="coupled">Coupled</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
 
                 </div>
-                <p class="modal-text">Choose behavior for each axis. You can change this later.</p>
             </div>
+        </div>
 
 
         </div>
@@ -2722,13 +2746,18 @@
         <!-- === INFO MODAL === -->
         <div id="info-backdrop" class="modal-backdrop" hidden></div>
         <div id="info-modal" class="info-modal-window" role="dialog" aria-modal="true" aria-labelledby="info-title" hidden>
-        <button type="button" class="info-modal-close" aria-label="Close">✕</button>
-            <div class="modal-content">
-            <!-- Animated logo -->
-    <img class="modal-illustration" src="/static/images/fathom-robotics.gif?t=1762874770260" alt="KILO animated logo">
+            <h2 class="modal-title">Info</h2>
+            <button type="button" class="modal-close" aria-label="Close">✕</button>
 
-            
-           <h3 id="info-title">Info</h3>
+            <div class="modal-content">
+                <!-- Animated logo 
+                <img class="modal-illustration" src="/static/images/fathom-robotics.gif?t=1762874770260" alt="KILO animated logo"> -->
+
+                <!-- Animated logo -->
+                <img class="modal-illustration" src="/static/images/tacops-logo.svg" alt="TACOPS logo">
+
+
+
                 <p class="modal-text">
                     <strong>Software Version:</strong> 1.0 (Build 2411)<br>
                     <strong>Interface Package:</strong> KILO UI Framework<br>
@@ -2744,8 +2773,7 @@
                     Unauthorized distribution or modification of the interface package may result in system malfunction.
                     <br><br>
                     <strong>Created by</strong><br>
-                    Scott McLeslie<br>
-                    Katrin Barshe
+                    Scott McLeslie, Katrin Barshe
                 </p>
             </div>
 

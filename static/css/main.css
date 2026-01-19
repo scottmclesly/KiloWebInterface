@@ -14,9 +14,10 @@
     --type-h1: 800 clamp(48px, 6.4vw, 64px)/1.2 var(--font-sans);
     --type-h2: 700 clamp(18px, 2.2vw, 28px)/1.2 var(--font-sans);
     --type-h3: 800 18px/1.25 var(--font-sans); 
-    --type-h4: 400 14px/1.3 var(--font-sans); 
+    --type-h4: 500 16px/1.3 var(--font-sans); 
+    --type-h5: 400 14px/1.3 var(--font-sans); 
 
-    /* BODY Fonts */        
+    /* BUTTON Fonts */        
     --type-button-regular: 400 16px/1.35 var(--font-sans); 
     --type-button-bold: 700 16px/1.35 var(--font-sans); 
 
@@ -163,6 +164,46 @@
     color: var(--color-light);
     }
     
+    
+/* TITLES FONTS styles */
+
+    .modal-title {
+    font: var(--type-h3);
+    color: var(--color-light);
+    margin-bottom: 24px;
+    margin: 0 0 12px 0;
+    text-align: center;
+    }
+
+    .modal-subtitle {
+    font: var(--type-h5);
+    color: var(--text-inactive);
+    margin-bottom: 24px;
+    margin: 0 0 12px 16;
+    text-align: center;
+    }
+
+    .modal-close{
+    position: absolute;
+    top: 16px; right: 16px;
+    font: var(--type-h3);
+    background: var(--color-bg);
+    color: var(--text-inactive);
+    cursor: pointer;
+    border: none;     /* make it look like an icon */
+    line-height: 1;
+    transition: color .2s ease;
+    }
+    .modal-close:hover { 
+    color: var(--color-white); 
+    }
+
+/* TEXT FONTS styles */
+
+
+
+
+
 
 
 
@@ -1233,7 +1274,7 @@ html {
         font: var(--type-caption-mono-regular);
         color: var(--color-white);    
         background:  var(--color-black);  
-        border: 1px solid  var(--text-inactive); 
+        border: 1px solid var(--button-inactive);
         border-radius: 4px;
         
         }
@@ -1485,12 +1526,25 @@ html {
 
 
 
+        /* Center (rudder + boat) */
+        .rudder-wrapper {
+            grid-column: 4;
+            grid-row: 1 / span 4;
+            justify-self: center;
+            align-self: center;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
     /* Boat container */
         .boat-image {
             z-index: 0;
             align-items: center;
             justify-content: center;
-            width: 14.4vw;
+            width: 15.4vw;
+            max-width: 140px;
             transform: scale(1.2);
 
         }
@@ -1601,13 +1655,6 @@ html {
             position: relative;
             z-index: 10002;
         }
-        .editor-modal-title {
-            font: var(--type-h3);
-            color: var(--color-light);
-            margin-bottom: 24px;
-            margin: 0 0 12px 0;
-            text-align: center;
-        }
 
         .editor-modal-content {
             width: 100%;
@@ -1650,9 +1697,9 @@ html {
         .editor-preview-button {
             width: 150px;
             height: 75px;
-            background-color: var(--color-bg);
-            border: none;
+            background-color: var(--color-black);
             border-radius: 10px;
+            border: 1px solid var(--button-inactive);
             font: var(--type-caption-bold);
             display: flex;
             flex-direction: column;
@@ -1762,7 +1809,7 @@ html {
             transform: translateX(-50%) translateY(-110%);
             width: 150px;
             height: 75px;
-            background:  var(--color-drawer-inactive-bg);
+            background:  var(--color-drawer-bg);
             border-radius: 10px;
             z-index: 2;
             outline: 2px dotted  var(--text-inactive);
@@ -2063,7 +2110,7 @@ html {
             top: 50%;
             transform: translateY(-50%);
             color:  var(--text-inactive);
-            font: var(--type-h4);
+            font: var(--type-h5);
             pointer-events: none;
             transition: opacity 0.2s ease;
         }
@@ -2588,24 +2635,8 @@ html {
 
 
 
-        /* Center (rudder + boat) */
-        .rudder-wrapper {
-            grid-column: 4;
-            grid-row: 1 / span 4;
-            justify-self: center;
-            align-self: center;
 
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 20px;
-        }
 
-        .boat-image {
-            width: 12vw;
-            max-width: 140px;
-            transform: scale(1);
-        }
 
         .button-5 { grid-column: 5; grid-row: 1; }
         .button-6 { grid-column: 5; grid-row: 2; }
@@ -2842,6 +2873,8 @@ html {
         height: 736px;
         background-color: var(--color-black);
         border-radius: 6px;
+        border: 1px solid var(--button-inactive);
+
 
         display: flex;
         flex-direction: column;
@@ -3939,7 +3972,7 @@ html {
         .drawer-content::-webkit-scrollbar-thumb { background: var(--button-inactive); border-radius: 4px; }
         .drawer-content::-webkit-scrollbar-thumb:hover { background: var(--button-active); }
         /* Firefox */
-        .drawer-content { 
+        .drawer-content {
         scrollbar-color:  var(--button-inactive)  var(--color-drawer-bg); /* thumb track */
         scrollbar-width: thin;
         }
@@ -3958,7 +3991,7 @@ html {
 
         /* Buttons Title styles */
         .drawer-button-header {
-        font: var(--type-h4);
+        font: var(--type-h5);
         color: var(--color-light); 
         display: flex;
         align-items: center;
@@ -3972,7 +4005,7 @@ html {
         }
        
         .drawer-button-title {
-        font: var(--type-h4);
+        font: var(--type-h5);
         color: var(--color-light); 
         }
 
@@ -3982,10 +4015,12 @@ html {
         background-color: var(--button-inactive);
         border-radius:6px;
         overflow:hidden;
+        height: 48px;
+        align-items: stretch;
         }
         .toggle-btn {
         flex:1;
-        padding:14px 0;
+        padding:0;
         border:none;
         border-radius: 6px;
         background-color: var(--button-inactive);
@@ -3995,6 +4030,10 @@ html {
         text-align:center;
         opacity:.5;
         transition: opacity .2s, background-color .2s, color .2s;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        height: 48px;
         }
         .toggle-btn.active{
         background-color: var(--button-active);
@@ -4021,12 +4060,14 @@ html {
         justify-content:center; 
         align-items:center; 
         gap:8px;
-        padding:14px 16px; 
+        padding:0; 
+        min-height:48px;
         width:100%; 
         box-sizing:border-box;
         background:var(--color-black); 
         color:var(--color-white); /* use palette tokens */
         border-radius:6px;
+        border: 1px solid var(--button-inactive);
         font: var(--type-display-mono-regular); /* mono regular: weight size/line-height family */
         line-height:1; /* keep tight vertical alignment if needed */
         }
@@ -4086,6 +4127,19 @@ html {
         background-color: var(--button-active);
         font: var(--type-button-bold); 
         opacity:1;
+        }
+
+        /* Display blocks that reuse drawer-button sizing but stay passive */
+        .drawer-display.drawer-button {
+        background: var(--color-black);
+        cursor: default;
+        pointer-events: none;
+        }
+
+        .drawer-display.drawer-button:hover,
+        .drawer-display.drawer-button:active {
+        filter: none;
+        transform: none;
         }
 
         /* Container for two blocks */
@@ -5346,10 +5400,12 @@ html {
             justify-content: center;    /* center horizontally */
             align-items: center;        /* align icon and text vertically in the middle */
             gap: 8px;                   /* space between icon and text */
-            padding: 14px 16px;
+            padding: 0;
+            min-height: 48px;
             background:  var(--color-black);
             border-radius: 6px;
-            font: var(--type-button-regular);
+            border: 1px solid var(--button-inactive);
+            font: var(--type-display-mono-regular);
             line-height: 1;             /* consistent vertical alignment */
             width: 100%;
             box-sizing: border-box;
@@ -5372,6 +5428,8 @@ html {
             gap: 8px;                   /* space between icon and text */
             background:  var(--color-black);
             border-radius: 6px;
+            border: 1px solid var(--button-inactive);
+
             line-height: 1;             /* consistent vertical alignment */
             width: 100%;
             box-sizing: border-box;
@@ -5383,25 +5441,45 @@ html {
             display: block;             /* prevent inline misalignment */
             }
 
+            /* Constrain Tab 2 layout so release status aligns with payload buttons */
+            .tab-pane[data-tab="2"] .pane-grid {
+            --payload-button-gap: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 24px;
+            width: 100%;
+            }
+
+            .tab-pane[data-tab="2"] #payload-deployment,
+            .tab-pane[data-tab="2"] .payload-button-block {
+            width: 100%;
+            }
+
+            .tab-pane[data-tab="2"] #payload-deployment .drawer-button-header,
+            .tab-pane[data-tab="2"] #payload-deployment .drawer-display {
+            width: 100%;
+            }
+
             /* BUTTONS */
 
             /* Exactly two items per row, pushed apart inside narrow pane */
             .payload-button-block {
-            display: grid;                        /* keep grid */
-            grid-template-columns: 1fr 1fr;    /* two fixed columns */
-            column-gap: 8px;                      /* must be <= 14px for 254px pane */
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: var(--payload-button-gap);
             row-gap: 32px;
-            justify-content: space-between;
-            padding-left: 0;                      /* free space for two 120px items */
-            padding-right: 0;
-            margin-top: 42px;
-            /* keep existing top/bottom padding, background, colors, etc. */
+            justify-content: stretch;
+            justify-items: stretch;
+            padding: 0;
+            margin-top: 30px;
+            width: 100%;
             }
 
-            /* Ensure grid children don't try to be flex containers accidentally */
             .payload-button-block > div {
-            display: block;                        /* avoid unexpected flex behavior */
-            width: 120px;                          /* match column width */
+            display: flex;
+            justify-content: center;
+            width: 100%;
             }
         
     
@@ -5411,9 +5489,11 @@ html {
         /* Button positioning (scaled down from original) */
         /* Control block: width locked to button; height auto to fit label lines */
         /* Control wrapper: let it grow to fit label; keep flex layout */
-        .control-button {
+        .tab-pane[data-tab="2"] .control-button {
         position: relative;
         width: 100px;
+        max-width: 100px;
+        margin: 0 auto;
         height: auto;                 /* was 90px */
         display: flex;                /* keep column flex */
         flex-direction: column;
@@ -5422,16 +5502,18 @@ html {
         }
 
         /* Outer wrappers: do not cap height so the label doesn't force shrink */
-        .button-1,
-        .button-2,
-        .button-3,
-        .button-4,
-        .button-5,
-        .button-6,
-        .button-7,
-        .button-8 {
-        width: 100px;
+        .tab-pane[data-tab="2"] .button-1,
+        .tab-pane[data-tab="2"] .button-2,
+        .tab-pane[data-tab="2"] .button-3,
+        .tab-pane[data-tab="2"] .button-4,
+        .tab-pane[data-tab="2"] .button-5,
+        .tab-pane[data-tab="2"] .button-6,
+        .tab-pane[data-tab="2"] .button-7,
+        .tab-pane[data-tab="2"] .button-8 {
+        width: 100%;
         height: auto;                 /* was 90px */
+        grid-column: auto;
+        grid-row: auto;
         }
 
         /* SAFETY CAP ICON SIZE AND STYLING (proportionally reduced) */
@@ -5509,7 +5591,7 @@ html {
             background-color: var(--color-black);
             color: var(--color-white);
 
-            border: none;
+            border: 1px solid var(--button-inactive);
             border-radius: 8px;
 
             font: var(--type-button-bold);
@@ -5587,7 +5669,7 @@ html {
         margin-top: 6px;         /* was 8px */
         color: var(--color-white);
         text-align: center;
-        font: var(--type-h4);
+        font: var(--type-h5);
         letter-spacing: 0.5px;     /* technical look */
         line-height: 18px; /* e.g., 16px for compact but readable lines */
 
@@ -5603,6 +5685,11 @@ html {
                 hue-rotate(0deg) brightness(95%) contrast(92%);
         }
 
+        .tab-pane[data-tab="2"] .button-icon {
+        width: 34px;
+        height: 34px;
+        }
+
         /* Normalize base size for all eight buttons (wins over generic button rules) */
         .button-1 .control-button button,
         .button-2 .control-button button,
@@ -5612,6 +5699,19 @@ html {
         .button-6 .control-button button,
         .button-7 .control-button button,
         .button-8 .control-button button {
+        width: 100px;
+        height: 60px;                 /* was auto */
+        flex: 0 0 60px;               /* extra guard against shrinking */
+        }
+
+        .tab-pane[data-tab="2"] .button-1 .control-button button,
+        .tab-pane[data-tab="2"] .button-2 .control-button button,
+        .tab-pane[data-tab="2"] .button-3 .control-button button,
+        .tab-pane[data-tab="2"] .button-4 .control-button button,
+        .tab-pane[data-tab="2"] .button-5 .control-button button,
+        .tab-pane[data-tab="2"] .button-6 .control-button button,
+        .tab-pane[data-tab="2"] .button-7 .control-button button,
+        .tab-pane[data-tab="2"] .button-8 .control-button button {
         width: 100px;
         height: 60px;                 /* was auto */
         flex: 0 0 60px;               /* extra guard against shrinking */
@@ -5630,11 +5730,14 @@ html {
         display: flex;
         flex-direction: column;
         gap: 8px; /* space between header and controls */
-        padding: 10px;
+        padding: 0px;
         background:  var(--color-drawer-bg);
         border-radius: 6px;
         color: var(--color-white);
         font: var(--type-button-regular);
+        max-width: 248px;
+        margin: 0 auto;
+        width: 100%;
         }
 
         /* Header */
@@ -5643,16 +5746,17 @@ html {
         display: flex;
         align-items: center;
         gap: 12px;
-        font: var(--type-h4);
+        font: var(--type-h5);
         opacity: 0.9;
-        white-space: nowrap;          /* prevent title from wrapping */
-        overflow: hidden;             /* truncate if too long */
-        text-overflow: ellipsis;      /* show ... if truncated */
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
         }
 
         .status-title {
         font: var(--type-h5);
         color: var(--c-h); /* <- apply the pink you defined */
+        white-space: normal;
         }
 
    
@@ -5667,15 +5771,18 @@ html {
         .status-display {
         width: 80px;                  /* fixed width for display */
         display: flex;
-        align-items: baseline;
+        align-items: center;
         justify-content: center;
         gap: 4px;
-        padding: 6px 6px;
+        padding: 0 6px;
+        min-height: 44px;
         background:  var(--color-black);
+        border: 1px solid var(--button-inactive);
         border-radius: 6px;
         font: var(--type-button-bold);
         line-height: 20px;
         white-space: nowrap;          /* value + unit stay on one line */
+        box-sizing: border-box;
         }
 
         .status-display-value {
@@ -5697,15 +5804,14 @@ html {
             display: flex;
             flex-direction: column;
             gap: 6px; /* space between header and controls */
-            padding: 6px;
-
+            padding: 6px 10px;
             }
             /* Container for the section (unchanged) */
             .battery-block {
             gap: 6px;              /* space between items */
             display: flex;
             flex-direction: column;
-            padding: 0 10px;
+            padding: 0 0px;
             background:  var(--color-drawer-bg);
             border-radius: 6px;
             color: var(--color-white);
@@ -5724,6 +5830,8 @@ html {
             display: grid;
             grid-template-columns: 3fr 2fr; /* two equal columns */
             gap: 10px;
+            align-items: center;
+            min-height: 48px;
             }
 
             /* Toggle buttons */
@@ -5732,11 +5840,12 @@ html {
             background:  var(--button-inactive);
             border-radius: 6px;
             overflow: hidden;
+            height: 48px;
             }
 
             .relay-btn {
             flex: 1;
-            padding: 14px 0;
+            padding: 0;
             border: none;
             background:  var(--button-inactive);
             color: var(--color-white);
@@ -5746,6 +5855,10 @@ html {
             text-align: center;
             opacity: 0.5;
             transition: opacity 0.2s, background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 48px;
             }
 
             .relay-btn.off { border-radius: 6px; }
@@ -5843,11 +5956,12 @@ html {
 
         /* Container */
         .mission-card {
-        background:  var(--button-inactive);
-        border-radius: 8px;
-        padding: 12px 14px;
+    
+        padding: 6px 10px;
         color: var(--color-white);
         font: var(--type-button-regular);
+        width: 100%;
+        box-sizing: border-box;
         }
         .mission-card + .mission-card { margin-top: 12px; } /* stack spacing */
 
@@ -5856,9 +5970,9 @@ html {
         display: flex;            /* title left, icon right */
         align-items: center;
         justify-content: flex-start;/* no space-between */
-        margin-bottom: 12px;
+        margin-bottom: 6px;
         }
-            .mission-card__title {
+        .mission-card__title {
         font: var(--type-button-bold);
         line-height: 1.1;
         letter-spacing: 0.2px;
@@ -5881,8 +5995,12 @@ html {
 
         /* List */
         .mission-card__list {
+        background:  var(--button-inactive);
+        border-radius: 8px;
+        padding: 6px 10px;
         display: flex;
         flex-direction: column;
+        padding: 6px 10px;
         gap: 6px;                 /* vertical spacing between rows */
         }
         .mission-card__item {
@@ -5910,11 +6028,12 @@ html {
             display: flex;
             flex-direction: column;
             gap: 4px;
-            padding-bottom: 12px;
             background:  var(--color-drawer-bg);
             border-radius: 6px;
             color: var(--color-white);
             font: var(--type-button-regular);
+            padding: 6px 10px;
+
             }
 
             .mission-pleer {
@@ -6188,13 +6307,23 @@ html {
        
         .pane-grid{
             /* Responsive grid for small info cards */
-            display:grid; grid-template-columns: 1fr; gap:4px;
+            display:grid; 
+            grid-template-columns: 1fr; 
+            gap:4px;
+            
         }
         .pane-card .card-title{ 
-            font: var(--type-h4); margin-bottom:6px; opacity:.9; 
+            font: var(--type-h5); 
+            margin-bottom:6px; 
+            opacity:.9; 
         }
-        .pane-card .card-row{ font: var(--type-h4); line-height:18px; display:flex; 
-            justify-content:space-between; gap:8px; opacity:.9; 
+        .pane-card .card-row{ 
+            font: var(--type-h5); 
+            line-height:18px; 
+            display:flex; 
+            justify-content:space-between; 
+            gap:8px; 
+            opacity:.9; 
         }
         /* === Assets list === */
         .assets-list{
@@ -6204,9 +6333,6 @@ html {
         }
         /* Single asset card */
         .asset-card{
-            background:  var(--button-inactive);
-            border: 1px solid  var(--button-inactive);
-            border-radius: 4px;
             padding: 10px;
             display: flex;
             align-items: center;
@@ -6215,6 +6341,8 @@ html {
         }
         /* Parent: two columns (left info / right metrics) */
         .asset-main {
+            background:  var(--button-inactive);
+            border-radius: 4px;
             display: grid;
             grid-template-columns: 1fr auto; /* left grows, right autosize */
             column-gap: 12px;
@@ -6253,6 +6381,8 @@ html {
             grid-template-rows: var(--row1) var(--row2);
             row-gap: 0;                               /* exact alignment with left side */
             justify-items: end;                       /* align metrics to the right */
+            padding: 8px;
+
         }
 
         /* Explicit row mapping (optional but clear) */
@@ -6266,6 +6396,7 @@ html {
             grid-template-rows: var(--row1) var(--row2);
             column-gap: 8px;
             align-items: center;
+            padding: 8px;
         }
         .metric {
             display: inline-flex;
@@ -6297,11 +6428,7 @@ html {
 
         /* --- ASSETS: ensure cards remain visible --- */
         .pane-card {
-            /* Card surface + spacing */
-            background:  var(--button-inactive);            
-            border: 1px solid  var(--button-inactive);      /* make border visible (was  var(--button-inactive) on  var(--button-inactive)) */
-            border-radius: 6px;
-            padding: 6px 10px 6px 10px ;
+            padding: 2px 10px;
             margin-bottom: 2px;             /* stack multiple cards */
             color: var(--color-white);                    /* readable text */
         }
@@ -6388,11 +6515,16 @@ html {
 
 
         /* Controls row */
-        .sensor-controls {
-        display: grid;
-        grid-template-columns: 3fr 2fr; /* two equal columns */
-        gap: 10px;
-        }
+            .sensor-controls {
+            display: grid;
+            grid-template-columns: 3fr 2fr; /* two equal columns */
+            gap: 10px;
+            background:  var(--color-drawer-bg);
+            border-radius: 6px;
+            padding: 0 0px;
+            height: 48px;
+            align-items: center;
+            }
 
 
         .toggle-btn.off { border-radius: 6px; }
@@ -6408,16 +6540,16 @@ html {
         /* Display block */
         .drawer-button-display {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         justify-content: center;
         gap: 4px;
-        padding: 14px 14px;
+        padding: 0 14px;
         background:  var(--color-black);
         border: 1px solid var(--button-inactive);
         border-radius: 6px;
         font: var(--type-display-mono-bold);
         line-height: 20px;
-
+        min-height: 48px;
         }
 
         .display-value {
@@ -6576,25 +6708,12 @@ html {
         /* Hidden utility */
         [hidden]{ display: none !important; }
 
-        .info-modal-close{
-        position: absolute;
-        top: 16px; right: 16px;
-        font: var(--type-h3);
-        background: var(--color-bg);
-        color: var(--text-inactive);
-        cursor: pointer;
-        border: none;              /* make it look like an icon */
-        line-height: 1;
-        transition: color .2s ease;
-        }
-        .info-modal-close:hover { 
-        color: var(--color-white); 
-        }
+
         .modal-illustration {
         display: block;
         margin-inline: auto;
         width: 100%;
-        max-width: 320px;
+        max-width: 220px;
         aspect-ratio: 1 / 1;      /* reserve stable space */
         object-fit: contain;
         height: auto;
@@ -6666,7 +6785,7 @@ html {
 
         /* Apply project token to tooltip titles */
         .coach-title {
-        font: var(--type-h2);
+        font: var(--type-h3);
         color: var(--color-white);
         }
 
@@ -7098,13 +7217,21 @@ transition: color .2s ease;
 /* ================= JOYSTICK MODAL ================= */
 
 #joystick-modal.info-modal-window {
-  width: 840px;
+  width: 880px;
   max-width: 98vw;
 }
 
 #joystick-modal .modal-content {
   width: 100%;
-  justify-items: stretch;
+  justify-items: center;
+  gap: 16px;
+}
+
+#joystick-modal #joystick-title {
+  font: var(--type-h2);
+  margin: 0;
+  justify-self: center;
+  text-align: center;
 }
 
 #joystick-modal h3 {
@@ -7119,14 +7246,62 @@ transition: color .2s ease;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(220px, 1fr));
-  gap: 12px;
-  align-items: start;
+  gap: 24px;
+  align-items: stretch;
 }
 
 #joystick-modal .joystick-settings-col {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+#joystick-modal .joystick-section-title {
+  font: var(--type-h4);
+  color: var(--color-light);
+  margin: 0;
+}
+
+#joystick-modal .joystick-two-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#joystick-modal .joystick-two-grid .joystick-field-label {
+  min-height: calc(2 * 1.3 * 14px); /* keep space equal even if label is one line */
+  display: flex;
+  align-items: flex-end;
+}
+
+#joystick-modal .joystick-one-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+#joystick-modal .joystick-one-grid .joystick-field-label {
+  min-height: calc(2 * 1.3 * 14px);
+  display: flex;
+  align-items: flex-end;
+}
+
+@media (max-width: 1100px) {
+  #joystick-modal .joystick-two-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+#joystick-modal .joystick-mode-block + .joystick-mode-block {
+  margin-top: 12px;
+}
+
+#joystick-modal .joystick-mode-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  align-self: stretch;
 }
 
 @media (max-width: 980px) {
@@ -7145,14 +7320,10 @@ transition: color .2s ease;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: var(--button-inactive);
-  border: 1px solid var(--button-inactive);
-  border-radius: 8px;
-  padding: 12px;
 }
 
 #joystick-modal .joystick-field-label {
-  font: var(--type-h4);
+  font: var(--type-h5);
   color: var(--color-light);
 }
 
@@ -7160,10 +7331,11 @@ transition: color .2s ease;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px;
+  padding: 0 12px;
+  height: 48px;
   border-radius: 6px;
   background: var(--color-black);
-  border: 1px solid var(--text-inactive);
+    border: 1px solid var(--button-inactive);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -7277,87 +7449,59 @@ transition: color .2s ease;
 
 /* Align the triple-button group width to regular text inside .modal-content */
 #joystick-modal .drawer-button-block {
-  /* Neutralize any outer styling the drawer-block may have in other contexts */
-  padding: 0;               /* no extra inner padding */
-  border: 0;                /* no borders that change visual width */
-  background: none;         /* transparent background */
-  margin: 0 0 16px 0;       /* standard bottom spacing like normal text blocks */
-}
-
-/* Make the controls fill the content column (same as modal-text) */
-#joystick-modal .solo3-controls {
-  width: 100%;              /* span same width as text line box */
-  margin: 0;                /* no side offsets */
-}
-
-/* Lay out three equal buttons within the text column */
-#joystick-modal .solo3-toggle {
-  display: grid;            /* robust equal thirds */
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;                 /* same visual rhythm as body text spacing */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  margin: 0 0 0px 0;
 }
 
-/* Button sizing tuned for modal text line-height */
-#joystick-modal .solo3-btn {
-  width: 100%;
-  min-width: 0;
-  height: 44px;             /* adjust if your modal text is larger/smaller */
-  font: var(--type-button-regular);
-}
-
-/* Optional: match .modal-text vertical rhythm */
-#joystick-modal .modal-text {
-  margin-top: 12px;
-}
-
-
-
-/* --- Joystick modal: make triple button rows as wide as modal text --- */
-
-/* Force the wrapper to occupy the full content width */
 #joystick-modal .drawer-button-block {
-  /* Reset any inline/fit-content sizing from global styles */
-  display: block;         /* ensure it's a block-level container */
-  width: 100%;            /* span full modal-content width */
-  max-width: none;        /* cancel any global max-width */
-  box-sizing: border-box; /* respect modal padding */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: none;
   padding: 0;
   border: 0;
   background: none;
   margin: 0 0 16px 0;
 }
 
-/* Header stays compact, but does not control the row width */
 #joystick-modal .drawer-button-header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
-  margin: 0 0 8px 0;
-}
-
-/* Ensure the controls container cannot clamp width */
-#joystick-modal .solo3-controls {
-  display: block;
-  width: 100%;
-  max-width: 100%;        /* override any global clamping */
   margin: 0;
+  min-height: calc(2 * 1.3 * 14px);
 }
 
-/* Three equal columns that fill the available inline space */
-#joystick-modal .solo3-toggle {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)); /* guard against min-content */
-  gap: 8px;
+#joystick-modal .solo3-controls {
   width: 100%;
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
 }
 
-/* Buttons fully fill their grid cells */
+#joystick-modal .solo3-toggle {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
 #joystick-modal .solo3-btn {
   width: 100%;
-  min-width: 0;           /* ignore any global min-width on buttons */
-  height: 44px;
-  font: var(--type-button-regular);
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 

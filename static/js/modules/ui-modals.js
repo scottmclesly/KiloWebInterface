@@ -290,7 +290,7 @@ function playGifWithCrossfade(){
   const trigger  = document.getElementById('info-trigger');
   const modal    = document.getElementById('info-modal');
   const backdrop = document.getElementById('info-backdrop');
-  const closeBtn = modal ? modal.querySelector('.info-modal-close') : null;
+  const closeBtn = modal ? modal.querySelector('.modal-close') : null;
 
   if (!trigger || !modal || !backdrop || !closeBtn) {
     console.warn('[InfoModal] Missing required elements.');
@@ -372,7 +372,7 @@ function playGifWithCrossfade(){
   const trigger   = document.getElementById('joystick-trigger');
   const modal     = document.getElementById('joystick-modal');
   const backdrop  = document.getElementById('joystick-backdrop');
-  const closeBtn  = modal?.querySelector('.info-modal-close');
+  const closeBtn  = modal?.querySelector('.modal-close');
   const speedUnitSelect = modal?.querySelector('#js-speed-units');
   if (!trigger || !modal || !backdrop || !closeBtn) return;
 
