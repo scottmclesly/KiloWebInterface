@@ -88,7 +88,6 @@
     --rgb-white: 255 255 255;
 
     /* Common alpha tokens */
-    --alpha-shadow-45: 0.45;
     --alpha-shadow-30: 0.3;
     --alpha-shadow-55: 0.55;
     --alpha-overlay-70: 0.7;
@@ -105,18 +104,9 @@
     --color-olive-glow: #536020;
     --color-acid-green: #90b400;
     --color-chartreuse: #ccff00;
-    --color-teal-bright: #00CAC6;
-    --color-magenta-1: #D515BF;
-    --color-indigo-1: #4A5BDE;
-    --color-magenta-2: #DB1CAF;
-    --color-indigo-2: #296AE3;
-    --color-magenta-3: #DE2ADE;
-    --color-orange-signal: #F0551D;
-    --color-overlay-deep: #0A0A0A;
-    --color-overlay-graphite: #181818;
-    --color-alert-red: #FF5757;
-    --color-accent-cyan: #4CE3FF;
-    --color-warning-amber: #FFC800;
+
+    /* SHADOWS */
+    --shadow-panel: 0 10px 20px rgba(0, 0, 0, 0.20);
 
 
     /* === FPV layout === */
@@ -125,6 +115,7 @@
     --fpv-pip-offset-right: calc(3vh + 288px + 24px);
     --fpv-pip-offset-bottom: calc(64px + 24px);
     --fpv-top-offset: 36px;
+    --drawer-base-height: 896px;
 
 
     /* HOVER */
@@ -321,7 +312,6 @@ html, body {
         width: 64px;
         height: 64px;
         transform-origin: center;
-        filter: drop-shadow(0 0 6px rgb(var(--rgb-black) / var(--alpha-shadow-45)));
         }
 
 /* Height-based global zoom (browser-like) */
@@ -353,13 +343,12 @@ html {
         height: fit-content;
         }
 
-.control-screen {
+        .control-screen {
         position: relative;
-        z-index: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        }
 
         body.view-map .rudder-wrapper,
         body.view-camera .rudder-wrapper {
@@ -386,11 +375,10 @@ html {
         width: var(--fpv-pip-width);
         max-width: 92vw;
         max-height: 76vh;
-        border-radius: 16px;
+        border-radius: 8px;
         overflow: hidden;
-        box-shadow: 0 20px 48px rgb(var(--rgb-black) / var(--alpha-shadow-45));
-        background: linear-gradient(160deg, color-mix(in srgb, var(--color-overlay-deep) calc(var(--alpha-overlay-95) * 100%), transparent), color-mix(in srgb, var(--color-overlay-graphite) calc(var(--alpha-overlay-90) * 100%), transparent));
-        border: 1px solid rgb(var(--rgb-white) / var(--alpha-border-08));
+        box-shadow:var(--shadow-panel);
+        background: var(--color-drawer-bg);
         padding: 12px;
         flex-direction: column;
         gap: 10px;
@@ -398,12 +386,13 @@ html {
         }
 
         .camera-feed-overlay.is-recording {
-        border-color: color-mix(in srgb, var(--color-alert-red) calc(var(--alpha-shadow-55) * 100%), transparent);
-        box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-alert-red) 25%, transparent), 0 20px 48px rgb(var(--rgb-black) / var(--alpha-shadow-55));
+        border-color: rgb(from var(--gauge-red) r g b / 0.55);
+        box-shadow:var(--shadow-panel);
         }
 
+
         .camera-feed-body {
-        border-radius: 12px;
+        border-radius: 6px;
         overflow: hidden;
         background: var(--color-black);
         box-shadow: inset 0 0 0 1px rgb(var(--rgb-white) / var(--alpha-border-04));
@@ -412,9 +401,12 @@ html {
         transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .camera-feed-body:hover {
-        transform: translateY(-1px);
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-cyan) 35%, transparent);
+.camera-feed-body:hover {
+        transform: var(--hover-scale);
+        }
+
+body.fpv-camera-primary .camera-feed-body:hover {
+        transform: none;
         }
 
         .camera-feed-overlay img,
@@ -429,9 +421,11 @@ html {
         display: flex;
         }
 
-        .camera-controls {
+.camera-controls {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
+        width: 100%;
         gap: 10px;
         padding: 6px 4px 2px;
         }
@@ -441,9 +435,8 @@ html {
         align-items: center;
         gap: 6px;
         padding: 8px 12px;
-        border-radius: 10px;
-        border: 1px solid rgb(var(--rgb-white) / var(--alpha-border-15));
-        background: rgb(var(--rgb-white) / var(--alpha-border-04));
+        border-radius: 6px;
+        background: var(--button-inactive);
         color: var(--color-white);
         font: var(--type-caption-mono-bold);
         letter-spacing: 0.04em;
@@ -453,20 +446,21 @@ html {
 
         .camera-btn:hover {
         transform: translateY(-1px);
-        border-color: color-mix(in srgb, var(--color-accent-cyan) 50%, transparent);
-        background: color-mix(in srgb, var(--color-accent-cyan) 8%, transparent);
+        border-color: color-mix(in srgb, var(--color-light), transparent);
+        background: var(--button-selected);
         }
 
         .camera-btn[aria-pressed="true"] {
-        border-color: color-mix(in srgb, var(--color-accent-cyan) 60%, transparent);
-        background: color-mix(in srgb, var(--color-accent-cyan) 14%, transparent);
+        border-color: color-mix(in srgb, var(--color-light), transparent);
+        background: var(--button-active);
         }
 
         #camera-record-btn[aria-pressed="true"] {
-        border-color: color-mix(in srgb, var(--color-alert-red) 65%, transparent);
-        background: color-mix(in srgb, var(--color-alert-red) 18%, transparent);
-        color: var(--gauge-red);
+        border-color: rgb(from var(--gauge-red) r g b / 0.65);
+        background:   rgb(from var(--gauge-red) r g b / 0.18);
+        color:        var(--gauge-red);
         }
+
 
         .camera-btn-icon {
         display: inline-flex;
@@ -482,36 +476,38 @@ html {
         bottom: calc(var(--fpv-pip-offset-bottom) + 8px);
         }
 
-        .map-pip-controls {
-        position: fixed;
-        right: var(--fpv-pip-offset-right);
-        bottom: calc(var(--fpv-pip-offset-bottom) + 6px);
-        display: none;
-        z-index: 1500;
+.map-pip-controls {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        width: auto;
+        max-width: calc(100% - 24px);
+        padding: 6px 8px;
+        justify-content: center;
         align-items: center;
-        gap: 10px;
-        padding: 6px 4px 2px;
+        display: none;
+        z-index: 3000;
+        pointer-events: auto;
         }
 
-        body.fpv-camera-primary .map-pip-controls {
-        display: inline-flex;
+body.fpv-camera-primary .map-pip-controls {
+        display: flex;
         }
 
-        body.fpv-camera-primary.fpv-pip-zoomed .map-pip-controls {
-        bottom: calc(var(--fpv-pip-offset-bottom) + 14px);
-        }
-
-        body.fpv-camera-primary .camera-feed-overlay {
+body.fpv-camera-primary .camera-feed-overlay {
         top: var(--fpv-top-offset);
         left: 0;
         right: 0;
-        bottom: 0;
+        bottom: var(--status-bar-height, 60px);
+        z-index: 200;
         width: 100vw;
-        height: calc(100vh - var(--fpv-top-offset));
-        max-height: calc(100vh - var(--fpv-top-offset));
+        max-width: 100vw;
+        height: calc(100vh - var(--fpv-top-offset) - var(--status-bar-height, 60px));
+        max-height: calc(100vh - var(--fpv-top-offset) - var(--status-bar-height, 60px));
         border-radius: 0;
-        padding: 18px 18px 14px;
-        background: rgb(var(--rgb-black) / var(--alpha-overlay-90));
+        padding: 0px;
+        background: var(--color-drawer-inactive-bg);
         box-shadow: none;
         align-items: center;
         justify-content: flex-start;
@@ -520,24 +516,31 @@ html {
         body.fpv-camera-primary .camera-feed-body {
         flex: 1;
         min-height: 0;
-        border-radius: 16px;
-        max-width: min(92vw, 1480px);
+        border-radius: 0px;
         width: 100%;
         }
 
-        body.fpv-camera-primary .camera-controls {
+body.fpv-camera-primary .camera-controls {
         justify-content: flex-end;
         width: 100%;
         max-width: min(92vw, 1480px);
+        }
+
+body.fpv-camera-primary .map-pip-controls {
+        justify-content: center;
+        width: auto;
+        max-width: calc(100% - 24px);
         }
 
         body.fpv-camera-primary .camera-feed-overlay {
         align-items: center;
         }
 
-        body.fpv-camera-primary #moving-map-layer {
-        width: min(var(--fpv-pip-width), 94vw);
+body.fpv-camera-primary #moving-map-layer {
+        width: var(--fpv-pip-width);
+        max-width: 92vw;
         height: var(--fpv-pip-height);
+        max-height: 76vh;
         position: fixed !important;
         right: var(--fpv-pip-offset-right) !important;
         bottom: var(--fpv-pip-offset-bottom) !important;
@@ -546,7 +549,7 @@ html {
         transform: none !important;
         z-index: 1400;
         border: 1px solid rgb(var(--rgb-white) / var(--alpha-border-18));
-        border-radius: 12px;
+        border-radius: 8px;
         overflow: hidden;
         box-shadow: 0 18px 36px rgb(var(--rgb-black) / var(--alpha-shadow-55));
         opacity: 0.95;
@@ -555,9 +558,10 @@ html {
         cursor: pointer;
         }
 
-        body.fpv-camera-primary.fpv-pip-zoomed #moving-map-layer {
-        width: min(calc(var(--fpv-pip-width) * 2), 94vw);
+body.fpv-camera-primary.fpv-pip-zoomed #moving-map-layer {
+        width: min(calc(var(--fpv-pip-width) * 2), 92vw);
         height: calc(var(--fpv-pip-height) * 2);
+        max-height: 88vh;
         right: var(--fpv-pip-offset-right) !important;
         bottom: calc(var(--fpv-pip-offset-bottom) + 8px) !important;
         }
@@ -570,7 +574,7 @@ html {
         width: 28px;
         height: 28px;
         background: url('/static/images/boat.svg') center/contain no-repeat;
-        filter: drop-shadow(0 0 6px rgb(var(--rgb-black) / var(--alpha-shadow-45)));
+        filter: drop-shadow(0 0 6px rgb(var(--rgb-black) ));
         pointer-events: none;
         }
 
@@ -580,14 +584,24 @@ html {
         }
 
         body.fpv-camera-primary #moving-map-layer .leaflet-pane,
-        body.fpv-camera-primary #moving-map-layer .leaflet-control-container {
-        pointer-events: auto;
-        }
+body.fpv-camera-primary #moving-map-layer .leaflet-control-container {
+pointer-events: auto;
+}
+
+body.fpv-camera-primary #moving-map-layer {
+  transition: transform 0.2s ease;
+}
+
+body.fpv-camera-primary #moving-map-layer:hover {
+  transform: var(--hover-scale) !important;
+}
 
         /* Explicit class for PiP placement to ensure consistency across views */
-        #moving-map-layer.is-pip {
-        width: min(var(--fpv-pip-width), 94vw) !important;
+#moving-map-layer.is-pip {
+        width: var(--fpv-pip-width) !important;
+        max-width: 92vw !important;
         height: var(--fpv-pip-height) !important;
+        max-height: 76vh !important;
         position: fixed !important;
         right: var(--fpv-pip-offset-right) !important;
         bottom: var(--fpv-pip-offset-bottom) !important;
@@ -597,7 +611,7 @@ html {
         transform: none !important;
         z-index: 1400 !important;
         border: 1px solid rgb(var(--rgb-white) / var(--alpha-border-18));
-        border-radius: 12px;
+        border-radius: 8px;
         overflow: hidden;
         box-shadow: 0 18px 36px rgb(var(--rgb-black) / var(--alpha-shadow-55));
         opacity: 0.95;
@@ -606,9 +620,10 @@ html {
         cursor: pointer;
         }
 
-        #moving-map-layer.is-pip.is-pip-zoomed {
-        width: min(calc(var(--fpv-pip-width) * 2), 94vw) !important;
+#moving-map-layer.is-pip.is-pip-zoomed {
+        width: min(calc(var(--fpv-pip-width) * 2), 92vw) !important;
         height: calc(var(--fpv-pip-height) * 2) !important;
+        max-height: 88vh !important;
         right: var(--fpv-pip-offset-right) !important;
         bottom: calc(var(--fpv-pip-offset-bottom) + 8px) !important;
         }
@@ -621,14 +636,14 @@ html {
         width: 28px;
         height: 28px;
         background: url('/static/images/boat.svg') center/contain no-repeat;
-        filter: drop-shadow(0 0 6px rgb(var(--rgb-black) / var(--alpha-shadow-45)));
+        filter: drop-shadow(0 0 6px rgb(var(--rgb-black) ));
         pointer-events: none;
         }
 
-        #moving-map-layer.is-pip .boat-marker img {
-        width: 24px;
-        height: 24px;
-        }
+#moving-map-layer.is-pip .boat-marker img {
+ width: 24px;
+ height: 24px;
+}
 
         #main {
         flex: 1;
@@ -663,6 +678,7 @@ html {
         background-color:  var(--color-bg);    /* dark background */
         color: var(--color-white);
         border-bottom: 1px solid  var(--color-bg); /* subtle separator */
+        width: 100%;
         }
 
         /* Put icon + text on one line and center them vertically */
@@ -750,7 +766,12 @@ html {
         }
 
 
-    /* Navigation arrows */
+        #header {
+        position: relative;
+        z-index: 400;
+        }
+
+        /* Navigation arrows */
         .header-inner {
         position: relative;
         display: flex;
@@ -771,7 +792,7 @@ html {
 
         .carousel-title {
         font: var(--type-h2);
-        color: var(--color-light); 
+        color: var(--text-inactive); 
         text-align: center;
         opacity: 0;
         transition: opacity 0.3s ease;
@@ -2898,7 +2919,7 @@ html {
         top: 50%;
         left: 3vh;
         transform: translateY(-50%);
-        z-index: 999;
+        z-index: 1600;
         width: 128px;
         height: 896px;            /* total column height */
         }
@@ -2912,7 +2933,7 @@ html {
         background-color: var(--color-black);
         border-radius: 6px;
         border: 1px solid var(--button-inactive);
-
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 
         display: flex;
         flex-direction: column;
@@ -3187,6 +3208,7 @@ html {
         transform: translateY(-50%);
         display: none;
         overflow: visible;
+        z-index: 1600;
         }
 
         
@@ -3548,9 +3570,10 @@ html {
         right: 24px;
         bottom: 75px;
         display: none;
+        z-index: 1600;
         }
 
-        body.mode-zen .zen-gauge-block {
+body.mode-zen .zen-gauge-block {
         display: block;
         }
 
@@ -3901,18 +3924,22 @@ html {
          /* Tabs container */
         
         .drawer-panel {
-            position: absolute;
-            top: 50%;
-            right: 3vh;
-            transform: translateY(-50%);
-            z-index: 999;
+        position: absolute;
+        top: 50%;
+        right: 3vh;
+        --drawer-available-height: calc(100vh - var(--status-bar-height, 60px) - var(--info-bar-height, 64px) - 32px);
+        --drawer-scale: clamp(0.5, calc(var(--drawer-available-height) / var(--drawer-base-height)), 1);
+        transform: translateY(-50%) scale(var(--drawer-scale));
+        transform-origin: center right;
+        z-index: 999;
 
-            width: 288px;
-            height: 896px;
-            background-color:  var(--color-drawer-bg);
-            border-radius: 6px;
+        width: 288px;
+        height: var(--drawer-base-height);
+        background-color:  var(--color-drawer-bg);
+        border-radius: 6px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 
-            display: flex;
+        display: flex;
             flex-direction: column;
         }
 
@@ -3967,15 +3994,13 @@ html {
             --drawer-side-clear: 320px; /* ← set to your actual drawer-panel width */
         }
 
-        .status-bar,
-        .debug-panel,
-        .info-bar {
+        .debug-panel {
             /* devtools-like: reserve space on the right side */
             left: 0;                          /* stick to left edge */
             right: var(--drawer-side-clear);  /* leave free space on the right */
             width: auto;                      /* let left/right define width */
             max-width: calc(100vw - var(--drawer-side-clear));
-            position: fixed;                  /* if they are fixed already—this line is harmless */
+            position: fixed;                  /* if they are fixed already-this line is harmless */
         }
         }
 
@@ -5668,7 +5693,7 @@ z-index: 10001;
 
         /* Active state */
         .control-button button.active {
-        background-color: var(--color-teal-bright);
+        background-color: var(--color-acid-green);
         animation: pulse-button 1.5s infinite;
         }
         .control-button button.active .button-icon {
@@ -5676,10 +5701,28 @@ z-index: 10001;
         hue-rotate(40deg) brightness(115%) contrast(105%);
         }
         @keyframes pulse-button {
-        0%   { background-color: var(--color-magenta-1); box-shadow: inset 0 0 10px rgb(var(--rgb-black) / var(--alpha-shadow-30)), 0 0 5px var(--color-indigo-1); }
-        50%  { background-color: var(--color-magenta-2); box-shadow: inset 0 0 10px rgb(var(--rgb-black) / var(--alpha-shadow-30)), 0 0 15px var(--color-indigo-2); }
-        100% { background-color: var(--color-magenta-3); box-shadow: inset 0 0 10px rgb(var(--rgb-black) / var(--alpha-shadow-30)), 0 0 5px var(--color-orange-signal); }
+        0% {
+            background-color: var(--color-tech);
+            box-shadow:
+            inset 0 0 10px rgba(0, 0, 0, 0.30),
+            0 0 5px  rgb(from var(--gauge-blue) r g b / 0.35);
         }
+
+        50% {
+            background-color: var(--color-tech);
+            box-shadow:
+            inset 0 0 10px rgba(0, 0, 0, 0.30),
+            0 0 15px rgb(from var(--gauge-blue) r g b / 0.60);
+        }
+
+        100% {
+            background-color: var(--color-tech);
+            box-shadow:
+            inset 0 0 10px rgba(0, 0, 0, 0.30),
+            0 0 5px  rgb(from var(--active-yellow) r g b / 0.45);
+        }
+        }
+
 
         /* On state */
         .control-button button.on {
@@ -6198,7 +6241,7 @@ z-index: 10001;
             .mission-pleer .pleer-btn{
             height:28px; min-width:28px;
             display:inline-flex; align-items:center; justify-content:center;
-            background:var(--button-inactive); color:var(--color-white); border:0px solid var(--button-active);
+            background:var(--button-active); color:var(--color-white); border:0px solid var(--button-active);
             border-radius:6px; cursor:pointer;
             transition:filter .12s ease, transform .04s ease;
             }
@@ -6714,7 +6757,7 @@ z-index: 10001;
             bottom: 50%;
             left: 0;
             width: 100%;
-            background-color: color-mix(in srgb, var(--color-warning-amber) 50%, transparent); /* Semi-transparent yellow */
+            background-color: color-mix(in srgb, var(--active-yellow) 50%, transparent); /* Semi-transparent yellow */
             border: 0;
             height: 0%;
             z-index: 0; /* Behind the commanded fill */
