@@ -945,7 +945,7 @@ function updateScreensaverGauges(data) {
 ============================================================================= */
 (() => {
   // Toggle: set to false or delete this block to restore normal auth.
-  const ENABLE = false;
+  const ENABLE = true;
   if (!ENABLE) return;
 
   // 1) Pretend user is authenticated and legal terms accepted
@@ -991,7 +991,15 @@ function updateScreensaverGauges(data) {
     };
   } catch (_e) { /* noop */ }
 
-  // 6) If app is on SPLASH/KEYPAD right now, push it to MAIN
+  // 6) Patch applySessionStatus to always force authenticated in dev bypass
+  try {
+    const __applySessionStatus = applySessionStatus;
+    applySessionStatus = function devBypassApplySessionStatus(_status) {
+      return __applySessionStatus({ authenticated: true, legal_ack: true });
+    };
+  } catch (_e) { /* noop */ }
+
+  // 7) If app is on SPLASH/KEYPAD right now, push it to MAIN
   try { setAppState(APP_STATES.MAIN); } catch (_e) { /* ignore */ }
 })();
 /* ============================ DEV_AUTH_BYPASS END =========================== */

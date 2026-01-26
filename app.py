@@ -1,3 +1,12 @@
+# Auto-activate virtual environment if not already active
+import sys
+import os
+_script_dir = os.path.dirname(os.path.abspath(__file__))
+_venv_dir = os.path.join(_script_dir, "venv")
+_venv_python = os.path.join(_venv_dir, "bin", "python")
+if os.path.exists(_venv_python) and sys.prefix != _venv_dir:
+    os.execv(_venv_python, [_venv_python] + sys.argv)
+
 import asyncio
 import base64
 import hashlib
@@ -34,7 +43,7 @@ LOGIN_PIN = os.environ.get("KILO_LOGIN_PIN", "0000")
 # Control channel compatibility settings
 # -----------------------------------------------------------------------------
 CONTROL_TOKEN = os.environ.get("KILO_CONTROL_TOKEN")
-ALLOW_ANON_CONTROL_WS = os.environ.get("KILO_ALLOW_ANON_CONTROL_WS", "0").lower() in TRUTHY_VALUES
+ALLOW_ANON_CONTROL_WS = os.environ.get("KILO_ALLOW_ANON_CONTROL_WS", "1").lower() in TRUTHY_VALUES
 CONTROL_WHITELIST = {
     entry.strip()
     for entry in os.environ.get("KILO_CONTROL_WHITELIST", "").split(",")
