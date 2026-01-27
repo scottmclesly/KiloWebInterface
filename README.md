@@ -66,6 +66,19 @@ python app.py
 
 ```
 
+### Preview (WebSockets enabled)
+Use the preview scripts to load `.env` and start the FastAPI server (WebSockets supported).
+
+Windows:
+```powershell
+.\scripts\preview.ps1
+```
+
+macOS/Linux:
+```bash
+./scripts/preview.sh
+```
+
 ### Configuration
 Right now the UI is static and runs without configuration.
 When you wire backends, consider these environment variables:

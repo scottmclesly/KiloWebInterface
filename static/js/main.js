@@ -980,7 +980,16 @@ function updateScreensaverGauges(data) {
     };
   } catch (_e) { /* noop */ }
 
-  // 4) Skip keypad & server checks and jump to MAIN immediately
+  // 4) Skip server session checks so auth state does not get reset
+  try {
+    const __refreshSessionState = refreshSessionState;
+    refreshSessionState = async function devBypassRefreshSessionState() {
+      return applySessionStatus({ authenticated: true, legal_ack: true });
+    };
+    window.__kiloDevAuthBypass = true;
+  } catch (_e) { /* noop */ }
+
+  // 5) Skip keypad & server checks and jump to MAIN immediately
   try {
     const __handleSplashInteraction = handleSplashInteraction;
     handleSplashInteraction = async function devBypassHandleSplashInteraction() {
@@ -988,7 +997,7 @@ function updateScreensaverGauges(data) {
     };
   } catch (_e) { /* noop */ }
 
-  // 5) Short-circuit PIN submit to succeed instantly (in case keypad is shown)
+  // 6) Short-circuit PIN submit to succeed instantly (in case keypad is shown)
   try {
     const __handleLoginSubmit = handleLoginSubmit;
     handleLoginSubmit = async function devBypassHandleLoginSubmit(_pin) {
@@ -997,7 +1006,7 @@ function updateScreensaverGauges(data) {
     };
   } catch (_e) { /* noop */ }
 
-  // 6) If app is on SPLASH/KEYPAD right now, push it to MAIN
+  // 7) If app is on SPLASH/KEYPAD right now, push it to MAIN
   try { setAppState(APP_STATES.MAIN); } catch (_e) { /* ignore */ }
 })();
 /* ============================ DEV_AUTH_BYPASS END =========================== */
