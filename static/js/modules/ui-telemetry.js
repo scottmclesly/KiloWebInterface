@@ -791,20 +791,29 @@ const speedDisplayState = {
 };
 
 const ATTITUDE_CONFIG = Object.freeze({
-  rollMaxDeg: 60,
-  pitchMaxDeg: 30,
+  rollMaxDeg: 35,
+  pitchMaxDeg: 20,
   pitchScalePx: 1.2
 });
 
 export function updateAttitudeGauge(rollDeg, pitchDeg) {
   const gauge = document.getElementById('attitude-gauge');
   if (!gauge) return;
-  const roll = clampNumber(Number(rollDeg), -ATTITUDE_CONFIG.rollMaxDeg, ATTITUDE_CONFIG.rollMaxDeg);
-  const pitch = clampNumber(Number(pitchDeg), -ATTITUDE_CONFIG.pitchMaxDeg, ATTITUDE_CONFIG.pitchMaxDeg);
+  const rollNumber = Number(rollDeg);
+  const pitchNumber = Number(pitchDeg);
+  if (!Number.isFinite(rollNumber) || !Number.isFinite(pitchNumber)) return;
+
+  const roll = clampNumber(rollNumber, -ATTITUDE_CONFIG.rollMaxDeg, ATTITUDE_CONFIG.rollMaxDeg);
+  const pitch = clampNumber(pitchNumber, -ATTITUDE_CONFIG.pitchMaxDeg, ATTITUDE_CONFIG.pitchMaxDeg);
 
   gauge.style.setProperty('--attitude-roll', `${roll}deg`);
   gauge.style.setProperty('--attitude-pitch', pitch.toFixed(2));
   gauge.style.setProperty('--attitude-pitch-scale', `${ATTITUDE_CONFIG.pitchScalePx}px`);
+
+  const rollDisplay = document.getElementById('attitude-roll');
+  if (rollDisplay) rollDisplay.textContent = roll.toFixed(2);
+  const pitchDisplay = document.getElementById('attitude-pitch');
+  if (pitchDisplay) pitchDisplay.textContent = pitch.toFixed(2);
 }
 
 export function updateAttitudeCompass(headingDeg) {
@@ -814,20 +823,6 @@ export function updateAttitudeCompass(headingDeg) {
   if (!Number.isFinite(numeric)) return;
   const normalized = ((numeric % 360) + 360) % 360;
   gauge.style.setProperty('--compass-rotate', `${-normalized}deg`);
-}
-
-export function startAttitudeDemo() {
-  const gauge = document.getElementById('attitude-gauge');
-  if (!gauge) return;
-  let t = 0;
-  function loop() {
-    t += 0.015;
-    const roll = Math.sin(t) * 25;
-    const pitch = Math.cos(t * 0.7) * 10;
-    updateAttitudeGauge(roll, pitch);
-    requestAnimationFrame(loop);
-  }
-  loop();
 }
 
 const deriveRpmPercent = (rpmValue, percentValue) => {
@@ -1002,7 +997,6 @@ if (typeof window !== 'undefined') {
   window.__kiloSetZenRudder = setZenRudder;
   window.__kiloSetAttitudeGauge = updateAttitudeGauge;
   window.__kiloSetAttitudeCompass = updateAttitudeCompass;
-  window.__kiloStartAttitudeDemo = startAttitudeDemo;
 }
 
 export function updateEngineTempGauge(tempC) {
@@ -1055,10 +1049,6 @@ export function updateEngineParameters(state = {}) {
     fuelBurnUnitEl.textContent = 'G/Hr';
   }
 
-  if (state.traveled_distance !== undefined) {
-    updateZenGaugeField('distance', state.traveled_distance);
-    updateZenGaugeIdValue('zen-distance', state.traveled_distance, 1);
-  }
 }
 
 /**
@@ -1068,13 +1058,17 @@ export function updateEngineParameters(state = {}) {
  */
 export function updateRelayVoltage(msg) {
   const { bank, stud, volts } = msg;
-  if (volts === undefined) return;
+  const voltsNumber = Number(volts);
+  if (!Number.isFinite(voltsNumber)) return;
+
+  updateZenGaugeField('voltage-gauge-value', voltsNumber);
+  updateZenGaugeIdValue('zen-voltage', voltsNumber, 1);
 
   // 1. Update the generic display in Tab 4
   // Selects: <span class="display-value" data-bank="7" data-stud="6">--</span>
   const valueEl = document.querySelector(`.display-value[data-bank="${bank}"][data-stud="${stud}"]`);
   if (valueEl) {
-    valueEl.textContent = volts.toFixed(1);
+    valueEl.textContent = voltsNumber.toFixed(1);
   }
 
   // 2. Update the main battery gauge on the left panel
@@ -1088,21 +1082,18 @@ export function updateRelayVoltage(msg) {
     // This is the text value *inside* the gauge
     const gaugeValueEl = gaugeEl.querySelector('.js-voltage');
     if (gaugeValueEl) {
-      gaugeValueEl.textContent = volts.toFixed(1);
+      gaugeValueEl.textContent = voltsNumber.toFixed(1);
     }
 
-    let pct = ((volts - minVoltage) / (maxVoltage - minVoltage)) * 100;
+    let pct = ((voltsNumber - minVoltage) / (maxVoltage - minVoltage)) * 100;
     pct = Math.max(0, Math.min(100, pct));
     gaugeEl.style.setProperty('--pct', `${pct.toFixed(0)}%`);
 
-    if (volts < lowVoltageThreshold) {
+    if (voltsNumber < lowVoltageThreshold) {
       gaugeEl.classList.add('is-low');
     } else {
       gaugeEl.classList.remove('is-low');
     }
-
-    updateZenGaugeField('voltage-gauge-value', volts);
-    updateZenGaugeIdValue('zen-voltage', volts, 1);
   }
 }
 

@@ -1,7 +1,5 @@
 /* SCRIPT // MODAL THROTTLE   */
 
-import { setZenRudder } from './ui-telemetry.js';
-
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
@@ -148,10 +146,6 @@ export function updateRudderAngle(angleDeg) {
         rudderEl.textContent = fmtInt(angleDeg);
         blip(rudderWrap);
     }
-    const numericAngle = Number(angleDeg);
-    if (Number.isFinite(numericAngle)) {
-        setZenRudder(numericAngle, -PANELS_CONFIG.rudderClampDeg, PANELS_CONFIG.rudderClampDeg);
-    }
 }
 // Attach to window for compatibility with other modules
 window.updateRudderAngle = updateRudderAngle;
@@ -257,18 +251,6 @@ export function initializeRudderTrimBridge() {
     if (trimReadout && 'MutationObserver' in window) {
         const mo = new MutationObserver(syncOnce);
         mo.observe(trimReadout, { childList: true, characterData: true, subtree: true });
-    }
-
-    // Keep zen-rudder in sync when rudder readout changes outside of our bridge
-    if (rudderValue && 'MutationObserver' in window) {
-        const moRudder = new MutationObserver(() => {
-            const txt = (rudderValue.textContent || '').trim();
-            const numeric = Number(txt);
-            if (Number.isFinite(numeric)) {
-                setZenRudder(numeric, -PANELS_CONFIG.rudderClampDeg, PANELS_CONFIG.rudderClampDeg);
-            }
-        });
-        moRudder.observe(rudderValue, { childList: true, characterData: true, subtree: true });
     }
 
     // If rudder input exists and user types manually, reflect immediately

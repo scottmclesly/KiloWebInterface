@@ -26,6 +26,7 @@ import {
     updateEngineParameters,
     updateAttitudeGauge,
     updateAttitudeCompass,
+    setZenThrottle,
     setZenRudder,
     updateZenGaugeIdValue,
     updateZenGaugeField
@@ -452,9 +453,11 @@ function bindClickHandlers() {
     updateTelemetryValue('gps_lat_deg', msg.gps_lat_deg, 6);
     updateTelemetryValue('gps_lng_deg', msg.gps_lng_deg, 6);
     updateMapFromMavlink(msg);
-    updateSpeedGauge(msg.gps_speed_ms);
+    if (msg.gps_speed_ms !== undefined) {
+      updateSpeedGauge(msg.gps_speed_ms);
+    }
     updateTelemetryValue('ap_mode', msg.ap_mode || '--');
-    if (msg.home_distance_m !== undefined) {
+    if (Number.isFinite(msg.home_distance_m)) {
       updateZenGaugeField('distance', msg.home_distance_m);
       updateZenGaugeIdValue('zen-distance', msg.home_distance_m, 1);
     }
@@ -467,8 +470,8 @@ function bindClickHandlers() {
       window.__kiloLatestRoll = msg.imu_roll_deg;
       window.__kiloSetGyroRoll?.(msg.imu_roll_deg);
     }
-    if (msg.imu_roll_deg !== undefined || msg.imu_pitch_deg !== undefined) {
-      updateAttitudeGauge(msg.imu_roll_deg ?? 0, msg.imu_pitch_deg ?? 0);
+    if (Number.isFinite(msg.imu_roll_deg) && Number.isFinite(msg.imu_pitch_deg)) {
+      updateAttitudeGauge(msg.imu_roll_deg, msg.imu_pitch_deg);
     }
     if (msg.heading_deg !== undefined) {
       updateAttitudeCompass(msg.heading_deg);
@@ -491,14 +494,15 @@ function bindClickHandlers() {
  */
 function handleControlStateFeedback(msg) {
   
-  if (msg.throttle !== undefined) {
+  if (Number.isFinite(msg.throttle)) {
     handleThrottleFeedback(msg.throttle, msg.gear, msg.rpm_percent);
+    setZenThrottle(msg.throttle, -100, 100);
   }
-  if (msg.steering !== undefined) {
+  if (Number.isFinite(msg.steering)) {
     updateSteeringFeedbackUI(msg.steering);
     setZenRudder(msg.steering, -100, 100);
   }
-  if (msg.gear !== undefined) {
+  if (typeof msg.gear === 'string' || typeof msg.gear === 'number') {
     updateZenGaugeIdValue('zen-gear', msg.gear);
   }
   if (msg.engine_trim !== undefined) {
