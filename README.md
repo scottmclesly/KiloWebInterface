@@ -179,8 +179,15 @@ KiloWebInterface/
 
 ```
 ### To-Do Frontend MVP
+- [ ] Civilian color scheme
+- [ ] Scenic color scheme
+- [ ] Tacops color scheme
 - [x] Create slider 
-- [ ] Refractor settings menu
+- [ ] Redesign engine
+- [ ] Redesign the boat side
+- [ ] Redesign favicon to Tacops icon
+- [x] Redesign boat icon
+- [x] Refractor settings menu
 - [ ] Restore the button editing settings functions.
 - [ ] Gauge cluster for ZEN mode (in progress)
 - [ ] Add Battery status dot path
