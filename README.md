@@ -185,7 +185,7 @@ KiloWebInterface/
 - [x] Create slider 
 - [ ] Redesign engine
 - [ ] Redesign the boat side
-- [ ] Redesign favicon to Tacops icon
+- [x] Redesign favicon to Tacops icon
 - [x] Redesign boat icon
 - [x] Refractor settings menu
 - [ ] Restore the button editing settings functions.
