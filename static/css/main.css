@@ -41,74 +41,6 @@
 
 
 
-    /* === Palette === */
-
-    /* Active font: button-text-active, icon-active, */
-    --color-white: #ffffff;
-
-    /* Title font */
-    --color-light: #cccccc; 
-    --text-inactive: #757575;
-
-    --button-active:  #707070;
-    --button-selected: #505050;
-    --button-inactive: #404040;
-
-    /* Drawer active background, Drawer inactive icons */
-    --color-drawer-bg: #303030;
-
-    /* Inactive drawer */
-    --color-drawer-inactive-bg: #252525;
-
-    /* Main background */
-    --color-bg: #202020;
-
-    /* Status-bar */
-    --color-black-hover: #101010;
-
-    /* Display, button strips */
-    --color-black: black;
-
-
-    /* KILL ALL Active, Attention Icons, Throttle fill */
-    --active-yellow: #FFBD0A;
-    
-    /* Payload buttons, KILL ALL Inactive */
-    --inactive-yellow: #9a7000;
-
-    --gauge-red: #D0021B;
-    --gauge-green: #009100;
-    --gauge-blue: #1f8fff;
-    --color-tech: rgb(255, 0, 200); 
-
-
-
-    /* RGB triplets for transparency helpers */
-    --rgb-black: 0 0 0;
-    --rgb-white: 255 255 255;
-
-    /* Common alpha tokens */
-    --alpha-shadow-30: 0.3;
-    --alpha-shadow-55: 0.55;
-    --alpha-overlay-70: 0.7;
-    --alpha-overlay-80: 0.8;
-    --alpha-overlay-90: 0.9;
-    --alpha-overlay-95: 0.95;
-    --alpha-border-18: 0.18;
-    --alpha-border-15: 0.15;
-    --alpha-border-08: 0.08;
-    --alpha-border-04: 0.04;
-
-    /* Other tokens */
-    --color-olive-deep: #2d340f;
-    --color-olive-glow: #536020;
-    --color-acid-green: #90b400;
-    --color-chartreuse: #ccff00;
-
-    /* SHADOWS */
-    --shadow-panel: 0 10px 20px rgba(0, 0, 0, 0.20);
-
-
     /* === FPV layout === */
     --fpv-pip-width: 350px;
     --fpv-pip-height: 220px;
@@ -125,36 +57,6 @@
     } 
 
 
-
-
-
-
-/* My technical comments 
-
-    :hover {
-    filter: brightness(var(--hover-brightness));
-    transform: var(--hover-scale);
-    }
-
-        background-color: var(--color-bg);
-        background-color: var(--color-white);
-        background-color: var(--color-black);
-        background-color: var(--color-drawer-inactive-bg);
-        background-color: var(--color-tech);
-
-        var(--color-bg);
-        var(--color-light);
-        var(--inactive-yellow);
-        var(--button-inactive);
-
-    var(--type-display-mono-regular);
-
-        DELETE:
-        color: rgb(var(--rgb-black) / var(--alpha-overlay-70));
-        color: var(--color-light);
-        color: #
-
-*/
 
 
 

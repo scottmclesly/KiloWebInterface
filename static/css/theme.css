@@ -20,7 +20,7 @@
   --inactive-yellow: #9a7000;
 
   --gauge-red: #D0021B;
-  --gauge-green: #009100;
+  --gauge-green: #3f9100;
   --gauge-blue: #1f8fff;
   --color-tech: rgb(255, 0, 200);
 
@@ -37,20 +37,28 @@
 
 /* Tactical: dark, restrained */
 :root[data-theme="tactical"] {
-  --color-white: #f2f3f1;
+    --color-white: #ffffff;
   --color-foreground: #ffffff;
-  --color-light: #bcbdb8;
-  --text-inactive: #989892;
 
-  --button-active: #86867f;
-  --button-selected: #5c5c56;
-  --button-inactive: #474742;
+  /* lightest non-white */
+  --color-light: #b7b8af;
 
-  --color-drawer-bg: #2f302d;
-  --color-drawer-inactive-bg: #242521;
-  --color-bg: #2b2c29;
-  --color-black-hover: #1f201d;
-  --color-black: #0b0c0a;
+  /* inactive text (mid-light) */
+  --text-inactive: #8c8d84;
+
+  /* buttons */
+  --button-active: #6f706a;     /* near #74746f but a bit darker */
+  --button-selected: #5a5b56;   /* darker than active */
+  --button-inactive: #444542;   /* clearly darker */
+
+  /* backgrounds */
+  --color-drawer-bg: #343532;           /* dark but not the darkest */
+  --color-drawer-inactive-bg: #2f302d;  /* slightly darker than drawer */
+  --color-bg: #282926;                  /* main background (deep) */
+
+  /* near-black states */
+  --color-black-hover: #1a1b18;
+  --color-black: #000000;
 
 
   --active-yellow: #FFBD0A;
