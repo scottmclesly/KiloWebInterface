@@ -183,7 +183,7 @@ KiloWebInterface/
 - [ ] Scenic color scheme
 - [ ] Tacops color scheme
 - [x] Create slider 
-- [ ] Redesign engine
+- [x] Redesign engine
 - [ ] Redesign the boat side
 - [x] Redesign favicon to Tacops icon
 - [x] Redesign boat icon
