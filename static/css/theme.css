@@ -1,0 +1,147 @@
+:root {
+  /* Monochrome baseline — matches current UI */
+  --color-white: #ffffff;
+  --color-foreground: #ffffff;
+  --color-light: #cccccc;
+  --text-inactive: #757575;
+
+  --button-active: #707070;
+  --button-selected: #505050;
+  --button-inactive: #404040;
+
+  --color-drawer-bg: #303030;
+  --color-drawer-inactive-bg: #252525;
+  --color-bg: #202020;
+  --color-black-hover: #101010;
+  --color-black: #000000;
+
+
+  --active-yellow: #FFBD0A;
+  --inactive-yellow: #9a7000;
+
+  --gauge-red: #D0021B;
+  --gauge-green: #009100;
+  --gauge-blue: #1f8fff;
+  --color-tech: rgb(255, 0, 200);
+
+  --rgb-black: 0 0 0;
+  --rgb-white: 255 255 255;
+
+  --color-olive-deep: #2d340f;
+  --color-olive-glow: #536020;
+  --color-acid-green: #90b400;
+  --color-chartreuse: #ccff00;
+
+  --shadow-panel: 0 10px 20px rgb(var(--rgb-black) / 0.20);
+}
+
+/* Tactical: dark, restrained */
+:root[data-theme="tactical"] {
+  --color-white: #f2f3f1;
+  --color-foreground: #ffffff;
+  --color-light: #bcbdb8;
+  --text-inactive: #989892;
+
+  --button-active: #86867f;
+  --button-selected: #5c5c56;
+  --button-inactive: #474742;
+
+  --color-drawer-bg: #2f302d;
+  --color-drawer-inactive-bg: #242521;
+  --color-bg: #2b2c29;
+  --color-black-hover: #1f201d;
+  --color-black: #0b0c0a;
+
+
+  --active-yellow: #FFBD0A;
+  --inactive-yellow: #9a7000;
+
+  --gauge-red: #D0021B;
+  --gauge-green: #009100;
+  --gauge-blue: #1f8fff;
+  --color-tech: rgb(255, 0, 200);
+
+  --rgb-black: 0 0 0;
+  --rgb-white: 255 255 255;
+
+  --color-olive-deep: #2d340f;
+  --color-olive-glow: #536020;
+  --color-acid-green: #90b400;
+  --color-chartreuse: #ccff00;
+
+  --shadow-panel: 0 10px 20px rgb(var(--rgb-black) / 0.20);
+}
+
+/* Scientific: light, sterile */
+:root[data-theme="scientific"] {
+  --color-white: #0f141a;
+  --color-foreground: #0f141a;
+  --color-light: #4b5563;
+  --text-inactive: #6b7280;
+
+  --button-active: #c7cbd3;
+  --button-selected: #b3b8c2;
+  --button-inactive: #cfd3da;
+
+  --color-drawer-bg: #eef0f2;
+  --color-drawer-inactive-bg: #e4e7eb;
+  --color-bg: #f6f7f8;
+  --color-black-hover: #dfe3e8;
+  --color-black: #0f141a;
+
+
+  --active-yellow: #FFBD0A;
+  --inactive-yellow: #9a7000;
+
+  --gauge-red: #D0021B;
+  --gauge-green: #009100;
+  --gauge-blue: #1f8fff;
+  --color-tech: rgb(255, 0, 200);
+
+  --rgb-black: 0 0 0;
+  --rgb-white: 255 255 255;
+
+  --color-olive-deep: #2d340f;
+  --color-olive-glow: #536020;
+  --color-acid-green: #90b400;
+  --color-chartreuse: #ccff00;
+
+  --shadow-panel: 0 10px 20px rgb(var(--rgb-black) / 0.20);
+}
+
+/* Civilian: calm, friendly */
+:root[data-theme="civilian"] {
+  --color-white: #12263c;
+  --color-foreground: #12263c;
+  --color-light: #42526b;
+  --text-inactive: #56657d;
+
+  --button-active: #9fb6d8;
+  --button-selected: #7f9dc8;
+  --button-inactive: #c0d0e6;
+
+  --color-drawer-bg: #dde6f3;
+  --color-drawer-inactive-bg: #d1dbea;
+  --color-bg: #e7edf6;
+  --color-black-hover: #c7d2e2;
+  --color-black: #0f1b2a;
+
+  
+  --active-yellow: #FFBD0A;
+  --inactive-yellow: #9a7000;
+
+  --gauge-red: #D0021B;
+  --gauge-green: #009100;
+  --gauge-blue: #1f8fff;
+  --color-tech: rgb(255, 0, 200);
+
+  --rgb-black: 0 0 0;
+  --rgb-white: 255 255 255;
+
+  --color-olive-deep: #2d340f;
+  --color-olive-glow: #536020;
+  --color-acid-green: #90b400;
+  --color-chartreuse: #ccff00;
+
+  --shadow-panel: 0 10px 20px rgb(var(--rgb-black) / 0.20);
+}

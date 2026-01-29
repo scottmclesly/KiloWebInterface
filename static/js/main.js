@@ -42,6 +42,7 @@ import {
     initializeControlClickHandlers
 } from './websocket.js';
 import { initializeMovingMapLayer } from './map-layer.js';
+import { initializeThemeSwitcher } from './modules/theme-switcher.js';
 
 
 // ============================================================================
@@ -167,6 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeSafetyButtons();
         initializeSensorToggles();
         initializePiStatusWidgets();
+        initializeThemeSwitcher();
         
         // Initialize Payload Buttons
         initializeSafetyCaps();
