@@ -182,6 +182,7 @@ KiloWebInterface/
 - [ ] Civilian color scheme
 - [ ] Scenic color scheme
 - [ ] Tacops color scheme
+- [x] Add TacOps logo
 - [x] Create slider 
 - [x] Redesign engine
 - [x] Redesign the boat side

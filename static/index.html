@@ -48,12 +48,20 @@
         <!-- INFO BAR -->
         <div class="info-bar">
 
+            <!-- CLOCK -->
             <div class="info-item" id="time-utc">
                 <span class="info-icon" aria-hidden="true"><img src="/static/images/time-icon.svg" alt=""></span>
                 <span id="utc-time" class="info-value">--:--:--</span>
                 <span class="info-unit">UTC</span>
             </div>
 
+            <!-- LOGO -->
+            <div class="info-item info-item--top-center" id="main-logo">
+                <span class="logo-icon" aria-hidden="true"><img src="/static/images/tacops-logo.svg" alt=""></span>
+                <span class="logo-name">TakOps</span>
+            </div>
+
+            <!-- ATTENTION SIGNS -->
             <div class="info-item info-item--center" id="attention-indicators">
                 &nbsp; &nbsp; &nbsp; <!-- SPASE -->
 
@@ -78,6 +86,8 @@
             </div>
 
 
+
+            <!-- SATTELITE & COORDINATES -->
             <div class="info-item">
 
                 <div class="info-item" id="satellite-numbers">
@@ -135,7 +145,7 @@
         <footer id="footer">
             <!-- Screen carousel navigation (bottom) -->
             <div class="footer-nav">
-                <button class=" left footer-nav-arrow" id="prev-screen" aria-label="Previous screen">◀</button>
+                <button class="nav-arrow left footer-nav-arrow" id="prev-screen" aria-label="Previous screen">◀</button>
                 <div class="footer-carousel">
                     <div class="carousel-title active" data-screen="1">Boat review</div>
                     <div class="carousel-title" data-screen="2">TACtical Map</div>

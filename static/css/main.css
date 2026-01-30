@@ -651,21 +651,44 @@ body.fpv-camera-primary #moving-map-layer:hover {
         }
 
 
+        .logo-icon {
+        display: inline-flex;      /* keep it inline with text */
+        align-items: center;       /* vertical centering */
+        justify-content: center;   /* horizontal centering */
+        filter: drop-shadow(0 0 4px var(--color-white));
+        width: 32px;              
+        height: 32px;
+        }
+
+        .logo-name {
+        font: var(--type-h3);
+        color:  var(--color-light);            
+        }
+
                 
         /* Center the middle block like a modal when viewport ≥1600px */
-        @media (min-width: 1024px){
         .info-bar{ position: relative; } /* anchor for absolute centering */
 
         .info-bar .info-item--center{
             position: absolute;           /* take out of flex flow */
-            left: 50%;                    /* center in viewport */
+            left: 50%;    
+            top: 60px;                  /* center in viewport */
             transform: translateX(-50%);  /* exact centering */
             z-index: 2;                   /* above, just in case */
             margin: 0;                    /* ignore inline gaps */
             width: max-content;           /* shrink to its contents */
             pointer-events: auto;         /* keep clickable */
         }
+            .info-bar .info-item--top-center{
+            position: absolute;           /* take out of flex flow */
+            left: 50%;    
+            transform: translateX(-50%);  /* exact centering */
+            z-index: 2;                   /* above, just in case */
+            margin: 0;                    /* ignore inline gaps */
+            width: max-content;           /* shrink to its contents */
+            pointer-events: auto;         /* keep clickable */
         }
+        
 
 
         #header {
