@@ -655,7 +655,6 @@ body.fpv-camera-primary #moving-map-layer:hover {
         display: inline-flex;      /* keep it inline with text */
         align-items: center;       /* vertical centering */
         justify-content: center;   /* horizontal centering */
-        filter: drop-shadow(0 0 4px var(--color-white));
         width: 32px;              
         height: 32px;
         }
@@ -687,6 +686,8 @@ body.fpv-camera-primary #moving-map-layer:hover {
             margin: 0;                    /* ignore inline gaps */
             width: max-content;           /* shrink to its contents */
             pointer-events: auto;         /* keep clickable */
+            filter: drop-shadow(0 0 12px var(--color-black));
+
         }
         
 
