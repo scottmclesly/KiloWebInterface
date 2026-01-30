@@ -693,7 +693,7 @@ body.fpv-camera-primary #moving-map-layer:hover {
         }
 
         .carousel-title {
-        font: var(--type-h2);
+        font: var(--type-h4);
         color: var(--text-inactive); 
         text-align: center;
         opacity: 0;
@@ -714,7 +714,7 @@ body.fpv-camera-primary #moving-map-layer:hover {
         background: none;        /* no background */
         border: none;            /* no border */
         color: var(--text-inactive);            
-        font: var(--type-h3);     
+        font: var(--type-button-bold);     
         cursor: pointer;
         z-index: 1000;
         transition: all 0.3s ease;
@@ -727,7 +727,7 @@ body.fpv-camera-primary #moving-map-layer:hover {
         }
         .nav-arrow:hover {
         transform: var(--hover-scale);
-        filter: drop-shadow(0 0 8px var(--color-light));
+        filter: drop-shadow(0 0 8px var(--color-white));
         color: var(--color-light);
         }
         .nav-arrow.left{ left: 40vh; }
@@ -735,28 +735,45 @@ body.fpv-camera-primary #moving-map-layer:hover {
 
         
     /* Screen indicator dots */
-        .screen-indicator {
+        .footer-nav {
             position: absolute;
             bottom: 80px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
-            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
             z-index: 1000;
         }
-        .indicator-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background-color:  var(--button-inactive);
-            transition: background-color 0.3s ease;
+        .footer-nav .nav-arrow {
+            position: static;
+            top: auto;
+            transform: none;
+            color: var(--text-inactive);
         }
-        .indicator-dot.active {
-            background-color: var(--color-light);
+        .footer-nav .nav-arrow:hover {
+            color: var(--color-light);
         }
-        .indicator-dot:hover { 
-            filter: brightness(var(--hover-brightness)); 
-            transition: var(--hover-transition); 
+        .footer-carousel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            padding: 0 4px;
+        }
+        .footer-carousel .carousel-title {
+            position: static;
+            left: auto;
+            transform: none;
+            opacity: 0.5;
+            font: var(--type-button-regular);
+            color: var(--color-white);
+            white-space: nowrap;
+        }
+        .footer-carousel .carousel-title.active {
+            opacity: 1;
+            font: var(--type-button-bold);
         }
 
 

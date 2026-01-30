@@ -100,19 +100,6 @@
         </div>
 
         
-        <!-- HEADER Navigation -->
-        <header id="header">
-            <div class="header-inner">
-                <button class="nav-arrow left" id="prev-screen">◀</button>
-                <div class="carousel-titles">
-                    <div class="carousel-title active" data-screen="1">HP-1</div>
-                    <div class="carousel-title" data-screen="2">TACtical Map</div>
-                    <div class="carousel-title" data-screen="3">FPV Camera</div>
-                </div>
-                <button class="nav-arrow right" id="next-screen">▶</button>
-            </div>
-        </header>
-
         <!-- MAIN -->
         <main id="main">
             <!-- Main content area -->
@@ -146,11 +133,15 @@
 
         <!-- FOOTER -->
         <footer id="footer">
-            <!-- Screen indicator dots -->
-            <div class="screen-indicator">
-                <div class="indicator-dot active" data-screen="1"></div>
-                <div class="indicator-dot" data-screen="2"></div>
-                <div class="indicator-dot" data-screen="3"></div>
+            <!-- Screen carousel navigation (bottom) -->
+            <div class="footer-nav">
+                <button class=" left footer-nav-arrow" id="prev-screen" aria-label="Previous screen">◀</button>
+                <div class="footer-carousel">
+                    <div class="carousel-title active" data-screen="1">Boat review</div>
+                    <div class="carousel-title" data-screen="2">TACtical Map</div>
+                    <div class="carousel-title" data-screen="3">FPV Camera</div>
+                </div>
+                <button class="nav-arrow right footer-nav-arrow" id="next-screen" aria-label="Next screen">▶</button>
             </div>
             
             <!-- Status bar -->

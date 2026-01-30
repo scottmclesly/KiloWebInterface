@@ -28,6 +28,8 @@ export function initializeNavigation() {
     const debugPanel = document.getElementById('debug-panel');
     const prevArrow = document.getElementById('prev-screen');
     const nextArrow = document.getElementById('next-screen');
+    const prevArrowBottom = document.getElementById('prev-screen-bottom');
+    const nextArrowBottom = document.getElementById('next-screen-bottom');
     const cameraOverlay = document.getElementById('camera-feed-overlay');
     const cameraFeedImg = cameraOverlay?.querySelector('.camera-feed-img');
     const cameraStage = document.getElementById('camera-feed-stage');
@@ -171,9 +173,21 @@ export function initializeNavigation() {
             switchScreen(prev);
         });
     }
+    if (prevArrowBottom) {
+        prevArrowBottom.addEventListener('click', () => {
+            const prev = currentScreen === 1 ? NAVIGATION_CONFIG.screenCount : currentScreen - 1;
+            switchScreen(prev);
+        });
+    }
 
     if (nextArrow) {
         nextArrow.addEventListener('click', () => {
+            const next = currentScreen === NAVIGATION_CONFIG.screenCount ? 1 : currentScreen + 1;
+            switchScreen(next);
+        });
+    }
+    if (nextArrowBottom) {
+        nextArrowBottom.addEventListener('click', () => {
             const next = currentScreen === NAVIGATION_CONFIG.screenCount ? 1 : currentScreen + 1;
             switchScreen(next);
         });
