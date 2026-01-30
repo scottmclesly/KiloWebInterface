@@ -24,9 +24,6 @@
   --gauge-blue: #1f8fff;
   --color-tech: rgb(255, 0, 200);
 
-  --rgb-black: 0 0 0;
-  --rgb-white: 255 255 255;
-
   --color-olive-deep: #2d340f;
   --color-olive-glow: #536020;
   --color-acid-green: #90b400;
@@ -37,7 +34,7 @@
 
 /* Tactical: dark, restrained */
 :root[data-theme="tactical"] {
-    --color-white: #ffffff;
+  --color-white: 255 255 255;
   --color-foreground: #ffffff;
 
   /* lightest non-white */
@@ -58,19 +55,16 @@
 
   /* near-black states */
   --color-black-hover: #1a1b18;
-  --color-black: #000000;
+  --color-black: 0 0 0;
 
 
   --active-yellow: #FFBD0A;
   --inactive-yellow: #9a7000;
 
   --gauge-red: #D0021B;
-  --gauge-green: #009100;
+  --gauge-green: #3f9100;
   --gauge-blue: #1f8fff;
   --color-tech: rgb(255, 0, 200);
-
-  --rgb-black: 0 0 0;
-  --rgb-white: 255 255 255;
 
   --color-olive-deep: #2d340f;
   --color-olive-glow: #536020;

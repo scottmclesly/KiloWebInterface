@@ -297,7 +297,7 @@ html {
         border-radius: 6px;
         overflow: hidden;
         background: var(--color-black);
-        box-shadow: inset 0 0 0 1px rgb(var(--rgb-white) / var(--alpha-border-04));
+        box-shadow: inset 0 0 0 1px rgb(var(--color-white) / var(--alpha-border-04));
         cursor: pointer;
         min-height: var(--fpv-pip-height);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -450,10 +450,10 @@ body.fpv-camera-primary #moving-map-layer {
         left: auto !important;
         transform: none !important;
         z-index: 1400;
-        border: 1px solid rgb(var(--rgb-white) / var(--alpha-border-18));
+        border: 1px solid rgb(var(--color-white) / var(--alpha-border-18));
         border-radius: 8px;
         overflow: hidden;
-        box-shadow: 0 18px 36px rgb(var(--rgb-black) / var(--alpha-shadow-55));
+        box-shadow: 0 18px 36px rgb(var(--color-black) );
         opacity: 0.95;
         background: var(--color-black);
         pointer-events: auto;
@@ -476,7 +476,7 @@ body.fpv-camera-primary.fpv-pip-zoomed #moving-map-layer {
         width: 28px;
         height: 28px;
         background: url('/static/images/boat.svg') center/contain no-repeat;
-        filter: drop-shadow(0 0 6px rgb(var(--rgb-black) ));
+        filter: drop-shadow(0 0 6px rgb(var(--color-black) ));
         pointer-events: none;
         }
 
@@ -512,10 +512,10 @@ body.fpv-camera-primary #moving-map-layer:hover {
         inset: auto !important;
         transform: none !important;
         z-index: 1400 !important;
-        border: 1px solid rgb(var(--rgb-white) / var(--alpha-border-18));
+        border: 1px solid rgb(var(--color-white));
         border-radius: 8px;
         overflow: hidden;
-        box-shadow: 0 18px 36px rgb(var(--rgb-black) / var(--alpha-shadow-55));
+        box-shadow: 0 18px 36px rgb(var(--color-black) );
         opacity: 0.95;
         background: var(--color-black);
         pointer-events: auto;
@@ -538,14 +538,14 @@ body.fpv-camera-primary #moving-map-layer:hover {
         width: 28px;
         height: 28px;
         background: url('/static/images/boat.svg') center/contain no-repeat;
-        filter: drop-shadow(0 0 6px rgb(var(--rgb-black) ));
+        filter: drop-shadow(0 0 6px rgb(var(--color-black) ));
         pointer-events: none;
         }
 
-#moving-map-layer.is-pip .boat-marker img {
- width: 24px;
- height: 24px;
-}
+        #moving-map-layer.is-pip .boat-marker img {
+        width: 24px;
+        height: 24px;
+        }
 
         #main {
         flex: 1;
@@ -3193,8 +3193,8 @@ body.fpv-camera-primary #moving-map-layer:hover {
         -webkit-clip-path: circle(calc(50% - 6px) at 50% 50%);
         clip-path: circle(calc(50% - 6px) at 50% 50%);
         overflow: hidden;
-        -webkit-mask-image: radial-gradient(circle at center, rgb(var(--rgb-black) / 1) 10%, rgb(var(--rgb-black) / 1) 70%, rgb(var(--rgb-black) / 0) 90%);
-        mask-image: radial-gradient(circle at center, rgb(var(--rgb-black) / 1) 0%, rgb(var(--rgb-black) / 1) 20%, rgb(var(--rgb-black) / 0) 70%);
+        -webkit-mask-image: radial-gradient(circle at center, rgb(var(--color-black) / 1) 10%, rgb(var(--color-black) / 1) 70%, rgb(var(--color-black) / 0) 90%);
+        mask-image: radial-gradient(circle at center, rgb(var(--color-black) / 1) 0%, rgb(var(--color-black) / 1) 20%, rgb(var(--color-black) / 0) 70%);
         -webkit-mask-repeat: no-repeat;
         mask-repeat: no-repeat;
         -webkit-mask-size: 100% 100%;
@@ -5398,7 +5398,7 @@ z-index: 10001;
 }
 
 #trimtab-modal-container .editor-modal-backdrop {
-  background: rgb(var(--rgb-black) / var(--alpha-overlay-80));
+  background: rgb(var(--color-black) / var(--alpha-overlay-80));
 }
 
 
@@ -5610,7 +5610,7 @@ z-index: 10001;
 
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: inset 0 0 10px rgb(var(--rgb-black) / var(--alpha-shadow-30));
+            box-shadow: inset 0 0 10px rgb(var(--color-black) / var(--alpha-shadow-30));
 
             z-index: 1;
             position: relative;
