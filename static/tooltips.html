@@ -83,31 +83,13 @@
         data-coach-order="31"
         data-coach-interact="false">
 
-        <div class="coach-title">Operational Modes</div>
+        <div class="coach-title">AP Status</div>
         <div class="coach-text">
-            Manually Operated Modes
-            Crewed - The vessel is controlled by a Captain aboard the vessel.
-            Teleop - The vessel is controlled by a remote operator with no autopilot stabilization. (Example: Joystick)
-
-
-            Autopilot Control Modes
-            HOLD - Used to stop the boat. The steering is centered, and throttle is set to zero.
-
-            LEARNING - Used to record waypoints for an AUTO mission. The user drives the boat manually, and when the user switches to Learning mode, the current location is saved as a waypoint. 
-
-            LOITER - The boat will maintain its current position and heading, using GPS to compensate for wind or current.
-
-            AUTO - Follows a commanded course, applying continuous steering and throttle corrections to maintain path.
-
-            GUIDED - The vehicle moves to a target location clicked on the map.
-
-            ACRO - Provides direct, rate-based steering with minimal stabilization. Recommended for advanced operators
-
-            STEERING: Similar to MANUAL, but the autopilot assists by keeping the boat moving in a straight line, correcting for wind or current, while the user controls speed.
-
-            SMART_RTL: The boat returns to home by tracing the exact path it took to get to its current location, avoiding obstacles.
-
-            Return to Launch (RTL) - Returns to launch position.           
+            The AP Status indicator reports the current state of the autopilot subsystem and its readiness to accept helm commands. It aggregates command, mode, and health signals to give a single, unambiguous status for the operator.
+                
+            AP Status can be DISENGAGED (Manual), STANDBY, or ENGAGED. When engaged, the active control mode is shown as a short label (e.g., HDG, CTS/TRK, WPT, or HOLD). If no valid mode is available, the indicator falls back to STANDBY. The component subscribes to commanded values from the navigation stack and to feedback from the steering sensors. If the commanded mode and the feedback disagree beyond thresholds, AP Status escalates from ENGAGED to ATTENTION and can raise a FAULT if limits are exceeded or data is stale.
+                
+            Operator interactions are explicit. Toggling the Helm control from Manual to Autopilot sets STANDBY first; only a confirmed mode selection (e.g., HDG) moves the state to ENGAGED. Any manual wheel override, sensor dropout, or invalid course input drops the state back to STANDBY with a brief cause code. On startup, AP Status initializes to DISENGAGED (Manual) until both command and feedback streams are valid. On shutdown or link loss, it returns to Manual and clears all mode labels to avoid stale presentation.           
         </div>
     </article>
 
@@ -520,23 +502,22 @@
             data-coach-order="74"
             data-coach-interact="false"
             >
-            <div class="coach-title">Autopilot (AP)</div>
+            <div class="coach-title">Operational Modes</div>
             <div class="coach-text">
-                The Autopilot panel manages the vessel’s steering modes. Tapping the AP button opens the mode selector, where each option represents a distinct control strategy for navigation. Selecting a mode updates the button label and sends the corresponding command to the autopilot controller, clearly indicating whether the vessel is under manual steering or automated control.
+                MANNYALLY OPERATED MODES
+                Crewed — The vessel is controlled by a Captain aboard the vessel.
+                Teleop — The vessel is controlled by a remote operator with no autopilot stabilization. (Example: Joystick)
 
-                Autopilot Mode Definitions:
-
-                Manual — The vessel is steered directly by the operator with no autopilot stabilization.
-                
-                Hold — Maintains the current heading or rudder position for basic course stabilization.
-                                
-                Auto — Follows a commanded course or navigation plan, applying continuous steering corrections.
-                                
-                Loiter — Circles a fixed point in a slow, controlled orbit for station-keeping or waiting.
-                                
-                Acro — Provides direct, rate-based steering with minimal stabilization for advanced operators.
-                                
-                RTL (Return to Launch) — Returns the vessel to its home or launch position using autonomous navigation.
+                AUTOPILOT CONTROL MODES
+                HOLD — Used to stop the boat. The steering is centered, and throttle is set to zero.
+                LEARNING — Used to record waypoints for an AUTO mission. The user drives the boat manually, and when the user switches to Learning mode, the current location is saved as a waypoint. 
+                LOITER — The boat will maintain its current position and heading, using GPS to compensate for wind or current.
+                AUTO — Follows a commanded course, applying continuous steering and throttle corrections to maintain path.
+                GUIDED — The vehicle moves to a target location clicked on the map.
+                ACRO — Provides direct, rate-based steering with minimal stabilization. Recommended for advanced operators
+                STEERING: Similar to MANUAL, but the autopilot assists by keeping the boat moving in a straight line, correcting for wind or current, while the user controls speed.
+                SMART_RTL: The boat returns to home by tracing the exact path it took to get to its current location, avoiding obstacles.
+                Return to Launch (RTL) — Returns to launch position.
             </div>
         </article>
 
