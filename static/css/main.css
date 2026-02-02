@@ -6874,13 +6874,17 @@ z-index: 10001;
         pointer-events: none;         /* allow interaction with target if step allows */
         }
 
-        .coach-tooltip {
+.coach-tooltip {
         position: absolute; 
         max-width: 450px;
         color: var(--color-white);
+        border: 1px solid var(--text-inactive);
         border-radius: 10px; 
-        padding: 42px 12px 10px;
-        }
+        padding: 26px;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(2px);
+        
+}
 
         /* Apply project token to tooltip titles */
         .coach-title {
@@ -6901,7 +6905,7 @@ z-index: 10001;
         .coach-controls {
         display: flex;
         gap: 16px;
-        justify-content: flex-start;
+        justify-content: flex-end;
         margin-top: 28px;
         }
 
@@ -6922,8 +6926,8 @@ z-index: 10001;
         .coach-close {
         background: transparent;
         position: absolute;
-        top: 8px;
-        left: 12px;
+        top: 26px;
+        right: 26px;
         font: var(--type-h3);
         color: var(--text-inactive);
         border: none;

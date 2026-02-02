@@ -100,8 +100,8 @@
   --gauge-blue: #1f8fff;
   --color-tech: rgb(255, 0, 200);
 
-  --rgb-black: 0 0 0;
-  --rgb-white: 255 255 255;
+  --rgb-black: rgb(0, 0, 0);
+  --rgb-white: rgb(255, 255, 255);
 
   --color-olive-deep: #2d340f;
   --color-olive-glow: #536020;
