@@ -21,7 +21,7 @@
 
   --gauge-red: #D0021B;
   --gauge-green: #3f9100;
-  --gauge-blue: #1f8fff;
+  --gauge-blue: rgb(31, 143, 255);
   --color-tech: rgb(255, 0, 200);
 
   --color-olive-deep: #2d340f;

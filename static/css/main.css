@@ -3516,13 +3516,82 @@ body.fpv-camera-primary #moving-map-layer:hover {
         z-index: 1600;
         }
 
-body.mode-zen .zen-gauge-block {
+        body.mode-zen .zen-gauge-block {
         display: block;
         }
 
         body.mode-zen .attitude-gauge-block {
         display: block;
         }
+
+/* BARE GAUGES */
+        
+
+        #bare-gauge-1 {
+        position: fixed;
+        left: 24px;
+        top: 200px;
+        z-index: 1600;
+        }
+        #bare-gauge-2 {
+        position: fixed;
+        right: 24px;
+        top: 200px;
+        z-index: 1600;
+        }
+
+
+        #bare-gauge-3 {
+        position: fixed;
+        left: 24px;
+        bottom: 400px;
+        z-index: 1600;
+        }
+
+        #bare-gauge-4 {
+        position: fixed;
+        right: 24px;
+        bottom: 400px;
+        z-index: 1600;
+        }
+
+
+
+body.mode-zen .bare-gauges-block {
+        display: block;
+}
+
+
+.bare-gauge {
+        position: absolute;
+        min-width: 170px;
+        padding: 10px 12px;
+
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: center;
+        text-align: center;
+}
+
+.bare-gauge-title {
+        font: var(--type-h4);
+        color: var(--color-light);
+        letter-spacing: 0.4px;
+}
+
+.bare-gauge-value {
+        font: var(--type-h1);
+        color: var(--color-white);
+        line-height: 1;
+}
+
+.bare-gauge-unit {
+        font: var(--type-h2);
+        color: var(--color-light);
+        letter-spacing: 0.2px;
+}
+
 
         body.mode-zen .drawer-panel {
         display: none;
