@@ -574,6 +574,7 @@ body.fpv-camera-primary #moving-map-layer:hover {
 
         .info-bar {
         display: flex;               /* arrange items in a row */
+        height: 60px;
         justify-content: space-between; /* spread elements across the width */
         align-items: center;          /* vertical centering */
         padding: 8px 16px;
@@ -627,7 +628,8 @@ body.fpv-camera-primary #moving-map-layer:hover {
         display:inline-flex;      /* one row */
         align-items:center;       /* vertical centering */
         justify-content:center;
-        width:24px; height:24px;
+        width:24px; 
+        height:24px;
         opacity: 0.15;
 
         }
@@ -655,12 +657,12 @@ body.fpv-camera-primary #moving-map-layer:hover {
         display: inline-flex;      /* keep it inline with text */
         align-items: center;       /* vertical centering */
         justify-content: center;   /* horizontal centering */
-        width: 32px;              
-        height: 32px;
+        width: 42px;              
+        height: 42px;
         }
 
         .logo-name {
-        font: var(--type-h3);
+        font: var(--type-h2);
         color:  var(--color-light);            
         }
 
@@ -671,14 +673,13 @@ body.fpv-camera-primary #moving-map-layer:hover {
         .info-bar .info-item--center{
             position: absolute;           /* take out of flex flow */
             left: 50%;    
-            top: 60px;                  /* center in viewport */
             transform: translateX(-50%);  /* exact centering */
             z-index: 2;                   /* above, just in case */
             margin: 0;                    /* ignore inline gaps */
             width: max-content;           /* shrink to its contents */
             pointer-events: auto;         /* keep clickable */
         }
-            .info-bar .info-item--top-center{
+        .info-bar .info-item--top-center{
             position: absolute;           /* take out of flex flow */
             left: 50%;    
             transform: translateX(-50%);  /* exact centering */
@@ -688,6 +689,16 @@ body.fpv-camera-primary #moving-map-layer:hover {
             pointer-events: auto;         /* keep clickable */
             filter: drop-shadow(0 0 12px var(--color-black));
 
+        }
+
+        .info-item--right {
+        margin-left: auto;
+        }
+
+        .info-item--left {
+        margin-right: auto;
+        position: static;
+        transform: none;
         }
         
 
@@ -6874,7 +6885,7 @@ z-index: 10001;
         pointer-events: none;         /* allow interaction with target if step allows */
         }
 
-.coach-tooltip {
+        .coach-tooltip {
         position: absolute; 
         max-width: 450px;
         color: var(--color-white);
@@ -6884,7 +6895,7 @@ z-index: 10001;
         background: rgba(0, 0, 0, 0.55);
         backdrop-filter: blur(2px);
         
-}
+        }
 
         /* Apply project token to tooltip titles */
         .coach-title {

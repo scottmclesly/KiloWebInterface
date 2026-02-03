@@ -48,15 +48,10 @@
         <!-- INFO BAR -->
         <div class="info-bar">
 
-            <!-- CLOCK -->
-            <div class="info-item" id="time-utc">
-                <span class="info-icon" aria-hidden="true"><img src="/static/images/time-icon.svg" alt=""></span>
-                <span id="utc-time" class="info-value">--:--:--</span>
-                <span class="info-unit">UTC</span>
-            </div>
+
 
             <!-- LOGO -->
-            <div class="info-item info-item--top-center" id="main-logo">
+            <div class="info-item info-item--left" id="main-logo">
                 <span class="logo-icon" aria-hidden="true"><img src="/static/images/tacops-logo-light.svg" alt=""></span>
                 <span class="logo-name">TacOps</span>
             </div>
@@ -88,15 +83,24 @@
 
 
             <!-- SATTELITE & COORDINATES -->
-            <div class="info-item">
+            <div class="info-item info-item--right">
 
+
+                <!-- CLOCK -->
+                <div class="info-item" id="time-utc">
+                    <span class="info-icon" aria-hidden="true"><img src="/static/images/time-icon.svg" alt=""></span>
+                    <span id="utc-time" class="info-value">--:--:--</span>
+                    <span class="info-unit">UTC</span>
+                </div>
+                &nbsp; &nbsp; &nbsp;   <!-- SPASE -->
+                <!-- SATTELITE -->
                 <div class="info-item" id="satellite-numbers">
                     <span class="info-icon" aria-hidden="true"><img src="/static/images/satellite.svg" alt=""></span>
                     <span id="gps_satellites" class="info-value">--</span>
                 </div>
 
                 &nbsp; &nbsp; &nbsp;   <!-- SPASE -->
-
+                <!-- COORDINATES -->
                 <div class="info-item" id="coordinate-values">
                     <span class="info-icon " aria-hidden="true"><img src="/static/images/coordinates-icon.svg" alt=""></span>
                     <span class="info-unit">LAT</span>
