@@ -659,11 +659,13 @@ body.fpv-camera-primary #moving-map-layer:hover {
         justify-content: center;   /* horizontal centering */
         width: 42px;              
         height: 42px;
+        cursor: pointer;
         }
 
         .logo-name {
         font: var(--type-h2);
-        color:  var(--color-light);            
+        color:  var(--color-light); 
+        cursor: pointer;           
         }
 
                 

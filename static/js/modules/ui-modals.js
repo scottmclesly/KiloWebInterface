@@ -287,7 +287,7 @@ function playGifWithCrossfade(){
 
 // = INFO MODAL (hooks) =
 (function(){
-  const trigger  = document.getElementById('info-trigger');
+  const trigger  = document.getElementById('info-trigger') || document.getElementById('main-logo');
   const modal    = document.getElementById('info-modal');
   const backdrop = document.getElementById('info-backdrop');
   const closeBtn = modal ? modal.querySelector('.modal-close') : null;
