@@ -1,8 +1,10 @@
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M16 10C16 8 15.5507 7.78367 14.8563 5.79511C14.5022 4.78099 12.5 0.5 11.9985 0.5C11.5 0.5 9.44027 4.77386 9.08398 5.79511C8.39103 7.78134 8 8 8 10V21.5C8 22.1587 8.5 22.5 8.5 22.5H10.5L11 20.5H13L13.5 22.5H15.5C15.5 22.5 16 22.1587 16 21.5V10Z" stroke="white" stroke-linejoin="round"/>
-<path d="M12 14.5L15.4641 17.5" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12 20V6" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12 14.5L8.53589 17.5" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 17L15.4641 18.5" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 13V6M14 18V16L13 13H11L10 16V18L10.5 19H13.5L14 18Z" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10 17L8.53589 18.5" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 8.5L15.4641 11.5" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 8.5L8.53589 11.5" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M9.5 6L14.5 6" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M10.5 22.0001C10.5 23.9999 13.5 24 13.5 22.0001" stroke="white" stroke-linejoin="round"/>
 </svg>

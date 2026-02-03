@@ -3633,16 +3633,18 @@ body.mode-zen .bare-gauges-block {
         }
 
         body.mode-zen .safety-block {
-        position: fixed;
-        left: 18px;
-        top: 40px;
-        bottom: auto;
-        right: auto;
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
         width: 64px;
-        height: 64px;
+        height: 48px;
         gap: 2px;
         z-index: 10001;
         pointer-events: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         }
 
         body.mode-zen .safety-block .drawer-button-header {

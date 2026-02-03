@@ -106,15 +106,15 @@ export function initializeZenGaugeModeToggle() {
   const toggles = document.querySelectorAll('.options-icon[alt="Zen-gauge"]');
   if (!toggles.length) return;
   const safetyBlock = document.querySelector('.safety-block');
-  const controlScreen = document.querySelector('.control-screen');
+  const statusBar = document.getElementById('status-bar');
   const originalParent = safetyBlock?.parentElement || null;
   const originalNextSibling = safetyBlock?.nextElementSibling || null;
 
   const setSafetyParent = (enabled) => {
-    if (!safetyBlock || !originalParent || !controlScreen) return;
+    if (!safetyBlock || !originalParent) return;
     if (enabled) {
-      if (safetyBlock.parentElement !== controlScreen) {
-        controlScreen.appendChild(safetyBlock);
+      if (statusBar && safetyBlock.parentElement !== statusBar) {
+        statusBar.appendChild(safetyBlock);
       }
       return;
     }
