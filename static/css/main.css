@@ -3572,6 +3572,14 @@ body.fpv-camera-primary #moving-map-layer:hover {
         --bare-gauge-title-font: var(--type-h4);
         --bare-gauge-value-font: var(--type-h1);
         --bare-gauge-unit-font: var(--type-h2);
+        --bare-left-x: 24px;
+        --bare-right-x: 24px;
+        --bare-row-1-top: 80px;
+        --bare-row-2-top: 170px;
+        --bare-row-3-top: 260px;
+        --bare-row-4-top: 350px;
+        --bare-row-5-top: 440px;
+        --bare-row-6-top: 530px;
 }
 
 .bare-gauges-toggle {
@@ -3620,87 +3628,128 @@ body.fpv-camera-primary #moving-map-layer:hover {
         --bare-gauge-unit-font: var(--type-display-mono-18-regular);
 }
 
+/* Variant-specific bare-gauge positions. 12 keeps base defaults above. */
+.bare-gauges-block[data-bare-variant="2"] {
+        --bare-left-x: 24px;
+        --bare-right-x: 24px;
+        --bare-row-1-top: 80px;
+}
+
+.bare-gauges-block[data-bare-variant="4"] {
+        --bare-left-x: 24px;
+        --bare-right-x: 24px;
+        --bare-row-1-top: 80px;
+        --bare-row-2-top: 170px;
+}
+
+.bare-gauges-block[data-bare-variant="6"] {
+        --bare-left-x: 24px;
+        --bare-right-x: 24px;
+        --bare-row-1-top: 80px;
+        --bare-row-2-top: 170px;
+        --bare-row-3-top: 260px;
+}
+
+.bare-gauges-block[data-bare-variant="8"] {
+        --bare-left-x: 24px;
+        --bare-right-x: 24px;
+        --bare-row-1-top: 80px;
+        --bare-row-2-top: 170px;
+        --bare-row-3-top: 260px;
+        --bare-row-4-top: 350px;
+}
+
+.bare-gauges-block[data-bare-variant="10"] {
+        --bare-left-x: 24px;
+        --bare-right-x: 24px;
+        --bare-row-1-top: 80px;
+        --bare-row-2-top: 170px;
+        --bare-row-3-top: 260px;
+        --bare-row-4-top: 350px;
+        --bare-row-5-top: 440px;
+}
+
         #bare-gauge-1 {
         position: fixed;
-        left: 24px;
-        top: 80px;
+        left: var(--bare-left-x);
+        top: var(--bare-row-1-top);
         z-index: 1600;
         }
         #bare-gauge-2 {
         position: fixed;
-        right: 24px;
-        top: 80px;
+        right: var(--bare-right-x);
+        top: var(--bare-row-1-top);
         z-index: 1600;
         }
 
 
         #bare-gauge-3 {
         position: fixed;
-        left: 24px;
-        top: 170px;
+        left: var(--bare-left-x);
+        top: var(--bare-row-2-top);
         z-index: 1600;
         }
 
         #bare-gauge-4 {
         position: fixed;
-        right: 24px;
-        top: 170px;
+        right: var(--bare-right-x);
+        top: var(--bare-row-2-top);
         z-index: 1600;
         }
 
         #bare-gauge-5 {
         position: fixed;
-        left: 24px;
-        top: 260px;
+        left: var(--bare-left-x);
+        top: var(--bare-row-3-top);
         z-index: 1600;
         }
 
         #bare-gauge-6 {
         position: fixed;
-        right: 24px;
-        top: 260px;
+        right: var(--bare-right-x);
+        top: var(--bare-row-3-top);
         z-index: 1600;
         }
 
         #bare-gauge-7 {
         position: fixed;
-        left: 24px;
-        top: 350px;
+        left: var(--bare-left-x);
+        top: var(--bare-row-4-top);
         z-index: 1600;
         }
 
         #bare-gauge-8 {
         position: fixed;
-        right: 24px;
-        top: 350px;
+        right: var(--bare-right-x);
+        top: var(--bare-row-4-top);
         z-index: 1600;
         }
 
         #bare-gauge-9 {
         position: fixed;
-        left: 24px;
-        top: 440px;
+        left: var(--bare-left-x);
+        top: var(--bare-row-5-top);
         z-index: 1600;
         }
 
         #bare-gauge-10 {
         position: fixed;
-        right: 24px;
-        top: 440px;
+        right: var(--bare-right-x);
+        top: var(--bare-row-5-top);
         z-index: 1600;
         }
 
         #bare-gauge-11 {
         position: fixed;
-        left: 24px;
-        top: 530px;
+        left: var(--bare-left-x);
+        top: var(--bare-row-6-top);
         z-index: 1600;
         }
 
         #bare-gauge-12 {
         position: fixed;
-        right: 24px;
-        top: 530px;
+        right: var(--bare-right-x);
+        top: var(--bare-row-6-top);
         z-index: 1600;
         }
 
