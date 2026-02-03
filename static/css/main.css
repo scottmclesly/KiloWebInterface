@@ -1412,16 +1412,18 @@ body.fpv-camera-primary #moving-map-layer:hover {
         border-top: 1px solid var(--color-bg);
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
+        gap: 60px;
         padding: 0 20px;
         z-index: 999;
-      /*   cursor: pointer;*/
         }
 
     /*     .status-bar:hover {
             background-color: var(--color-black-hover);
         }*/
         .status-content {
+            position: absolute;
+            left: 20px;
             display: flex;
             align-items: center;
             gap: 15px;
@@ -1521,10 +1523,18 @@ body.fpv-camera-primary #moving-map-layer:hover {
             display: flex;
             gap: 22px;
             margin-top: 10px;
+            justify-content: center;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
         }
         #status-bar .options-icons{
             margin-top: 0;
             align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
         }
         .options-icon {
             width: 24px;
