@@ -3587,37 +3587,37 @@ body.fpv-camera-primary #moving-map-layer:hover {
 .bare-gauges-block[data-bare-variant="2"] {
         --bare-gauge-title-font: var(--type-h2);
         --bare-gauge-value-font: var(--type-display-mono-48-bold);
-        --bare-gauge-unit-font: var(--type-h3);
+        --bare-gauge-unit-font: var(--type-display-mono-48-regular);
 }
 
 .bare-gauges-block[data-bare-variant="4"] {
         --bare-gauge-title-font: var(--type-h3);
         --bare-gauge-value-font: var(--type-display-mono-42-bold);
-        --bare-gauge-unit-font: var(--type-h4);
+        --bare-gauge-unit-font: var(--type-display-mono-42-regular);
 }
 
 .bare-gauges-block[data-bare-variant="6"] {
         --bare-gauge-title-font: var(--type-h4);
         --bare-gauge-value-font: var(--type-display-mono-36-bold);
-        --bare-gauge-unit-font: var(--type-h5);
+        --bare-gauge-unit-font: var(--type-display-mono-36-regular);
 }
 
 .bare-gauges-block[data-bare-variant="8"] {
         --bare-gauge-title-font: var(--type-h5);
         --bare-gauge-value-font: var(--type-display-mono-30-bold);
-        --bare-gauge-unit-font: var(--type-caption-bold);
+        --bare-gauge-unit-font: var(--type-display-mono-30-regular);
 }
 
 .bare-gauges-block[data-bare-variant="10"] {
         --bare-gauge-title-font: var(--type-caption-regular);
         --bare-gauge-value-font: var(--type-display-mono-24-bold);
-        --bare-gauge-unit-font: var(--type-caption-regular);
+        --bare-gauge-unit-font: var(--type-display-mono-24-regular);
 }
 
 .bare-gauges-block[data-bare-variant="12"] {
         --bare-gauge-title-font: var(--type-caption-mono-small);
         --bare-gauge-value-font: var(--type-display-mono-18-bold);
-        --bare-gauge-unit-font: var(--type-caption-mono-regular);
+        --bare-gauge-unit-font: var(--type-display-mono-18-regular);
 }
 
         #bare-gauge-1 {
