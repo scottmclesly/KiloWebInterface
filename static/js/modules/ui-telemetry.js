@@ -136,6 +136,44 @@ export function initializeZenGaugeModeToggle() {
   });
 }
 
+export function initializeBareGaugeVariantToggle() {
+  const block = document.getElementById('bare-gauges-block');
+  const toggle = document.getElementById('bare-gauges-variant-toggle');
+  if (!block || !toggle) return;
+
+  const gauges = Array.from(block.querySelectorAll('.bare-gauge')).sort((a, b) => {
+    const aOrder = Number.parseInt(a.id.replace('bare-gauge-', ''), 10) || Number.MAX_SAFE_INTEGER;
+    const bOrder = Number.parseInt(b.id.replace('bare-gauge-', ''), 10) || Number.MAX_SAFE_INTEGER;
+    return aOrder - bOrder;
+  });
+  if (!gauges.length) return;
+
+  const variants = [2, 4, 6, 8, 10, 12].filter((count) => count <= gauges.length);
+  if (!variants.length) return;
+
+  const label = toggle.querySelector('[data-bare-gauge-variant-label]');
+  const initialVisible = gauges.filter((gauge) => !gauge.hidden).length;
+  let variantIndex = variants.indexOf(initialVisible);
+  if (variantIndex < 0) variantIndex = variants.length - 1;
+
+  const applyVariant = (count) => {
+    block.dataset.bareVariant = String(count);
+    gauges.forEach((gauge, index) => {
+      gauge.hidden = index >= count;
+    });
+
+    if (label) label.textContent = String(count);
+    toggle.setAttribute('aria-label', `Switch bare-gauge layout (${count} active)`);
+  };
+
+  applyVariant(variants[variantIndex]);
+
+  toggle.addEventListener('click', () => {
+    variantIndex = (variantIndex + 1) % variants.length;
+    applyVariant(variants[variantIndex]);
+  });
+}
+
 
 /* MODAL DRAWER PANEL   */
 export function initializeDrawerTabs() {
