@@ -3591,35 +3591,51 @@ body.fpv-camera-primary #moving-map-layer:hover {
         min-width: 180px;
         justify-content: center;
 }
+/* Variant-specific bare-gauge positions. 12 keeps base defaults above. */
 
 .bare-gauges-block[data-bare-variant="2"] {
         --bare-gauge-title-font: var(--type-h2);
         --bare-gauge-value-font: var(--type-display-mono-48-bold);
         --bare-gauge-unit-font: var(--type-display-mono-48-regular);
+        --bare-row-1-top: 280px;
 }
 
 .bare-gauges-block[data-bare-variant="4"] {
         --bare-gauge-title-font: var(--type-h3);
         --bare-gauge-value-font: var(--type-display-mono-42-bold);
         --bare-gauge-unit-font: var(--type-display-mono-42-regular);
+        --bare-row-1-top: 160px;
+        --bare-row-2-top: 380px;
 }
 
 .bare-gauges-block[data-bare-variant="6"] {
         --bare-gauge-title-font: var(--type-h4);
         --bare-gauge-value-font: var(--type-display-mono-36-bold);
         --bare-gauge-unit-font: var(--type-display-mono-36-regular);
+        --bare-row-1-top: 100px;
+        --bare-row-2-top: 280px;
+        --bare-row-3-top: 460px;
 }
 
 .bare-gauges-block[data-bare-variant="8"] {
         --bare-gauge-title-font: var(--type-h5);
         --bare-gauge-value-font: var(--type-display-mono-30-bold);
         --bare-gauge-unit-font: var(--type-display-mono-30-regular);
+        --bare-row-1-top: 100px;
+        --bare-row-2-top: 230px;
+        --bare-row-3-top: 360px;
+        --bare-row-4-top: 490px;
 }
 
 .bare-gauges-block[data-bare-variant="10"] {
         --bare-gauge-title-font: var(--type-caption-regular);
         --bare-gauge-value-font: var(--type-display-mono-24-bold);
         --bare-gauge-unit-font: var(--type-display-mono-24-regular);
+        --bare-row-1-top: 100px;
+        --bare-row-2-top: 206px;
+        --bare-row-3-top: 312px;
+        --bare-row-4-top: 418px;
+        --bare-row-5-top: 524px;
 }
 
 .bare-gauges-block[data-bare-variant="12"] {
@@ -3628,46 +3644,11 @@ body.fpv-camera-primary #moving-map-layer:hover {
         --bare-gauge-unit-font: var(--type-display-mono-18-regular);
 }
 
-/* Variant-specific bare-gauge positions. 12 keeps base defaults above. */
-.bare-gauges-block[data-bare-variant="2"] {
-        --bare-left-x: 24px;
-        --bare-right-x: 24px;
-        --bare-row-1-top: 80px;
-}
 
-.bare-gauges-block[data-bare-variant="4"] {
-        --bare-left-x: 24px;
-        --bare-right-x: 24px;
-        --bare-row-1-top: 80px;
-        --bare-row-2-top: 170px;
-}
 
-.bare-gauges-block[data-bare-variant="6"] {
-        --bare-left-x: 24px;
-        --bare-right-x: 24px;
-        --bare-row-1-top: 80px;
-        --bare-row-2-top: 170px;
-        --bare-row-3-top: 260px;
-}
 
-.bare-gauges-block[data-bare-variant="8"] {
-        --bare-left-x: 24px;
-        --bare-right-x: 24px;
-        --bare-row-1-top: 80px;
-        --bare-row-2-top: 170px;
-        --bare-row-3-top: 260px;
-        --bare-row-4-top: 350px;
-}
 
-.bare-gauges-block[data-bare-variant="10"] {
-        --bare-left-x: 24px;
-        --bare-right-x: 24px;
-        --bare-row-1-top: 80px;
-        --bare-row-2-top: 170px;
-        --bare-row-3-top: 260px;
-        --bare-row-4-top: 350px;
-        --bare-row-5-top: 440px;
-}
+
 
         #bare-gauge-1 {
         position: fixed;
