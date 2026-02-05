@@ -21,7 +21,7 @@ const CAMERA_MEDIA = Object.freeze({
 export function initializeNavigation() {
 
     // === Module-Scoped State ===
-    let currentScreen = 1;
+    let currentScreen = 2;
 
     // === DOM Elements ===
     const statusBar = document.getElementById('status-bar');
@@ -197,6 +197,14 @@ export function initializeNavigation() {
     document.querySelectorAll('.indicator-dot').forEach(dot => {
         dot.addEventListener('click', () => {
             const screenNumber = parseInt(dot.dataset.screen);
+            switchScreen(screenNumber);
+        });
+    });
+
+    // Carousel titles
+    document.querySelectorAll('.carousel-title').forEach(title => {
+        title.addEventListener('click', () => {
+            const screenNumber = parseInt(title.dataset.screen);
             switchScreen(screenNumber);
         });
     });

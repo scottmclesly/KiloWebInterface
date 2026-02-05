@@ -93,6 +93,12 @@
                     <span class="info-unit">UTC</span>
                 </div>
                 &nbsp; &nbsp; &nbsp;   <!-- SPASE -->
+                <!-- STARLINK -->
+                <div class="info-item" id="starlink-status">
+                    <span class="info-icon" aria-hidden="true"><img src="/static/images/starlink-logo.png" alt=""></span>
+                    <span id="starlink_signal" class="info-value">--</span>
+                </div>
+                &nbsp; &nbsp; &nbsp;   <!-- SPASE -->
                 <!-- SATTELITE -->
                 <div class="info-item" id="satellite-numbers">
                     <span class="info-icon" aria-hidden="true"><img src="/static/images/satellite.svg" alt=""></span>
@@ -120,14 +126,14 @@
             <div class="main-content">
 
                 <!-- Screen 1: Boat Control -->
-                <div class="screen active" id="screen-1">          
+                <div class="screen" id="screen-1">
                     <main class="screen-main">
 
                     </main>
                 </div>
 
                 <!-- Screen 2: Payload Release -->
-                <div class="screen" id="screen-2">
+                <div class="screen active" id="screen-2">
                     <main class="screen-main">
 
                     </main>
@@ -151,8 +157,8 @@
             <div class="footer-nav">
                 <button class="nav-arrow left footer-nav-arrow" id="prev-screen" aria-label="Previous screen">◀</button>
                 <div class="footer-carousel">
-                    <div class="carousel-title active" data-screen="1">Boat review</div>
-                    <div class="carousel-title" data-screen="2">TACtical Map</div>
+                    <div class="carousel-title" data-screen="1">Boat review</div>
+                    <div class="carousel-title active" data-screen="2">TACtical Map</div>
                     <div class="carousel-title" data-screen="3">FPV Camera</div>
                 </div>
                 <button class="nav-arrow right footer-nav-arrow" id="next-screen" aria-label="Next screen">▶</button>

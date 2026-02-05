@@ -643,6 +643,10 @@ body.fpv-camera-primary #moving-map-layer:hover {
         display: block;            /* remove inline gaps */
         }
 
+        #starlink-status .info-icon img {
+        filter: brightness(0) invert(1);  /* colorize to white */
+        }
+
         /* Unit label (e.g., "GPS") */
         .info-unit {
         /* small caps look */
@@ -841,6 +845,7 @@ body.fpv-camera-primary #moving-map-layer:hover {
             font: var(--type-button-regular);
             color: var(--color-white);
             white-space: nowrap;
+            cursor: pointer;
         }
         .footer-carousel .carousel-title.active {
             opacity: 1;
