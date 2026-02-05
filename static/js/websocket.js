@@ -150,16 +150,19 @@ function handleIncomingMessage(evt) {
       break;
     case 'mavlink.state':
       window.__kiloOnMavlinkState?.(msg);
+      window.__kiloOnMavlinkStateForBareGauges?.(msg);
       break;
     case 'relay.voltage':
     case 'relay_voltage':
       updateRelayVoltage(msg);
+      window.__kiloOnRelayVoltageForBareGauges?.(msg);
       break;
     case 'fuel_gauge':
       updateFuelGauge(msg.percentage);
       break;
     case 'engine_params.state':
       updateEngineParameters(msg);
+      window.__kiloOnEngineParamsForBareGauges?.(msg);
       break;
     case 'engine_rpm.state':
       updateRpmGauge(msg.rpm, msg.rpm_percent ?? msg.percent);
@@ -522,6 +525,7 @@ function handleControlStateFeedback(msg) {
   if (msg.rpm !== undefined && msg.rpm_percent !== undefined) {
     updateRpmGauge(msg.rpm, msg.rpm_percent);
   }
+  window.__kiloOnControlStateForBareGauges?.(msg);
 }
 
 /**

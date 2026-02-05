@@ -46,6 +46,7 @@ import {
 import { initializeMovingMapLayer } from './map-layer.js';
 import { initializeThemeSwitcher } from './modules/theme-switcher.js';
 import { registerTileCacheWorker } from './modules/tile-cache.js';
+import { initializeBareGaugeBinding } from './modules/bare-gauge-binding.js';
 
 
 // ============================================================================
@@ -160,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeGaugePanelLogic();
         initializeZenGaugeModeToggle();
         initializeBareGaugeVariantToggle();
+        initializeBareGaugeBinding();
         initializeDrawerTabs();
         initializeCommToggles();
         initializeSoloToggles();

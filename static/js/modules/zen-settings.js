@@ -88,7 +88,7 @@ function validateConfig(config) {
 /**
  * Fetch buttons.json and populate dropdown options
  */
-async function loadButtonsData() {
+export async function loadButtonsData() {
     try {
         const response = await fetch(ZEN_CONFIG.buttonsJsonPath);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
