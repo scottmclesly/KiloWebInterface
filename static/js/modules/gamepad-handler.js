@@ -2,7 +2,7 @@
 // GAMEPAD HANDLER MODULE - JOYSTICK SCHEMAS & PILOT HOLD
 // ============================================================================
 
-import { handleStatusIndicator } from './ui-telemetry.js';
+import { handleStatusIndicator, setZenThrottle, setZenRudder, updateZenGaugeIdValue } from './ui-telemetry.js';
 
 // ============================================================================
 // CONFIGURATION
@@ -947,6 +947,9 @@ export function updateThrottleUI(throttle) {
         }
     }
 
+    setZenThrottle(displayThrottle, -100, 100);
+    updateZenGaugeIdValue('zen-gear', gearLetter);
+
     expandThrottleWrapper();
 }
 
@@ -1003,6 +1006,8 @@ export function updateSteeringUI(steering) {
     if (!steeringFeedbackAvailable) {
         updateRudderStatFromDegrees(degrees);
     }
+
+    setZenRudder(percent, -100, 100);
 
     updatePilotHoldIndicator();
 }
