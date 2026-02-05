@@ -2,6 +2,7 @@ import { gamepadControlState, GAMEPAD_CONFIG, updateSteeringUI, updateThrottleUI
 import { updateAllButtonStates } from './ui-buttons.js';
 import { TELEMETRY_CONFIG, setSpeedUnit } from './ui-telemetry.js';
 import { PANELS_CONFIG, updateRudderFromInput } from './ui-panels.js';
+import { initializeZenSettings } from './zen-settings.js';
 
 const AP_MODE_VALUES = Object.freeze(['Manual', 'Crewed', 'Hold', 'Auto', 'Loiter', 'Acro', 'RTH']);
 const AP_MODE_ALIASES = Object.freeze({ rtl: 'RTH' });
@@ -372,7 +373,7 @@ function playGifWithCrossfade(){
   const trigger   = document.getElementById('joystick-trigger');
   const modal     = document.getElementById('joystick-modal');
   const backdrop  = document.getElementById('joystick-backdrop');
-  const closeBtn  = modal?.querySelector('.modal-close');
+  const closeBtn  = modal?.querySelector('.info-modal-close');
   const speedUnitSelect = modal?.querySelector('#js-speed-units');
   if (!trigger || !modal || !backdrop || !closeBtn) return;
 
@@ -553,6 +554,306 @@ function playGifWithCrossfade(){
     });
   }
 
+  // ============================================================================
+  // SETTINGS TABS (Tab-based navigation for the Settings modal)
+  // ============================================================================
+  let settingsTabsInitialized = false;
+
+  function initializeSettingsTabs() {
+    if (settingsTabsInitialized) return;
+
+    const tabsContainer = modal.querySelector('.settings-tabs');
+    const tabs = modal.querySelectorAll('.settings-tab');
+    const panes = modal.querySelectorAll('.settings-pane');
+
+    if (!tabsContainer || tabs.length === 0 || panes.length === 0) return;
+
+    function switchTab(tabId) {
+      // Update tab states
+      tabs.forEach(tab => {
+        const isActive = tab.dataset.tab === tabId;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      // Update pane visibility
+      panes.forEach(pane => {
+        const paneId = pane.id.replace('settings-pane-', '');
+        pane.classList.toggle('active', paneId === tabId);
+      });
+
+      // Initialize Zen settings when that tab is selected
+      if (tabId === 'zen') {
+        initializeZenSettings();
+      }
+    }
+
+    // Click handler for tabs
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const tabId = tab.dataset.tab;
+        if (tabId) switchTab(tabId);
+      });
+    });
+
+    // Keyboard navigation (arrows, Home, End)
+    tabsContainer.addEventListener('keydown', (e) => {
+      const tabArray = Array.from(tabs);
+      const currentIndex = tabArray.findIndex(t => t.classList.contains('active'));
+      let newIndex = currentIndex;
+
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+          e.preventDefault();
+          newIndex = (currentIndex + 1) % tabArray.length;
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+          e.preventDefault();
+          newIndex = (currentIndex - 1 + tabArray.length) % tabArray.length;
+          break;
+        case 'Home':
+          e.preventDefault();
+          newIndex = 0;
+          break;
+        case 'End':
+          e.preventDefault();
+          newIndex = tabArray.length - 1;
+          break;
+        default:
+          return;
+      }
+
+      if (newIndex !== currentIndex) {
+        const newTab = tabArray[newIndex];
+        newTab.focus();
+        switchTab(newTab.dataset.tab);
+      }
+    });
+
+    settingsTabsInitialized = true;
+
+    // Initialize tab-specific controls after tabs are set up
+    initializeChartsTabSettings();
+    initializeCraftTabSettings();
+    initializeApiTabSettings();
+  }
+
+  // ============================================================================
+  // CHARTS TAB SETTINGS
+  // ============================================================================
+  let chartsTabInitialized = false;
+
+  function initializeChartsTabSettings() {
+    if (chartsTabInitialized) return;
+
+    const chartsPane = document.getElementById('settings-pane-charts');
+    if (!chartsPane) return;
+
+    // ----- Base Map Radios -----
+    const baseMapRadios = chartsPane.querySelectorAll('input[name="js-base-map"]');
+    const vcThemeToggle = chartsPane.querySelector('#js-vector-charts-theme');
+    const vectorChartsSection = vcThemeToggle?.closest('.settings-section');
+
+    baseMapRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const value = e.target.value;
+
+        const layerKeyMap = {
+          'cartodb-dark': 'cartoDark',
+          'cartodb-voyager': 'cartoVoyager',
+          'osm': 'osm',
+          'esri-satellite': 'esriSatellite',
+          'vectorCharts': 'vectorCharts'
+        };
+
+        const layerKey = layerKeyMap[value] || value;
+
+        if (layerKey === 'vectorCharts') {
+          const hasToken = typeof window.__kiloHasVectorChartsToken === 'function'
+            && window.__kiloHasVectorChartsToken();
+          if (!hasToken) {
+            e.target.checked = false;
+            const fallback = chartsPane.querySelector('input[name="js-base-map"][value="cartodb-dark"]');
+            if (fallback) fallback.checked = true;
+            const tokenInput = document.getElementById('vector-charts-token');
+            if (tokenInput) {
+              tokenInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              tokenInput.focus();
+            }
+            return;
+          }
+        }
+
+        if (typeof window.__kiloSetBaseLayer === 'function') {
+          window.__kiloSetBaseLayer(layerKey);
+        }
+
+        if (vectorChartsSection) {
+          const themeRow = vectorChartsSection.querySelector('.drawer-button-block');
+          if (themeRow) {
+            themeRow.style.display = layerKey === 'vectorCharts' ? 'block' : 'none';
+          }
+        }
+      });
+    });
+
+    // ----- ENC Overlay Checkbox -----
+    const encCheckbox = chartsPane.querySelector('#js-enc-overlay');
+    if (encCheckbox) {
+      encCheckbox.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetOverlayVisible === 'function') {
+          window.__kiloSetOverlayVisible('enc', e.target.checked);
+        }
+      });
+    }
+
+    // ----- Bathymetry Radios -----
+    const bathymetryRadios = chartsPane.querySelectorAll('input[name="js-bathymetry"]');
+    bathymetryRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetOverlayVisible !== 'function') return;
+
+        const value = e.target.value;
+        window.__kiloSetOverlayVisible('gebcoContours', false);
+        window.__kiloSetOverlayVisible('depthContours', false);
+
+        if (value === 'gebco') {
+          window.__kiloSetOverlayVisible('gebcoContours', true);
+        } else if (value === 'noaa') {
+          window.__kiloSetOverlayVisible('depthContours', true);
+        }
+      });
+    });
+
+    // ----- View Mode Toggle -----
+    const viewModeToggle = chartsPane.querySelector('#js-view-mode-toggle');
+    if (viewModeToggle) {
+      viewModeToggle.querySelectorAll('.solo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          viewModeToggle.querySelectorAll('.solo-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          if (typeof window.__kiloSetViewMode === 'function') {
+            window.__kiloSetViewMode(btn.dataset.mode);
+          }
+        });
+      });
+    }
+
+    // ----- Vector Charts Theme Toggle -----
+    const vcTheme = chartsPane.querySelector('#js-vector-charts-theme');
+    if (vcTheme) {
+      vcTheme.querySelectorAll('.solo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          vcTheme.querySelectorAll('.solo-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          if (typeof window.__kiloSetVectorChartsTheme === 'function') {
+            window.__kiloSetVectorChartsTheme(btn.dataset.mode);
+          }
+        });
+      });
+    }
+
+    // ----- Clear Trail Button -----
+    const clearTrailBtn = chartsPane.querySelector('#js-trail-clear');
+    if (clearTrailBtn) {
+      clearTrailBtn.addEventListener('click', () => {
+        if (typeof window.__kiloClearBreadcrumb === 'function') {
+          window.__kiloClearBreadcrumb();
+        }
+      });
+    }
+
+    // ----- Trail Color -----
+    const trailColorInput = chartsPane.querySelector('#js-trail-color');
+    if (trailColorInput) {
+      trailColorInput.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetTrailColor === 'function') {
+          window.__kiloSetTrailColor(e.target.value);
+        }
+      });
+    }
+
+    // ----- Trail Dotted -----
+    const trailDottedCheckbox = chartsPane.querySelector('#js-trail-dotted');
+    if (trailDottedCheckbox) {
+      trailDottedCheckbox.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetTrailDotted === 'function') {
+          window.__kiloSetTrailDotted(e.target.checked);
+        }
+      });
+    }
+
+    chartsTabInitialized = true;
+  }
+
+  // ============================================================================
+  // CRAFT TAB SETTINGS
+  // ============================================================================
+  let craftTabInitialized = false;
+
+  function initializeCraftTabSettings() {
+    if (craftTabInitialized) return;
+
+    const craftPane = document.getElementById('settings-pane-craft');
+    if (!craftPane) return;
+
+    // ----- Boat Icon Radios -----
+    const boatIconRadios = craftPane.querySelectorAll('input[name="js-boat-icon"]');
+    boatIconRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetBoatIcon === 'function') {
+          window.__kiloSetBoatIcon(e.target.value);
+        }
+      });
+    });
+
+    // Sync UI with saved preference on load
+    const savedIcon = typeof window.__kiloGetBoatIcon === 'function' ? window.__kiloGetBoatIcon() : null;
+    if (savedIcon) {
+      const savedRadio = craftPane.querySelector(`input[name="js-boat-icon"][value="${savedIcon}"]`);
+      if (savedRadio) {
+        boatIconRadios.forEach(r => r.checked = false);
+        savedRadio.checked = true;
+      }
+    }
+
+    craftTabInitialized = true;
+  }
+
+  // ============================================================================
+  // API TAB SETTINGS
+  // ============================================================================
+  let apiTabInitialized = false;
+
+  function initializeApiTabSettings() {
+    if (apiTabInitialized) return;
+
+    const apiPane = document.getElementById('settings-pane-api');
+    if (!apiPane) return;
+
+    // ----- AIS Toggle -----
+    const aisToggle = apiPane.querySelector('#js-ais-enable-toggle');
+    if (aisToggle) {
+      aisToggle.querySelectorAll('.solo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          aisToggle.querySelectorAll('.solo-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const isOn = btn.dataset.state === 'on';
+          if (typeof window.__kiloSetAISLayerVisible === 'function') {
+            window.__kiloSetAISLayerVisible(isOn);
+          }
+        });
+      });
+    }
+
+    apiTabInitialized = true;
+  }
+
   // Open modal
   function openModal() {
     // Save last focused element to restore later
@@ -563,6 +864,7 @@ function playGifWithCrossfade(){
     modal.hidden = false;
 
     applyJoystickSettingsToForm();
+    initializeSettingsTabs();
 
     // ARIA flags
     modal.setAttribute('aria-hidden', 'false');
@@ -2076,3 +2378,449 @@ function closeTour(){
 
 
 })();
+
+
+// ============================================================================
+// MAP LAYERS MODAL (Quick-access layer controls on the map screen)
+// ============================================================================
+
+export function initializeMapLayersModal() {
+    const trigger = document.getElementById('map-layers-trigger');
+    const modal = document.getElementById('map-layers-modal');
+    const backdrop = document.getElementById('map-layers-backdrop');
+
+    if (!trigger || !modal || !backdrop) {
+        console.warn('Map layers modal elements not found');
+        return;
+    }
+
+    const open = () => {
+        backdrop.style.display = 'block';
+        modal.style.display = 'block';
+    };
+
+    const close = () => {
+        backdrop.style.display = 'none';
+        modal.style.display = 'none';
+    };
+
+    // Expose close function for other modals to use
+    window.__kiloCloseMapLayersModal = close;
+
+    // Open/close handlers
+    trigger.addEventListener('click', open);
+    modal.querySelector('[data-map-layers-close]')?.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+
+    // Base layer radio buttons
+    const themeSectionEl = modal.querySelector('#vector-charts-theme-section');
+    modal.querySelectorAll('input[name="baseLayer"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            if (typeof window.__kiloSetBaseLayer === 'function') {
+                window.__kiloSetBaseLayer(e.target.value);
+            }
+            // Show/hide Vector Charts theme section
+            if (themeSectionEl) {
+                themeSectionEl.style.display = e.target.value === 'vectorCharts' ? 'block' : 'none';
+            }
+        });
+    });
+
+    // Overlay checkboxes
+    const overlayCheckbox = modal.querySelector('#layer-enc');
+    if (overlayCheckbox) {
+        overlayCheckbox.addEventListener('change', (e) => {
+            if (typeof window.__kiloSetOverlayVisible === 'function') {
+                window.__kiloSetOverlayVisible('enc', e.target.checked);
+            }
+        });
+    }
+
+    // AIS layer toggle
+    const aisCheckbox = modal.querySelector('#layer-ais');
+    if (aisCheckbox) {
+        aisCheckbox.addEventListener('change', (e) => {
+            if (typeof window.__kiloSetAISLayerVisible === 'function') {
+                window.__kiloSetAISLayerVisible(e.target.checked);
+            }
+        });
+    }
+
+    // Update AIS target count periodically
+    setInterval(() => {
+        const countEl = document.getElementById('ais-target-count');
+        if (countEl && typeof window.__kiloGetAISTargetCount === 'function') {
+            countEl.textContent = window.__kiloGetAISTargetCount();
+        }
+    }, 2000);
+
+    // Bathymetry radio buttons (mutually exclusive layers)
+    const bathymetryRadios = modal.querySelectorAll('input[name="bathymetry"]');
+    bathymetryRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            if (typeof window.__kiloSetOverlayVisible !== 'function') return;
+
+            const value = e.target.value;
+            window.__kiloSetOverlayVisible('gebcoContours', false);
+            window.__kiloSetOverlayVisible('depthContours', false);
+
+            if (value === 'gebco') {
+                window.__kiloSetOverlayVisible('gebcoContours', true);
+            } else if (value === 'noaa') {
+                window.__kiloSetOverlayVisible('depthContours', true);
+            }
+        });
+    });
+
+    // View mode toggle buttons (north-up / head-up)
+    const viewModeToggle = modal.querySelector('.map-layer-section:has([data-mode])');
+    if (viewModeToggle) {
+        viewModeToggle.querySelectorAll('.view-mode-btn[data-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                viewModeToggle.querySelectorAll('.view-mode-btn[data-mode]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (typeof window.__kiloSetViewMode === 'function') {
+                    window.__kiloSetViewMode(btn.dataset.mode);
+                }
+            });
+        });
+    }
+
+    // Vector Charts theme toggle buttons (day / night)
+    const themeSection = modal.querySelector('#vector-charts-theme-section');
+    if (themeSection) {
+        themeSection.querySelectorAll('.view-mode-btn[data-vc-theme]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                themeSection.querySelectorAll('.view-mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (typeof window.__kiloSetVectorChartsTheme === 'function') {
+                    window.__kiloSetVectorChartsTheme(btn.dataset.vcTheme);
+                }
+            });
+        });
+    }
+
+    // Clear breadcrumb button
+    const clearBreadcrumbBtn = modal.querySelector('#clear-breadcrumb-btn');
+    if (clearBreadcrumbBtn) {
+        clearBreadcrumbBtn.addEventListener('click', () => {
+            if (typeof window.__kiloClearBreadcrumb === 'function') {
+                window.__kiloClearBreadcrumb();
+            }
+        });
+    }
+
+    // Handle Vector Charts selection - open Settings if no token
+    const baseLayerRadios = modal.querySelectorAll('input[name="baseLayer"]');
+    baseLayerRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            if (e.target.value === 'vectorCharts') {
+                const hasToken = typeof window.__kiloHasVectorChartsToken === 'function'
+                    && window.__kiloHasVectorChartsToken();
+                if (!hasToken) {
+                    e.target.checked = false;
+                    const cartoDarkRadio = modal.querySelector('input[name="baseLayer"][value="cartoDark"]');
+                    if (cartoDarkRadio) cartoDarkRadio.checked = true;
+                    window.__kiloOpenSettingsForVectorCharts?.();
+                }
+            }
+        });
+    });
+
+    // Update Vector Charts option visibility based on token status
+    updateVectorChartsOptionVisibility();
+}
+
+
+// ============================================================================
+// VECTOR CHARTS CONFIGURATION
+// ============================================================================
+
+function updateVectorChartsOptionVisibility() {
+    const vectorChartsOption = document.getElementById('vector-charts-option');
+    if (!vectorChartsOption) return;
+
+    const hasToken = typeof window.__kiloHasVectorChartsToken === 'function'
+        && window.__kiloHasVectorChartsToken();
+
+    vectorChartsOption.style.display = hasToken ? 'flex' : 'none';
+}
+
+window.__kiloUpdateVectorChartsOptionVisibility = updateVectorChartsOptionVisibility;
+
+function initializeVectorChartsConfig() {
+    const tokenInput = document.getElementById('vector-charts-token');
+    const saveBtn = document.getElementById('vector-charts-save-btn');
+    const statusEl = document.getElementById('vector-charts-status');
+
+    if (!tokenInput || !saveBtn || !statusEl) return;
+
+    function updateVectorChartsUI() {
+        const hasToken = typeof window.__kiloHasVectorChartsToken === 'function'
+            && window.__kiloHasVectorChartsToken();
+
+        if (hasToken) {
+            statusEl.textContent = 'Token configured';
+            statusEl.className = 'vector-charts-status has-token';
+            tokenInput.placeholder = 'Saved (enter new to replace)';
+            tokenInput.value = '';
+        } else {
+            statusEl.textContent = 'No token';
+            statusEl.className = 'vector-charts-status';
+            tokenInput.placeholder = 'API token';
+        }
+
+        updateVectorChartsOptionVisibility();
+    }
+
+    setTimeout(updateVectorChartsUI, 500);
+
+    saveBtn.addEventListener('click', () => {
+        const token = tokenInput.value.trim();
+        if (!token) {
+            statusEl.textContent = 'Enter a token';
+            statusEl.className = 'vector-charts-status error';
+            return;
+        }
+
+        if (typeof window.__kiloSetVectorChartsToken === 'function') {
+            const success = window.__kiloSetVectorChartsToken(token);
+            if (success) {
+                updateVectorChartsUI();
+            } else {
+                statusEl.textContent = 'Failed to save';
+                statusEl.className = 'vector-charts-status error';
+            }
+        }
+    });
+
+    tokenInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            saveBtn.click();
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initializeVectorChartsConfig);
+
+
+// ============================================================================
+// AIS CONFIGURATION
+// ============================================================================
+
+const AIS_CONFIG_STORAGE_KEY = 'kiloAISConfig';
+
+function loadAISConfig() {
+    try {
+        const raw = localStorage.getItem(AIS_CONFIG_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch {
+        return {};
+    }
+}
+
+function saveAISConfig(config) {
+    try {
+        localStorage.setItem(AIS_CONFIG_STORAGE_KEY, JSON.stringify(config));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function sendAISConfigToBackend(config) {
+    if (!window.ws || window.ws.readyState !== WebSocket.OPEN) {
+        console.warn('[AIS] WebSocket not connected, cannot send config');
+        return false;
+    }
+
+    const message = {
+        type: 'ais.configure',
+        enabled: config.enabled ?? false,
+        source: config.source ?? 'local',
+        local_host: config.localHost ?? '192.168.0.127',
+        local_port: parseInt(config.localPort, 10) || 10110,
+        api_key: config.apiKey ?? '',
+        stale_timeout: (parseInt(config.staleTimeout, 10) || 10) * 60
+    };
+
+    window.ws.send(JSON.stringify(message));
+    return true;
+}
+
+function initializeAISConfig() {
+    const enableToggle = document.getElementById('js-ais-enable-toggle');
+    const sourceSelect = document.getElementById('js-ais-source');
+    const localHostInput = document.getElementById('js-ais-local-host');
+    const localPortInput = document.getElementById('js-ais-local-port');
+    const apiKeyInput = document.getElementById('js-ais-api-key');
+    const saveBtn = document.getElementById('js-ais-save-btn');
+    const statusEl = document.getElementById('ais-config-status');
+    const staleTimeoutInput = document.getElementById('js-ais-stale-timeout');
+    const localHostField = document.getElementById('ais-local-host-field');
+    const localPortField = document.getElementById('ais-local-port-field');
+    const onlineField = document.getElementById('ais-online-field');
+
+    if (!enableToggle) return;
+
+    function updateSourceFieldVisibility() {
+        const source = sourceSelect?.value ?? 'local';
+        const showLocal = source === 'local' || source === 'merged';
+        const showOnline = source === 'online' || source === 'merged';
+
+        if (localHostField) localHostField.style.display = showLocal ? 'flex' : 'none';
+        if (localPortField) localPortField.style.display = showLocal ? 'flex' : 'none';
+        if (onlineField) onlineField.style.display = showOnline ? 'flex' : 'none';
+    }
+
+    function loadConfigToForm() {
+        const config = loadAISConfig();
+
+        if (enableToggle) {
+            enableToggle.querySelectorAll('.solo-btn').forEach(btn => btn.classList.remove('active'));
+            const state = config.enabled ? 'on' : 'off';
+            const activeBtn = enableToggle.querySelector(`[data-state="${state}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+
+        if (sourceSelect && config.source) {
+            sourceSelect.value = config.source;
+        }
+
+        if (localHostInput && config.localHost) {
+            localHostInput.value = config.localHost;
+        }
+
+        if (localPortInput && config.localPort) {
+            localPortInput.value = config.localPort;
+        }
+
+        if (staleTimeoutInput && config.staleTimeout) {
+            staleTimeoutInput.value = config.staleTimeout;
+        }
+
+        if (statusEl && config.apiKey) {
+            statusEl.textContent = 'API key configured';
+            statusEl.className = 'ais-config-status has-token';
+            if (apiKeyInput) {
+                apiKeyInput.placeholder = 'Saved (enter new to replace)';
+            }
+        }
+
+        updateSourceFieldVisibility();
+    }
+
+    function getConfigFromForm() {
+        const config = loadAISConfig();
+
+        const activeBtn = enableToggle.querySelector('.solo-btn.active');
+        config.enabled = activeBtn?.dataset.state === 'on';
+
+        if (sourceSelect) {
+            config.source = sourceSelect.value;
+        }
+
+        if (localHostInput) {
+            config.localHost = localHostInput.value.trim() || '192.168.0.127';
+        }
+
+        if (localPortInput) {
+            config.localPort = parseInt(localPortInput.value, 10) || 10110;
+        }
+
+        if (staleTimeoutInput) {
+            config.staleTimeout = parseInt(staleTimeoutInput.value, 10) || 10;
+        }
+
+        return config;
+    }
+
+    function persistConfig() {
+        const config = getConfigFromForm();
+        saveAISConfig(config);
+        sendAISConfigToBackend(config);
+
+        if (typeof window.__kiloSetAISStaleTimeout === 'function') {
+            window.__kiloSetAISStaleTimeout(config.staleTimeout || 10);
+        }
+    }
+
+    enableToggle.querySelectorAll('.solo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            enableToggle.querySelectorAll('.solo-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            persistConfig();
+        });
+    });
+
+    if (sourceSelect) {
+        sourceSelect.addEventListener('change', () => {
+            updateSourceFieldVisibility();
+            persistConfig();
+        });
+    }
+
+    if (localHostInput) {
+        localHostInput.addEventListener('change', persistConfig);
+    }
+
+    if (localPortInput) {
+        localPortInput.addEventListener('change', persistConfig);
+    }
+
+    if (staleTimeoutInput) {
+        staleTimeoutInput.addEventListener('change', persistConfig);
+    }
+
+    if (saveBtn && apiKeyInput) {
+        saveBtn.addEventListener('click', () => {
+            const key = apiKeyInput.value.trim();
+            if (!key) {
+                if (statusEl) {
+                    statusEl.textContent = 'Enter an API key';
+                    statusEl.className = 'ais-config-status error';
+                }
+                return;
+            }
+
+            const config = getConfigFromForm();
+            config.apiKey = key;
+            saveAISConfig(config);
+            sendAISConfigToBackend(config);
+
+            if (statusEl) {
+                statusEl.textContent = 'API key saved';
+                statusEl.className = 'ais-config-status has-token';
+            }
+            apiKeyInput.value = '';
+            apiKeyInput.placeholder = 'Saved (enter new to replace)';
+        });
+
+        apiKeyInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveBtn.click();
+            }
+        });
+    }
+
+    loadConfigToForm();
+
+    window.__kiloUpdateAISConfigUI = function(msg) {
+        if (statusEl && msg.local_connected !== undefined) {
+            const status = [];
+            if (msg.enabled) {
+                if (msg.local_connected) status.push('Local: connected');
+                if (msg.online_connected) status.push('Online: connected');
+                if (status.length === 0) status.push('Connecting...');
+            } else {
+                status.push('Disabled');
+            }
+            statusEl.textContent = status.join(', ');
+            statusEl.className = 'ais-config-status' + (msg.enabled ? ' has-token' : '');
+        }
+    };
+}
+
+document.addEventListener('DOMContentLoaded', initializeAISConfig);

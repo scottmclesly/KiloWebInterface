@@ -10,7 +10,7 @@
     <!-- body and base styles -->
    <link rel="stylesheet" href="/static/css/main.css">
    <link rel="stylesheet" href="/static/css/theme.css">
-   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.0.0/ol.css">
     <!-- Favicon -->
     <link rel="icon" href="/static/images/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/static/images/favicon.ico">
@@ -166,7 +166,6 @@
                 </div>
                 <div class="options-icons">
                     <img alt="Zen-gauge" class="options-icon" src="/static/images/zen-gauge-icon.svg"/>
-                    <img alt="Settings" class="options-icon" src="/static/images/edit.svg"/>
                     <img alt="Joystick" class="options-icon" id="joystick-trigger" src="/static/images/joystick-settings-icon.svg"/>
                     <img alt="Help" class="options-icon" id="help-trigger" src="/static/images/help.svg"/>
                     <img alt="Exit" class="options-icon" id="exit-trigger" src="/static/images/exit.svg"/>
@@ -2444,6 +2443,93 @@
                     </div>
         </div>
 
+        <!-- MAP LAYERS MODAL (quick-access layer controls) -->
+        <div id="map-layers-backdrop" style="display: none;"></div>
+        <div id="map-layers-modal" style="display: none;">
+            <div class="modal-header">
+                <h3 class="modal-title">Map Layers</h3>
+                <button class="modal-close" data-map-layers-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="map-layer-section">
+                    <span class="map-layer-section-title">Base Map</span>
+                    <label class="map-layer-option">
+                        <input type="radio" name="baseLayer" value="cartoDark" checked>
+                        <span>CartoDB Dark</span>
+                    </label>
+                    <label class="map-layer-option">
+                        <input type="radio" name="baseLayer" value="cartoVoyager">
+                        <span>CartoDB Voyager</span>
+                    </label>
+                    <label class="map-layer-option">
+                        <input type="radio" name="baseLayer" value="osm">
+                        <span>OpenStreetMap</span>
+                    </label>
+                    <label class="map-layer-option">
+                        <input type="radio" name="baseLayer" value="esriSatellite">
+                        <span>ESRI Satellite (land only)</span>
+                    </label>
+                    <label class="map-layer-option" id="vector-charts-option" style="display: none;">
+                        <input type="radio" name="baseLayer" value="vectorCharts">
+                        <span>Vector Charts (Nautical)</span>
+                    </label>
+                </div>
+                <div class="map-layer-section" id="vector-charts-theme-section" style="display: none;">
+                    <span class="map-layer-section-title">Chart Theme</span>
+                    <div class="map-view-mode-toggle">
+                        <button class="view-mode-btn" data-vc-theme="day">Day</button>
+                        <button class="view-mode-btn active" data-vc-theme="night">Night</button>
+                    </div>
+                </div>
+                <div class="map-layer-section">
+                    <span class="map-layer-section-title">Overlays</span>
+                    <label class="map-layer-option">
+                        <input type="checkbox" id="layer-enc" checked>
+                        <span>ENC Nautical Charts (OpenSeaMap)</span>
+                    </label>
+                </div>
+                <div class="map-layer-section">
+                    <span class="map-layer-section-title">AIS Traffic</span>
+                    <label class="map-layer-option">
+                        <input type="checkbox" id="layer-ais" checked>
+                        <span>Show AIS Vessels</span>
+                    </label>
+                    <div class="ais-status-line" id="ais-status-line">
+                        <span class="ais-status-count" id="ais-target-count">0</span> targets
+                    </div>
+                </div>
+                <div class="map-layer-section">
+                    <span class="map-layer-section-title">Bathymetry</span>
+                    <label class="map-layer-option">
+                        <input type="radio" name="bathymetry" value="gebco" checked>
+                        <span>GEBCO Contours (Global)</span>
+                    </label>
+                    <label class="map-layer-option">
+                        <input type="radio" name="bathymetry" value="noaa">
+                        <span>NOAA Depth (US Coastal)</span>
+                    </label>
+                    <label class="map-layer-option">
+                        <input type="radio" name="bathymetry" value="none">
+                        <span>None</span>
+                    </label>
+                </div>
+                <div class="map-layer-section">
+                    <span class="map-layer-section-title">View Mode</span>
+                    <div class="map-view-mode-toggle">
+                        <button class="view-mode-btn active" data-mode="north-up">North Up</button>
+                        <button class="view-mode-btn" data-mode="head-up">Head Up</button>
+                    </div>
+                </div>
+                <div class="map-layer-section">
+                    <span class="map-layer-section-title">Trail</span>
+                    <div class="map-breadcrumb-control">
+                        <span>Breadcrumb Trail</span>
+                        <button id="clear-breadcrumb-btn">Clear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- TRIMTAB CONTROL MODAL -->
         <div class="modal-backdrop" id="trimtab-modal-backdrop" style="display: none;"></div>
         <div id="trimtab-modal-container" style="display: none;">
@@ -2607,18 +2693,52 @@
         <!-- Joystick trigger -->
         <div id="joystick-backdrop" class="modal-backdrop" hidden></div>
         <div id="joystick-modal" class="info-modal-window" role="dialog" aria-modal="true" aria-labelledby="joystick-title" hidden>
-            <h2 class="modal-title">Settings</h2>
-            <p class="modal-subtitle">Choose behavior for each axis. You can change this later.</p>
-            <button type="button" class="modal-close" aria-label="Close">✕</button>
+            <button type="button" class="info-modal-close" aria-label="Close">✕</button>
             <div class="modal-content">
-                <div class="joystick-settings-grid" role="group" aria-label="Joystick settings">
+                <h3 id="joystick-title">Settings</h3>
 
-                    <!-- IDENTIFIERS -->
-                    <div class="joystick-settings-col joystick-section" aria-labelledby="joystick-identifiers-title">
-                        <h4 class="joystick-section-title" id="joystick-identifiers-title">Identifiers</h4>
-                        <div class="joystick-one-grid">
+                <!-- Tab Bar -->
+                <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+                    <button class="settings-tab active" role="tab" aria-selected="true" aria-controls="settings-pane-craft" data-tab="craft">
+                        <img class="settings-tab-icon" src="/static/images/iron-icon.svg" alt="">
+                        <span class="settings-tab-label">Craft</span>
+                    </button>
+                    <button class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-pane-control" data-tab="control">
+                        <img class="settings-tab-icon" src="/static/images/toggle.svg" alt="">
+                        <span class="settings-tab-label">Control</span>
+                    </button>
+                    <button class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-pane-visual" data-tab="visual">
+                        <img class="settings-tab-icon" src="/static/images/eye.svg" alt="">
+                        <span class="settings-tab-label">Visual</span>
+                    </button>
+                    <button class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-pane-joystick" data-tab="joystick">
+                        <img class="settings-tab-icon" src="/static/images/joystick-icon.svg" alt="">
+                        <span class="settings-tab-label">Joystick</span>
+                    </button>
+                    <button class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-pane-charts" data-tab="charts">
+                        <img class="settings-tab-icon" src="/static/images/range.svg" alt="">
+                        <span class="settings-tab-label">Charts</span>
+                    </button>
+                    <button class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-pane-api" data-tab="api">
+                        <img class="settings-tab-icon" src="/static/images/satellite.svg" alt="">
+                        <span class="settings-tab-label">API</span>
+                    </button>
+                    <button class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-pane-zen" data-tab="zen">
+                        <img class="settings-tab-icon" src="/static/images/zen-gauge-icon.svg" alt="">
+                        <span class="settings-tab-label">Zen</span>
+                    </button>
+                    <button class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-pane-about" data-tab="about">
+                        <img class="settings-tab-icon" src="/static/images/info.svg" alt="">
+                        <span class="settings-tab-label">About</span>
+                    </button>
+                </div>
 
-                            <!-- Craft Name -->
+                <!-- Settings Content Container -->
+                <div class="settings-content">
+
+                    <!-- Tab 1: Craft Settings -->
+                    <div class="settings-pane active" id="settings-pane-craft" role="tabpanel" aria-labelledby="settings-tab-craft">
+                        <div class="joystick-settings-grid" role="group" aria-label="Craft settings">
                             <div class="joystick-field">
                                 <label class="joystick-field-label" for="js-craft-name">Craft Name</label>
                                 <div class="joystick-input-shell">
@@ -2626,23 +2746,13 @@
                                 </div>
                             </div>
 
-                            <!-- Pilot's Callsign -->
                             <div class="joystick-field">
                                 <label class="joystick-field-label" for="js-pilot-callsign">Pilot's Callsign</label>
                                 <div class="joystick-input-shell">
                                     <input id="js-pilot-callsign" type="text" name="pilot-callsign" autocomplete="off" placeholder="Callsign">
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-
-                    <!-- ATTRIBUTES -->
-                    <div class="joystick-settings-col joystick-section joystick-section--attributes" aria-labelledby="joystick-attributes-title">
-                        <h4 class="joystick-section-title" id="joystick-attributes-title">Attributes</h4>
-                        <div class="joystick-two-grid">
-
-                            <!-- Units of speed -->
                             <div class="joystick-field">
                                 <label class="joystick-field-label" for="js-speed-units">Units of speed</label>
                                 <div class="joystick-input-shell">
@@ -2653,7 +2763,14 @@
                                 </div>
                             </div>
 
-                            <!-- Max Engine RPM -->
+                            <div class="joystick-field joystick-field--2digit">
+                                <label class="joystick-field-label" for="js-steering-deflection">Steering max deflection</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-steering-deflection" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="00">
+                                    <span class="joystick-input-unit">°</span>
+                                </div>
+                            </div>
+
                             <div class="joystick-field joystick-field--5digit">
                                 <label class="joystick-field-label" for="js-max-rpm">Max Engine RPM</label>
                                 <div class="joystick-input-shell">
@@ -2662,26 +2779,56 @@
                                 </div>
                             </div>
 
-                            <!-- Steering angle max deflection -->
-                            <div class="joystick-field joystick-field--2digit">
-                                <label class="joystick-field-label" for="js-steering-deflection">Steering angle max deflection</label>
-                                <div class="joystick-input-shell">
-                                    <input id="js-steering-deflection" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="00">
-                                    <span class="joystick-input-unit">°</span>
-                                </div>
-                            </div>
-
-
-
-                            <!-- Tank Max Capacity -->
                             <div class="joystick-field joystick-field--3digit">
                                 <label class="joystick-field-label" for="js-tank-capacity">Tank Max Capacity</label>
                                 <div class="joystick-input-shell">
                                     <input id="js-tank-capacity" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="000">
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- Throttle Forward Limit -->
+                        <!-- Boat Icon Section -->
+                        <div class="settings-section" style="margin-top: 20px; border-top: 1px solid var(--button-inactive); padding-top: 20px;">
+                            <div class="settings-section-title">
+                                <img src="/static/images/iron-icon.svg" alt="">
+                                Boat Icon
+                            </div>
+                            <div class="boat-icon-grid">
+                                <label class="boat-icon-option">
+                                    <input type="radio" name="js-boat-icon" value="generic">
+                                    <div class="boat-icon-content">
+                                        <img src="/static/images/boat.svg" alt="Generic">
+                                        <span>Generic</span>
+                                    </div>
+                                </label>
+                                <label class="boat-icon-option">
+                                    <input type="radio" name="js-boat-icon" value="kilo">
+                                    <div class="boat-icon-content">
+                                        <img src="/static/images/kiloold-icon.svg" alt="Kilo">
+                                        <span>Kilo</span>
+                                    </div>
+                                </label>
+                                <label class="boat-icon-option">
+                                    <input type="radio" name="js-boat-icon" value="iron" checked>
+                                    <div class="boat-icon-content">
+                                        <img src="/static/images/iron-icon.svg" alt="Iron">
+                                        <span>Iron</span>
+                                    </div>
+                                </label>
+                                <label class="boat-icon-option">
+                                    <input type="radio" name="js-boat-icon" value="arrow">
+                                    <div class="boat-icon-content">
+                                        <img src="/static/images/navigation-arrow-svgrepo-com.svg" alt="Arrow">
+                                        <span>Arrow</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Control Settings -->
+                    <div class="settings-pane" id="settings-pane-control" role="tabpanel" aria-labelledby="settings-tab-control">
+                        <div class="joystick-settings-grid" role="group" aria-label="Control settings">
                             <div class="joystick-field joystick-field--3digit">
                                 <label class="joystick-field-label" for="js-throttle-forward-limit">Throttle Forward Limit</label>
                                 <div class="joystick-input-shell">
@@ -2690,7 +2837,6 @@
                                 </div>
                             </div>
 
-                            <!-- Throttle Reverse Limit -->
                             <div class="joystick-field joystick-field--3digit">
                                 <label class="joystick-field-label" for="js-throttle-reverse-limit">Throttle Reverse Limit</label>
                                 <div class="joystick-input-shell">
@@ -2699,7 +2845,6 @@
                                 </div>
                             </div>
 
-                            <!-- Steering Limit -->
                             <div class="joystick-field joystick-field--3digit">
                                 <label class="joystick-field-label" for="js-steering-limit">Steering Limit</label>
                                 <div class="joystick-input-shell">
@@ -2708,7 +2853,6 @@
                                 </div>
                             </div>
 
-                            <!-- Throttle Offset -->
                             <div class="joystick-field joystick-field--3digit">
                                 <label class="joystick-field-label" for="js-throttle-offset">Throttle offset</label>
                                 <div class="joystick-input-shell">
@@ -2717,26 +2861,6 @@
                                 </div>
                             </div>
 
-
-
-                            <!-- Battery Stud # -->
-                            <div class="joystick-field joystick-field--1digit">
-                                <label class="joystick-field-label" for="js-battery-slot">Battery Stud #</label>
-                                <div class="joystick-input-shell">
-                                    <input id="js-battery-slot" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="0">
-                                </div>
-                            </div>
-
-                            <!-- Security lockout -->
-                            <div class="joystick-field joystick-field--2digit">
-                                <label class="joystick-field-label" for="js-inactivity-minutes">Security lockout</label>
-                                <div class="joystick-input-shell">
-                                    <input id="js-inactivity-minutes" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="00">
-                                    <span class="joystick-input-unit">min</span>
-                                </div>
-                            </div>
-
-                            <!-- Gear Shift Display Time -->
                             <div class="joystick-field joystick-field--5digit">
                                 <label class="joystick-field-label" for="js-gear-popup-duration">Gear Shift Display Time</label>
                                 <div class="joystick-input-shell">
@@ -2745,14 +2869,45 @@
                                 </div>
                             </div>
 
+                            <div class="joystick-field joystick-field--1digit">
+                                <label class="joystick-field-label" for="js-battery-slot">Battery Stud #</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-battery-slot" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="0">
+                                </div>
+                            </div>
+
+                            <div class="joystick-field joystick-field--2digit">
+                                <label class="joystick-field-label" for="js-inactivity-minutes">Security lockout</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-inactivity-minutes" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="00">
+                                    <span class="joystick-input-unit">min</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    
-                    <!-- MODES -->
-                    <div class="joystick-settings-col joystick-section joystick-section--modes" aria-labelledby="joystick-modes-title">
-                        <h4 class="joystick-section-title" id="joystick-modes-title">Modes</h4>
-                        <div class="joystick-one-grid">
 
+                    <!-- Tab 3: Visual Settings -->
+                    <div class="settings-pane" id="settings-pane-visual" role="tabpanel" aria-labelledby="settings-tab-visual">
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/eye.svg" alt="">
+                                Theme
+                            </div>
+                            <div class="drawer-button-block">
+                                <div class="solo3-controls">
+                                    <div class="solo3-toggle" id="js-theme-toggle" role="group" aria-label="Theme selection">
+                                        <button class="solo3-btn active" type="button" data-mode="tactical">Tactical</button>
+                                        <button class="solo3-btn" type="button" data-mode="civilian">Civilian</button>
+                                        <button class="solo3-btn" type="button" data-mode="scientific">Scientific</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Joystick Settings -->
+                    <div class="settings-pane" id="settings-pane-joystick" role="tabpanel" aria-labelledby="settings-tab-joystick">
+                        <div class="joystick-grid-full">
                             <!-- Throttle Axis -->
                             <div class="drawer-button-block" id="js-throttle-block">
                                 <div class="drawer-button-header">
@@ -2760,15 +2915,16 @@
                                     <span class="drawer-button-title">Throttle Axis</span>
                                 </div>
                                 <div class="solo3-controls">
-                                    <!-- Unique group id to avoid collisions -->
                                     <div class="solo3-toggle" id="js-throttle-toggle" role="group" aria-label="Throttle Axis">
-                                        <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
-                                        <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
-                                        <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot<br> Hold</button>
+                                        <button class="solo3-btn off" type="button" data-mode="springy">Springy</button>
+                                        <button class="solo3-btn silent" type="button" data-mode="sticky">Sticky</button>
+                                        <button class="solo3-btn on" type="button" data-mode="pilot-hold">Pilot Hold</button>
                                     </div>
                                 </div>
                             </div>
+                        </div>
 
+                        <div class="joystick-grid-full">
                             <!-- Steering Axis -->
                             <div class="drawer-button-block" id="js-steering-block">
                                 <div class="drawer-button-header">
@@ -2776,108 +2932,496 @@
                                     <span class="drawer-button-title">Steering Axis</span>
                                 </div>
                                 <div class="solo3-controls">
-                                    <!-- Unique group id to avoid collisions -->
                                     <div class="solo3-toggle" id="js-steering-toggle" role="group" aria-label="Steering Axis">
-                                        <button class="solo3-btn off"        type="button" data-mode="springy">Springy</button>
-                                        <button class="solo3-btn silent"     type="button" data-mode="sticky">Sticky</button>
-                                        <button class="solo3-btn on"         type="button" data-mode="pilot-hold">Pilot<br> Hold</button>
+                                        <button class="solo3-btn off" type="button" data-mode="springy">Springy</button>
+                                        <button class="solo3-btn silent" type="button" data-mode="sticky">Sticky</button>
+                                        <button class="solo3-btn on" type="button" data-mode="pilot-hold">Pilot Hold</button>
                                     </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- Attitude Gauge -->
-                            <div class="drawer-button-block" id="js-attitude-gauge-block">
-                                <div class="drawer-button-header">
-                                    <img class="drawer-button-icon" src="/static/images/helm-icon.svg" alt="">
-                                    <span class="drawer-button-title">Attitude Gauge</span>
+                        <p class="modal-text">Choose behavior for each axis. You can change this later.</p>
+                    </div>
+
+                    <!-- Tab 5: Charts Settings -->
+                    <div class="settings-pane" id="settings-pane-charts" role="tabpanel" aria-labelledby="settings-tab-charts">
+                        <!-- View Mode Section -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/true-north.svg" alt="">
+                                View Mode
+                            </div>
+                            <div class="solo-toggle" id="js-view-mode-toggle" role="group" aria-label="View mode">
+                                <button class="solo-btn active" type="button" data-mode="north-up">North Up</button>
+                                <button class="solo-btn" type="button" data-mode="head-up">Head Up</button>
+                            </div>
+                        </div>
+
+                        <!-- Base Map Section -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/range.svg" alt="">
+                                Base Map
+                            </div>
+                            <div class="settings-radio-group">
+                                <label class="settings-radio-option">
+                                    <input type="radio" name="js-base-map" value="cartodb-dark">
+                                    <span>CartoDB Dark</span>
+                                </label>
+                                <label class="settings-radio-option">
+                                    <input type="radio" name="js-base-map" value="cartodb-voyager">
+                                    <span>CartoDB Voyager</span>
+                                </label>
+                                <label class="settings-radio-option">
+                                    <input type="radio" name="js-base-map" value="osm">
+                                    <span>OpenStreetMap</span>
+                                </label>
+                                <label class="settings-radio-option">
+                                    <input type="radio" name="js-base-map" value="esri-satellite">
+                                    <span>ESRI Satellite (land only)</span>
+                                </label>
+                                <label class="settings-radio-option">
+                                    <input type="radio" name="js-base-map" value="vectorCharts" checked>
+                                    <span>Vector Charts (Nautical)</span>
+                                </label>
+                            </div>
+                            <!-- Day/Night toggle for Vector Charts -->
+                            <div class="solo-toggle" id="js-vector-charts-theme" role="group" aria-label="Vector Charts theme" style="margin-top: 12px;">
+                                <button class="solo-btn active" type="button" data-mode="day">Day</button>
+                                <button class="solo-btn" type="button" data-mode="night">Night</button>
+                            </div>
+                        </div>
+
+                        <!-- Overlays Section -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/buoy.svg" alt="">
+                                Overlays
+                            </div>
+                            <label class="settings-checkbox-option">
+                                <input type="checkbox" id="js-enc-overlay">
+                                <span>ENC Nautical Charts (OpenSeaMap)</span>
+                            </label>
+                        </div>
+
+                        <!-- Bathymetry Section -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/altimeter-icon.svg" alt="">
+                                Bathymetry
+                            </div>
+                            <div class="settings-radio-group">
+                                <label class="settings-radio-option">
+                                    <input type="radio" name="js-bathymetry" value="none" checked>
+                                    <span>None</span>
+                                </label>
+                                <label class="settings-radio-option">
+                                    <input type="radio" name="js-bathymetry" value="gebco">
+                                    <span>GEBCO Contours (Global)</span>
+                                </label>
+                                <label class="settings-radio-option">
+                                    <input type="radio" name="js-bathymetry" value="noaa">
+                                    <span>NOAA Depth (US Coastal)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Breadcrumb Trail Section -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/waypoint.svg" alt="">
+                                Breadcrumb Trail
+                            </div>
+                            <div class="joystick-settings-grid">
+                                <div class="settings-color-option">
+                                    <label for="js-trail-color">Trail Color</label>
+                                    <input type="color" id="js-trail-color" value="#FFFF00">
                                 </div>
-                                <div class="solo3-controls">
-                                    <!-- Unique group id to avoid collisions -->
-                                    <div class="solo3-toggle" id="js-attitude-gauge-toggle" role="group" aria-label="Attitude Gauge">
-                                        <button class="solo3-btn off active" type="button" data-mode="pitch-only">Pitch<br> Only</button>
-                                        <button class="solo3-btn silent"     type="button" data-mode="banked">Banked</button>
-                                        <button class="solo3-btn on"         type="button" data-mode="coupled">Coupled</button>
+                                <label class="settings-checkbox-option">
+                                    <input type="checkbox" id="js-trail-dotted">
+                                    <span>Dotted Line</span>
+                                </label>
+                            </div>
+                            <button type="button" class="solo3-btn" id="js-trail-clear" style="margin-top: 12px;">Clear Trail</button>
+                        </div>
+
+                        <!-- Coming Soon Section -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/radar-icon.svg" alt="">
+                                Coming Soon
+                            </div>
+                            <label class="settings-checkbox-option settings-coming-soon">
+                                <input type="checkbox" disabled>
+                                <span>Radar Overlay</span>
+                                <span class="coming-soon-badge">Coming Soon</span>
+                            </label>
+                            <label class="settings-checkbox-option settings-coming-soon">
+                                <input type="checkbox" disabled>
+                                <span>Sonar Overlay</span>
+                                <span class="coming-soon-badge">Coming Soon</span>
+                            </label>
+                            <label class="settings-checkbox-option settings-coming-soon">
+                                <input type="checkbox" disabled>
+                                <span>External User Asset Overlay</span>
+                                <span class="coming-soon-badge">Coming Soon</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tab 6: API Settings -->
+                    <div class="settings-pane" id="settings-pane-api" role="tabpanel" aria-labelledby="settings-tab-api">
+                        <!-- Vector Charts API Section -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/boat.svg" alt="">
+                                Vector Charts API
+                            </div>
+                            <div class="joystick-field joystick-field--token">
+                                <label class="joystick-field-label" for="vector-charts-token">API Token</label>
+                                <div class="joystick-input-shell">
+                                    <input id="vector-charts-token" type="password" placeholder="API token" autocomplete="off">
+                                    <button id="vector-charts-save-btn" type="button" class="joystick-token-save">Save</button>
+                                </div>
+                                <div class="vector-charts-status" id="vector-charts-status"></div>
+                                <a href="https://vectorcharts.com" target="_blank" rel="noopener" class="vector-charts-link">Get free token</a>
+                            </div>
+                        </div>
+
+                        <!-- AIS Settings Section -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/boat-bow.svg" alt="">
+                                AIS Settings
+                            </div>
+                            <div class="joystick-settings-grid">
+                                <div class="joystick-field">
+                                    <label class="joystick-field-label">AIS Data Feed</label>
+                                    <div class="solo-toggle" id="js-ais-enable-toggle" role="group" aria-label="AIS Enable">
+                                        <button class="solo-btn off active" type="button" data-state="off">Off</button>
+                                        <button class="solo-btn on" type="button" data-state="on">On</button>
+                                    </div>
+                                </div>
+
+                                <div class="joystick-field">
+                                    <label class="joystick-field-label" for="js-ais-source">AIS Source</label>
+                                    <div class="joystick-input-shell">
+                                        <select id="js-ais-source" name="ais-source">
+                                            <option value="local">Local (AIS-catcher)</option>
+                                            <option value="online">Online (AISStream)</option>
+                                            <option value="merged">Merged (Both)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="joystick-field" id="ais-local-host-field">
+                                    <label class="joystick-field-label" for="js-ais-local-host">Local AIS Host</label>
+                                    <div class="joystick-input-shell">
+                                        <input id="js-ais-local-host" type="text" placeholder="192.168.0.127" value="192.168.0.127" autocomplete="off">
+                                    </div>
+                                </div>
+
+                                <div class="joystick-field joystick-field--5digit" id="ais-local-port-field">
+                                    <label class="joystick-field-label" for="js-ais-local-port">Local UDP Port</label>
+                                    <div class="joystick-input-shell">
+                                        <input id="js-ais-local-port" type="number" inputmode="numeric" min="1024" max="65535" placeholder="10110" value="10110">
+                                    </div>
+                                </div>
+
+                                <div class="joystick-field joystick-field--token" id="ais-online-field">
+                                    <label class="joystick-field-label" for="js-ais-api-key">AISStream API Key</label>
+                                    <div class="joystick-input-shell">
+                                        <input id="js-ais-api-key" type="password" placeholder="API key" autocomplete="off">
+                                        <button id="js-ais-save-btn" type="button" class="joystick-token-save">Save</button>
+                                    </div>
+                                    <div class="ais-config-status" id="ais-config-status"></div>
+                                    <a href="https://aisstream.io" target="_blank" rel="noopener" class="vector-charts-link">Get free API key</a>
+                                </div>
+
+                                <div class="joystick-field joystick-field--2digit">
+                                    <label class="joystick-field-label" for="js-ais-stale-timeout">Target Timeout</label>
+                                    <div class="joystick-input-shell">
+                                        <input id="js-ais-stale-timeout" type="number" inputmode="numeric" min="1" max="60" placeholder="10" value="10">
+                                        <span class="joystick-input-unit">min</span>
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
 
-                            <!-- Color Themes -->
-                            <div class="drawer-button-block" id="js-color-schemes-block">
-                                <div class="drawer-button-header">
-                                    <img class="drawer-button-icon" src="/static/images/helm-icon.svg" alt="">
-                                    <span class="drawer-button-title">Color Themes</span>
-                                </div>
-                                <div class="solo3-controls">
-                                    <div class="solo3-toggle" id="js-color-schemes-toggle" role="group" aria-label="Color Schemes">
-                                        <button class="solo3-btn off active" type="button" data-theme="monochrome">Monochrome</button>
-                                        <button class="solo3-btn off"         type="button" data-theme="tactical">Tactical</button>
-                                        <button class="solo3-btn silent"     type="button" data-theme="civilian">Civilian</button>
-                                        <button class="solo3-btn on"         type="button" data-theme="scientific">Scientific</button>
+                    <!-- Tab 7: Zen Mode -->
+                    <div class="settings-pane" id="settings-pane-zen" role="tabpanel" aria-labelledby="settings-tab-zen">
+                        <div class="zen-slots-grid">
+                            <!-- Slot 1 -->
+                            <div class="zen-widget-config" data-slot="1">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 1</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-1-type" id="zen-slot-1-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-1-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-1-type" id="zen-slot-1-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-1-button-tab">Button</label>
                                     </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-1-metric" class="zen-select" aria-label="Metric for Slot 1"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-1-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 1">
+                                    <select id="zen-slot-1-button" class="zen-select" aria-label="Button for Slot 1"></select>
                                 </div>
                             </div>
 
+                            <!-- Slot 2 -->
+                            <div class="zen-widget-config" data-slot="2">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 2</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-2-type" id="zen-slot-2-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-2-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-2-type" id="zen-slot-2-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-2-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-2-metric" class="zen-select" aria-label="Metric for Slot 2"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-2-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 2">
+                                    <select id="zen-slot-2-button" class="zen-select" aria-label="Button for Slot 2"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 3 -->
+                            <div class="zen-widget-config" data-slot="3">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 3</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-3-type" id="zen-slot-3-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-3-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-3-type" id="zen-slot-3-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-3-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-3-metric" class="zen-select" aria-label="Metric for Slot 3"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-3-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 3">
+                                    <select id="zen-slot-3-button" class="zen-select" aria-label="Button for Slot 3"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 4 -->
+                            <div class="zen-widget-config" data-slot="4">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 4</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-4-type" id="zen-slot-4-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-4-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-4-type" id="zen-slot-4-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-4-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-4-metric" class="zen-select" aria-label="Metric for Slot 4"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-4-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 4">
+                                    <select id="zen-slot-4-button" class="zen-select" aria-label="Button for Slot 4"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 5 -->
+                            <div class="zen-widget-config" data-slot="5">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 5</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-5-type" id="zen-slot-5-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-5-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-5-type" id="zen-slot-5-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-5-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-5-metric" class="zen-select" aria-label="Metric for Slot 5"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-5-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 5">
+                                    <select id="zen-slot-5-button" class="zen-select" aria-label="Button for Slot 5"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 6 -->
+                            <div class="zen-widget-config" data-slot="6">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 6</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-6-type" id="zen-slot-6-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-6-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-6-type" id="zen-slot-6-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-6-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-6-metric" class="zen-select" aria-label="Metric for Slot 6"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-6-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 6">
+                                    <select id="zen-slot-6-button" class="zen-select" aria-label="Button for Slot 6"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 7 -->
+                            <div class="zen-widget-config" data-slot="7">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 7</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-7-type" id="zen-slot-7-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-7-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-7-type" id="zen-slot-7-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-7-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-7-metric" class="zen-select" aria-label="Metric for Slot 7"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-7-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 7">
+                                    <select id="zen-slot-7-button" class="zen-select" aria-label="Button for Slot 7"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 8 -->
+                            <div class="zen-widget-config" data-slot="8">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 8</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-8-type" id="zen-slot-8-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-8-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-8-type" id="zen-slot-8-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-8-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-8-metric" class="zen-select" aria-label="Metric for Slot 8"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-8-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 8">
+                                    <select id="zen-slot-8-button" class="zen-select" aria-label="Button for Slot 8"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 9 -->
+                            <div class="zen-widget-config" data-slot="9">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 9</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-9-type" id="zen-slot-9-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-9-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-9-type" id="zen-slot-9-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-9-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-9-metric" class="zen-select" aria-label="Metric for Slot 9"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-9-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 9">
+                                    <select id="zen-slot-9-button" class="zen-select" aria-label="Button for Slot 9"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 10 -->
+                            <div class="zen-widget-config" data-slot="10">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 10</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-10-type" id="zen-slot-10-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-10-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-10-type" id="zen-slot-10-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-10-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-10-metric" class="zen-select" aria-label="Metric for Slot 10"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-10-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 10">
+                                    <select id="zen-slot-10-button" class="zen-select" aria-label="Button for Slot 10"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 11 -->
+                            <div class="zen-widget-config" data-slot="11">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 11</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-11-type" id="zen-slot-11-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-11-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-11-type" id="zen-slot-11-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-11-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-11-metric" class="zen-select" aria-label="Metric for Slot 11"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-11-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 11">
+                                    <select id="zen-slot-11-button" class="zen-select" aria-label="Button for Slot 11"></select>
+                                </div>
+                            </div>
+
+                            <!-- Slot 12 -->
+                            <div class="zen-widget-config" data-slot="12">
+                                <div class="zen-widget-header">
+                                    <span class="zen-widget-slot-label">Slot 12</span>
+                                    <div class="zen-type-tabs">
+                                        <input type="radio" name="zen-slot-12-type" id="zen-slot-12-metric-tab" value="metric" checked>
+                                        <label class="zen-type-tab" for="zen-slot-12-metric-tab">Metric</label>
+                                        <input type="radio" name="zen-slot-12-type" id="zen-slot-12-button-tab" value="button">
+                                        <label class="zen-type-tab" for="zen-slot-12-button-tab">Button</label>
+                                    </div>
+                                </div>
+                                <div class="zen-metric-config" data-config="metric">
+                                    <select id="zen-slot-12-metric" class="zen-select" aria-label="Metric for Slot 12"></select>
+                                </div>
+                                <div class="zen-button-config" data-config="button" hidden>
+                                    <input type="text" id="zen-slot-12-label" class="zen-label-input" placeholder="Custom label" maxlength="20" aria-label="Label for Slot 12">
+                                    <select id="zen-slot-12-button" class="zen-select" aria-label="Button for Slot 12"></select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 7: About -->
+                    <div class="settings-pane" id="settings-pane-about" role="tabpanel" aria-labelledby="settings-tab-about">
+                        <div class="settings-placeholder" style="text-align: left; align-items: flex-start;">
+                            <img class="settings-placeholder-icon" src="/static/images/tacops-logo.svg" alt="TACOPS Logo" style="width: 120px; height: auto; margin-bottom: 20px;">
+                            <div class="settings-placeholder-title" style="margin-bottom: 16px;">About</div>
+                            <div class="settings-placeholder-text" style="max-width: 100%; text-align: left;">
+                                <p style="margin-bottom: 12px;"><strong>Software Version:</strong> 1.0 (Build 2411)</p>
+                                <p style="margin-bottom: 12px;"><strong>Interface Package:</strong> BOAT UI Framework</p>
+                                <p style="margin-bottom: 12px;"><strong>Environment:</strong> Vessel Control Display</p>
+                                <p style="margin-bottom: 16px;"><strong>UI Engine:</strong> Web-Based Runtime</p>
+
+                                <p style="margin-bottom: 8px;"><strong>Overview</strong></p>
+                                <p style="margin-bottom: 16px;">BOAT UI Framework is a modular control interface designed for real-time vessel operation. It provides unified access to navigation indicators, mechanical controls, power systems, and onboard telemetry.</p>
+
+                                <p style="margin-bottom: 8px;"><strong>Legal &amp; Notices</strong></p>
+                                <p style="margin-bottom: 16px;">This software is provided as part of the BOAT Control Environment. Unauthorized distribution or modification of the interface package may result in system malfunction.</p>
+
+                                <p style="margin-bottom: 8px;"><strong>Created by</strong></p>
+                                <p>Scott McLeslie<br>Katrin Barshe</p>
+                            </div>
                         </div>
                     </div>
 
                 </div>
             </div>
-        </div>
 
 
-        </div>
-
-
-        <!-- === HELP MODAL === -->
-        <!-- Coach overlay (insert once near the end of body) -->
-        <div id="coach-overlay" hidden>
-            <div class="coach-mask"></div>
-            <div class="coach-tooltip" role="dialog" aria-live="polite">
-                <button type="button" class="coach-close">✕</button>
-                <div class="coach-text"></div>
-                <div class="coach-controls">
-                    <button type="button" class="coach-prev">Back</button>
-                    <button type="button" class="coach-next">Next</button>
-                </div>
-            </div>
-        </div>
-
-
-        <!-- === INFO MODAL === -->
-        <div id="info-backdrop" class="modal-backdrop" hidden></div>
-        <div id="info-modal" class="info-modal-window" role="dialog" aria-modal="true" aria-labelledby="info-title" hidden>
-            <h2 class="modal-title">Info</h2>
-            <button type="button" class="modal-close" aria-label="Close">✕</button>
-
-            <div class="modal-content">
-                <!-- Animated logo 
-                <img class="modal-illustration" src="/static/images/fathom-robotics.gif?t=1762874770260" alt="KILO animated logo"> -->
-
-                <!-- Animated logo -->
-                <img class="modal-illustration" src="/static/images/tacops-logo.svg" alt="TACOPS logo">
-
-
-
-                <p class="modal-text">
-                    <strong>Software Version:</strong> 1.0 (Build 2411)<br>
-                    <strong>Interface Package:</strong> BOAT UI Framework<br>
-                    <strong>Environment:</strong> Vessel Control Display<br>
-                    <strong>UI Engine:</strong> Web-Based Runtime<br><br>
-
-                    <strong>Overview</strong><br>
-                    BOAT UI Framework is a modular control interface designed for real-time vessel operation.
-                    It provides unified access to navigation indicators, mechanical controls, power systems, and onboard telemetry.<br><br>
-
-                    <strong>Legal & Notices</strong><br>
-                    This software is provided as part of the BOAT Control Environment.
-                    Unauthorized distribution or modification of the interface package may result in system malfunction.
-                    <br><br>
-                    <strong>Created by</strong><br>
-                    Scott McLeslie, Katrin Barshe
-                </p>
-            </div>
-
-        </div>
 
 
         
@@ -3021,7 +3565,8 @@
 
 <div id="auth-overlay" class="modal-backdrop" hidden style="backdrop-filter: blur(78px); background: rgba(0,0,0,0.65); z-index: 9500;"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/ol@9.0.0/dist/ol.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ol-mapbox-style@12.3.5/dist/olms.js"></script>
 <script type="module" src="/static/js/modules/ui-navigation.js"></script>
 <script type="module" src="/static/js/modules/ui-buttons.js"></script>
 <script type="module" src="/static/js/modules/ui-modals.js"></script>

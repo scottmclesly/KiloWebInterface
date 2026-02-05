@@ -148,6 +148,21 @@
     color: var(--color-white); 
     }
 
+    .info-modal-close{
+    position: absolute;
+    top: 16px; right: 16px;
+    font: var(--type-h3);
+    background: var(--color-bg);
+    color: var(--text-inactive);
+    cursor: pointer;
+    border: none;
+    line-height: 1;
+    transition: color .2s ease;
+    }
+    .info-modal-close:hover {
+    color: var(--color-white);
+    }
+
 /* TEXT FONTS styles */
 
 
@@ -7534,25 +7549,16 @@ transition: color .2s ease;
 
 
 
-
 /* ================= JOYSTICK MODAL ================= */
 
 #joystick-modal.info-modal-window {
-  width: 880px;
+  width: 840px;
   max-width: 98vw;
 }
 
 #joystick-modal .modal-content {
   width: 100%;
-  justify-items: center;
-  gap: 16px;
-}
-
-#joystick-modal #joystick-title {
-  font: var(--type-h2);
-  margin: 0;
-  justify-self: center;
-  text-align: center;
+  justify-items: stretch;
 }
 
 #joystick-modal h3 {
@@ -7566,9 +7572,9 @@ transition: color .2s ease;
 #joystick-modal .joystick-settings-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(220px, 1fr));
-  gap: 24px;
-  align-items: stretch;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: start;
 }
 
 #joystick-modal .joystick-settings-col {
@@ -7577,61 +7583,19 @@ transition: color .2s ease;
   gap: 12px;
 }
 
-#joystick-modal .joystick-section-title {
-  font: var(--type-h4);
-  color: var(--color-light);
-  margin: 0;
-}
-
-#joystick-modal .joystick-two-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-#joystick-modal .joystick-two-grid .joystick-field-label {
-  min-height: calc(2 * 1.3 * 14px); /* keep space equal even if label is one line */
-  display: flex;
-  align-items: flex-end;
-}
-
-#joystick-modal .joystick-one-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-#joystick-modal .joystick-one-grid .joystick-field-label {
-  min-height: calc(2 * 1.3 * 14px);
-  display: flex;
-  align-items: flex-end;
-}
-
-@media (max-width: 1100px) {
-  #joystick-modal .joystick-two-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-#joystick-modal .joystick-mode-block + .joystick-mode-block {
-  margin-top: 12px;
-}
-
-#joystick-modal .joystick-mode-block {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-  align-self: stretch;
-}
-
-@media (max-width: 980px) {
+@media (max-width: 1200px) {
   #joystick-modal .joystick-settings-grid {
-    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 900px) {
+  #joystick-modal .joystick-settings-grid {
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
   #joystick-modal .joystick-settings-grid {
     grid-template-columns: 1fr;
   }
@@ -7641,10 +7605,14 @@ transition: color .2s ease;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  background: var(--button-inactive);
+  border: 1px solid var(--button-inactive);
+  border-radius: 8px;
+  padding: 12px;
 }
 
 #joystick-modal .joystick-field-label {
-  font: var(--type-h5);
+  font: var(--type-h4);
   color: var(--color-light);
 }
 
@@ -7652,11 +7620,10 @@ transition: color .2s ease;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
-  height: 48px;
+  padding: 10px;
   border-radius: 6px;
   background: var(--color-black);
-    border: 1px solid var(--button-inactive);
+  border: 1px solid var(--text-inactive);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -7770,60 +7737,1098 @@ transition: color .2s ease;
 
 /* Align the triple-button group width to regular text inside .modal-content */
 #joystick-modal .drawer-button-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  max-width: none;
-  padding: 0;
-  border: 0;
-  background: none;
-  margin: 0 0 0px 0;
+  /* Neutralize any outer styling the drawer-block may have in other contexts */
+  padding: 0;               /* no extra inner padding */
+  border: 0;                /* no borders that change visual width */
+  background: none;         /* transparent background */
+  margin: 0 0 16px 0;       /* standard bottom spacing like normal text blocks */
 }
 
-#joystick-modal .drawer-button-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* Make the controls fill the content column (same as modal-text) */
+#joystick-modal .solo3-controls {
+  width: 100%;              /* span same width as text line box */
+  margin: 0;                /* no side offsets */
+}
+
+/* Lay out three equal buttons within the text column */
+#joystick-modal .solo3-toggle {
+  display: grid;            /* robust equal thirds */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;                 /* same visual rhythm as body text spacing */
   width: 100%;
-  max-width: none;
+}
+
+/* Button sizing tuned for modal text line-height */
+#joystick-modal .solo3-btn {
+  width: 100%;
+  min-width: 0;
+  height: 44px;             /* adjust if your modal text is larger/smaller */
+  font: var(--type-button-regular);
+}
+
+/* Optional: match .modal-text vertical rhythm */
+#joystick-modal .modal-text {
+  margin-top: 12px;
+}
+
+
+
+/* --- Joystick modal: make triple button rows as wide as modal text --- */
+
+/* Force the wrapper to occupy the full content width */
+#joystick-modal .drawer-button-block {
+  /* Reset any inline/fit-content sizing from global styles */
+  display: block;         /* ensure it's a block-level container */
+  width: 100%;            /* span full modal-content width */
+  max-width: none;        /* cancel any global max-width */
+  box-sizing: border-box; /* respect modal padding */
   padding: 0;
   border: 0;
   background: none;
   margin: 0 0 16px 0;
 }
 
+/* Header stays compact, but does not control the row width */
 #joystick-modal .drawer-button-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
-  margin: 0;
-  min-height: calc(2 * 1.3 * 14px);
+  margin: 0 0 8px 0;
 }
 
+/* Ensure the controls container cannot clamp width */
 #joystick-modal .solo3-controls {
+  display: block;
   width: 100%;
+  max-width: 100%;        /* override any global clamping */
   margin: 0;
-  display: flex;
-  align-items: flex-end;
 }
 
+/* Three equal columns that fill the available inline space */
 #joystick-modal .solo3-toggle {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* guard against min-content */
+  gap: 8px;
   width: 100%;
+}
+
+/* Buttons fully fill their grid cells */
+#joystick-modal .solo3-btn {
+  width: 100%;
+  min-width: 0;           /* ignore any global min-width on buttons */
+  height: 44px;
+  font: var(--type-button-regular);
+}
+
+
+/* ================= SETTINGS TABS ================= */
+
+/* Increase modal width for tabbed layout */
+#joystick-modal.info-modal-window {
+  width: 900px;
+}
+
+/* Tab bar container */
+.settings-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--button-inactive);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Individual tab button */
+.settings-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-inactive);
+  font: var(--type-button-regular);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.settings-tab:hover {
+  background: var(--button-inactive);
+  color: var(--color-light);
+}
+
+.settings-tab.active {
+  background: var(--button-inactive);
+  border-color: var(--button-active);
+  color: var(--color-white);
+}
+
+.settings-tab-icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.6;
+  filter: brightness(0) invert(1);
+}
+
+.settings-tab.active .settings-tab-icon {
+  opacity: 1;
+}
+
+.settings-tab-label {
+  display: inline;
+}
+
+/* Hide labels on smaller screens, keep icons */
+@media (max-width: 700px) {
+  .settings-tab-label {
+    display: none;
+  }
+  .settings-tab {
+    padding: 10px 12px;
+  }
+}
+
+/* Settings content container */
+.settings-content {
+  max-height: 60vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Individual panes - hidden by default */
+.settings-pane {
+  display: none;
+}
+
+.settings-pane.active {
+  display: block;
+}
+
+/* Pane inner grid for fields */
+.settings-pane .joystick-settings-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 600px) {
+  .settings-pane .joystick-settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Full-width elements in panes */
+.settings-pane .joystick-grid-full {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.settings-pane .joystick-grid-full:last-child {
+  margin-bottom: 0;
+}
+
+/* Drawer button blocks in settings panes */
+.settings-pane .drawer-button-block,
+.settings-section .drawer-button-block {
+  padding: 0;
+  border: 0;
+  background: none;
+  margin: 0;
+}
+
+/* 2-button toggle for view mode */
+.settings-pane .solo3-toggle {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  width: 100%;
 }
 
-#joystick-modal .solo3-btn {
-  width: 100%;
-  min-width: 0;
-  height: 48px;
-  padding: 0;
+/* Section groupings for Charts tab */
+.settings-section {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--button-inactive);
+}
+
+.settings-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.settings-section-title {
+  font: var(--type-h4);
+  color: var(--color-light);
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
 }
+
+.settings-section-title img {
+  width: 16px;
+  height: 16px;
+  opacity: 0.6;
+  filter: brightness(0) invert(1);
+}
+
+/* Radio button option rows */
+.settings-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-radio-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--button-inactive);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.settings-radio-option:hover {
+  background: var(--color-drawer-bg);
+}
+
+.settings-radio-option input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--button-active);
+  cursor: pointer;
+}
+
+.settings-radio-option span {
+  color: var(--color-light);
+  font: var(--type-button-regular);
+}
+
+.settings-radio-option input[type="radio"]:checked + span {
+  color: var(--color-white);
+}
+
+/* Checkbox option rows */
+.settings-checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--button-inactive);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.settings-checkbox-option:hover {
+  background: var(--color-drawer-bg);
+}
+
+.settings-checkbox-option input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--button-active);
+  cursor: pointer;
+}
+
+.settings-checkbox-option span {
+  color: var(--color-light);
+  font: var(--type-button-regular);
+}
+
+.settings-checkbox-option input[type="checkbox"]:checked + span {
+  color: var(--color-white);
+}
+
+/* Color picker styling */
+.settings-color-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--button-inactive);
+  border-radius: 6px;
+}
+
+.settings-color-option label {
+  color: var(--color-light);
+  font: var(--type-button-regular);
+  flex: 1;
+}
+
+.settings-color-option input[type="color"] {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+}
+
+.settings-color-option input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.settings-color-option input[type="color"]::-webkit-color-swatch {
+  border: 2px solid var(--color-drawer-bg);
+  border-radius: 4px;
+}
+
+/* Boat Icon 2x2 Grid */
+.boat-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.boat-icon-option {
+  display: block;
+  cursor: pointer;
+}
+
+.boat-icon-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boat-icon-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 12px;
+  background: var(--button-inactive);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.boat-icon-content img {
+  width: 40px;
+  height: 40px;
+  opacity: 0.6;
+  filter: brightness(0) invert(1);
+  transition: opacity 0.2s ease;
+}
+
+.boat-icon-content span {
+  color: var(--color-light);
+  font: var(--type-button-regular);
+  transition: color 0.2s ease;
+}
+
+.boat-icon-option:hover .boat-icon-content {
+  background: var(--color-drawer-bg);
+}
+
+.boat-icon-option input[type="radio"]:checked + .boat-icon-content {
+  background: var(--button-active);
+  border-color: var(--button-active);
+}
+
+.boat-icon-option input[type="radio"]:checked + .boat-icon-content img {
+  opacity: 1;
+}
+
+.boat-icon-option input[type="radio"]:checked + .boat-icon-content span {
+  color: var(--color-white);
+}
+
+/* Coming Soon disabled state */
+.settings-coming-soon {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.settings-coming-soon input {
+  pointer-events: none;
+}
+
+.coming-soon-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  background: var(--button-inactive);
+  border: 1px solid var(--text-inactive);
+  border-radius: 4px;
+  font: var(--type-caption-regular);
+  color: var(--text-inactive);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Zen tab placeholder */
+.settings-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-inactive);
+}
+
+.settings-placeholder-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 16px;
+  opacity: 0.4;
+  filter: brightness(0) invert(1);
+}
+
+.settings-placeholder-title {
+  font: var(--type-h3);
+  color: var(--color-light);
+  margin-bottom: 8px;
+}
+
+.settings-placeholder-text {
+  font: var(--type-button-regular);
+  max-width: 300px;
+}
+
+/* ============================================================================
+   ZEN MODE SETTINGS TAB
+   ============================================================================ */
+
+/* Main grid: 2 columns x 6 rows for all 12 slots */
+.zen-slots-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(6, auto);
+  gap: 12px;
+}
+
+@media (max-width: 700px) {
+  .zen-slots-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Position slots in pairs per row: Row1(1,2), Row2(3,4), Row3(5,6), etc. */
+.zen-widget-config[data-slot="1"] { grid-column: 1; grid-row: 1; }
+.zen-widget-config[data-slot="2"] { grid-column: 2; grid-row: 1; }
+.zen-widget-config[data-slot="3"] { grid-column: 1; grid-row: 2; }
+.zen-widget-config[data-slot="4"] { grid-column: 2; grid-row: 2; }
+.zen-widget-config[data-slot="5"] { grid-column: 1; grid-row: 3; }
+.zen-widget-config[data-slot="6"] { grid-column: 2; grid-row: 3; }
+.zen-widget-config[data-slot="7"] { grid-column: 1; grid-row: 4; }
+.zen-widget-config[data-slot="8"] { grid-column: 2; grid-row: 4; }
+.zen-widget-config[data-slot="9"] { grid-column: 1; grid-row: 5; }
+.zen-widget-config[data-slot="10"] { grid-column: 2; grid-row: 5; }
+.zen-widget-config[data-slot="11"] { grid-column: 1; grid-row: 6; }
+.zen-widget-config[data-slot="12"] { grid-column: 2; grid-row: 6; }
+
+/* Individual widget card */
+.zen-widget-config {
+  background: var(--button-inactive);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Header row with slot label and type tabs */
+.zen-widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.zen-widget-slot-label {
+  font: var(--type-h4);
+  color: var(--color-light);
+  white-space: nowrap;
+}
+
+/* Inline tab toggle for Metric/Button */
+.zen-type-tabs {
+  display: flex;
+  background: var(--color-bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.zen-type-tabs input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zen-type-tab {
+  padding: 4px 10px;
+  font: var(--type-caption-regular);
+  color: var(--text-inactive);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  border-radius: 4px;
+}
+
+.zen-type-tab:hover {
+  color: var(--color-light);
+}
+
+.zen-type-tabs input[type="radio"]:checked + .zen-type-tab {
+  background: var(--button-active);
+  color: var(--color-white);
+}
+
+/* Config sections show/hide */
+.zen-metric-config,
+.zen-button-config {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zen-metric-config[hidden],
+.zen-button-config[hidden] {
+  display: none;
+}
+
+/* Compact field styling within zen widget */
+.zen-widget-config .joystick-field {
+  background: transparent;
+  padding: 0;
+}
+
+.zen-widget-config .joystick-field-label {
+  font: var(--type-caption-regular);
+  color: var(--text-inactive);
+  margin-bottom: 2px;
+  display: block;
+}
+
+/* Select dropdowns for zen widgets */
+.zen-select {
+  width: 100%;
+  padding: 6px 8px;
+  background-color: var(--color-bg);
+  border: 1px solid var(--text-inactive);
+  border-radius: 4px;
+  color: var(--color-white);
+  font: var(--type-button-regular);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.zen-select:focus {
+  border-color: var(--color-white);
+  outline: none;
+}
+
+/* Text input for custom label */
+.zen-label-input {
+  width: 100%;
+  padding: 6px 8px;
+  background-color: var(--color-bg);
+  border: 1px solid var(--text-inactive);
+  border-radius: 4px;
+  color: var(--color-white);
+  font: var(--type-button-regular);
+  box-sizing: border-box;
+}
+
+.zen-label-input:focus {
+  border-color: var(--color-white);
+  outline: none;
+}
+
+.zen-label-input::placeholder {
+  color: var(--text-inactive);
+}
+
+
+
+/* Horizontal Slider */
+
+
+.horizontal-slider {
+  font: var(--type-button-regular);
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 1.55em 0 0;
+  background: transparent;
+}
+
+.horizontal-slider__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "track track"
+    "min   max";
+  align-items: center;
+  row-gap: 0.5em;
+  width: 100%;
+}
+
+.horizontal-slider__min,
+.horizontal-slider__max {
+  font: var(--type-caption-regular);
+  color: var(--color-light);
+  white-space: nowrap;
+}
+
+.horizontal-slider__min {
+  grid-area: min;
+  justify-self: start;
+}
+
+.horizontal-slider__max {
+  grid-area: max;
+  justify-self: end;
+  text-align: right;
+}
+
+.horizontal-slider__track {
+  grid-area: track;
+  position: relative;
+  height: 0.55em;
+  border-radius: 999px;
+  background: var(--button-inactive);
+  box-shadow: inset 0 0 0 1px var(--color-drawer-bg);
+}
+
+.horizontal-slider__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: var(--button-active);
+  border-radius: inherit;
+}
+
+.horizontal-slider__range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 0.55em;
+  background: transparent;
+  position: relative;
+  z-index: 2;
+  margin: 0;
+}
+
+.horizontal-slider__range::-webkit-slider-runnable-track {
+  height: 0.55em;
+  background: transparent;
+}
+
+.horizontal-slider__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: var(--button-active);
+  border: 2px solid var(--color-drawer-bg);
+  margin-top: calc((0.55em - 1.6em) / 2);
+  cursor: pointer;
+  transition: var(--hover-transition);
+}
+
+.horizontal-slider__range::-moz-range-track {
+  height: 0.55em;
+  background: transparent;
+}
+
+.horizontal-slider__range::-moz-range-thumb {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: var(--button-active);
+  border: 2px solid var(--color-drawer-bg);
+  cursor: pointer;
+}
+.horizontal-slider__range::-webkit-slider-thumb {
+  transform: translateY(-7px);
+}
+
+.horizontal-slider__range::-moz-range-thumb {
+  transform: translateY(-7px);
+}
+
+.horizontal-slider__bubble {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -15%);
+  background: var(--color-black);
+  color: var(--color-white);
+  padding: 0.25em 0.55em;
+  border-radius: 6px;
+  font: var(--type-caption-mono-regular);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+
+
+
+
+        /* MAGENTA / ERROR / BORDER / TECH TEST COLOR*/
+    * {
+    outline: 1px dashed color-mix(in srgb, var(--color-tech) 0%, transparent);
+    }
+
+
+/* ============================================================================
+   MAP LAYERS MODAL
+   ============================================================================ */
+
+#map-layers-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9990;
+}
+
+#map-layers-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(380px, 90vw);
+  max-height: 80vh;
+  background: var(--color-drawer-bg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  z-index: 9995;
+  overflow: hidden;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+}
+
+#map-layers-modal .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#map-layers-modal .modal-title {
+  font: var(--type-h3);
+  color: var(--color-white);
+  margin: 0;
+}
+
+#map-layers-modal .modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-inactive);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+#map-layers-modal .modal-close:hover {
+  color: var(--color-white);
+}
+
+#map-layers-modal .modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  max-height: calc(80vh - 60px);
+}
+
+.map-layer-section {
+  margin-bottom: 20px;
+}
+
+.map-layer-section:last-child {
+  margin-bottom: 0;
+}
+
+.map-layer-section-title {
+  font: var(--type-caption-bold);
+  color: var(--text-inactive);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.map-layer-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--button-inactive);
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 6px;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+  color: var(--color-light);
+  font: var(--type-button-regular);
+}
+
+.map-layer-option:hover {
+  filter: brightness(var(--hover-brightness));
+}
+
+.map-layer-option input[type="radio"],
+.map-layer-option input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--active-yellow);
+  cursor: pointer;
+}
+
+.map-layer-option.is-active,
+.map-layer-option:has(input:checked) {
+  background: var(--button-active);
+}
+
+/* View mode toggle (North Up / Head Up) */
+.map-view-mode-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.map-view-mode-toggle .view-mode-btn {
+  flex: 1;
+  padding: 12px 16px;
+  background: var(--button-inactive);
+  border: none;
+  border-radius: 6px;
+  color: var(--color-light);
+  font: var(--type-button-regular);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.map-view-mode-toggle .view-mode-btn:hover {
+  filter: brightness(var(--hover-brightness));
+}
+
+.map-view-mode-toggle .view-mode-btn.active {
+  background: var(--button-active);
+  color: var(--color-white);
+  font: var(--type-button-bold);
+}
+
+/* Breadcrumb control */
+.map-breadcrumb-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--button-inactive);
+  border-radius: 6px;
+}
+
+.map-breadcrumb-control span {
+  color: var(--color-light);
+  font: var(--type-button-regular);
+}
+
+.map-breadcrumb-control button {
+  background: var(--color-drawer-bg);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: var(--text-inactive);
+  padding: 6px 12px;
+  font: var(--type-caption-regular);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.map-breadcrumb-control button:hover {
+  color: var(--color-white);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Vector Charts configuration */
+
+/* Token field in joystick settings */
+.joystick-field--token {
+  grid-column: span 1;
+}
+
+.joystick-field--token .joystick-input-shell {
+  display: flex;
+  gap: 8px;
+}
+
+.joystick-field--token input {
+  flex: 1;
+  min-width: 0;
+}
+
+.joystick-token-save {
+  background: var(--button-inactive);
+  border: none;
+  border-radius: 4px;
+  color: var(--color-light);
+  padding: 0 12px;
+  font: var(--type-caption-bold);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.joystick-token-save:hover {
+  background: var(--button-active);
+}
+
+.joystick-field--token .vector-charts-status {
+  margin-top: 4px;
+}
+
+.joystick-field--token .vector-charts-link {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.vector-charts-token-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.vector-charts-token-row input {
+  flex: 1;
+  background: var(--color-drawer-bg);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: var(--color-light);
+  padding: 8px 12px;
+  font: var(--type-caption-regular);
+}
+
+.vector-charts-token-row input::placeholder {
+  color: var(--text-inactive);
+}
+
+.vector-charts-token-row input:focus {
+  outline: none;
+  border-color: var(--active-yellow);
+}
+
+.vector-charts-token-row button {
+  background: var(--button-inactive);
+  border: none;
+  border-radius: 4px;
+  color: var(--color-light);
+  padding: 8px 16px;
+  font: var(--type-caption-bold);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vector-charts-token-row button:hover {
+  background: var(--button-active);
+}
+
+.vector-charts-status {
+  font: var(--type-caption-regular);
+  color: var(--text-inactive);
+  padding: 4px 0;
+  min-height: 20px;
+}
+
+.vector-charts-status.has-token {
+  color: var(--success-green);
+}
+
+.vector-charts-status.error {
+  color: var(--error-red);
+}
+
+.vector-charts-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vector-charts-theme-row span {
+  color: var(--text-inactive);
+  font: var(--type-caption-regular);
+}
+
+.vector-charts-theme-row .view-mode-btn {
+  padding: 6px 12px;
+  background: var(--button-inactive);
+  border: none;
+  border-radius: 4px;
+  color: var(--color-light);
+  font: var(--type-caption-regular);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vector-charts-theme-row .view-mode-btn.active {
+  background: var(--button-active);
+  font: var(--type-caption-bold);
+}
+
+/* ============================================================================
+   AIS CONFIGURATION STYLES
+   ============================================================================ */
+
+/* AIS settings field header */
+.joystick-field-header {
+  font: var(--type-h4);
+  color: var(--active-yellow);
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 189, 10, 0.3);
+}
+
+/* AIS config status indicator */
+.ais-config-status {
+  font: var(--type-caption-regular);
+  color: var(--text-inactive);
+  padding: 4px 0;
+  min-height: 20px;
+}
+
+.ais-config-status.has-token {
+  color: var(--success-green);
+}
+
+.ais-config-status.error {
+  color: var(--error-red);
+}
+
+/* AIS target count in map layers modal */
+.ais-status-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  font: var(--type-caption-regular);
+  color: var(--text-inactive);
+}
+
+.ais-status-count {
+  font: var(--type-caption-bold);
+  color: var(--active-yellow);
+}
+
+.vector-charts-link {
+  display: block;
+  color: var(--active-yellow);
+  font: var(--type-caption-regular);
+  text-decoration: none;
+  margin-top: 8px;
+}
+
 
 
 

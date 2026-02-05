@@ -227,6 +227,14 @@ function handleIncomingMessage(evt) {
     case 'pi.state':
       updatePiState(msg);
       break;
+    case 'ais.targets':
+      // Forward AIS targets to the map layer for rendering
+      window.__kiloUpdateAISTargets?.(msg.targets);
+      break;
+    case 'ais.config':
+      // Update UI to reflect current AIS configuration from backend
+      window.__kiloUpdateAISConfigUI?.(msg);
+      break;
     default:
       // ignore unknown types
   }

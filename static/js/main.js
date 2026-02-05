@@ -2,11 +2,12 @@
 // MODULE IMPORTS
 // ============================================================================
 import { gamepadControlState, initializeGamepadHandler } from './modules/gamepad-handler.js';
-import { 
-    initializeAPToggle, 
+import {
+    initializeAPToggle,
     initializeHelmToggle,
     initializeTrimTabModal,
-    initializeAnchorModal
+    initializeAnchorModal,
+    initializeMapLayersModal
 } from './modules/ui-modals.js';
 import {
     initializeGaugePanelLogic,
@@ -44,6 +45,7 @@ import {
 } from './websocket.js';
 import { initializeMovingMapLayer } from './map-layer.js';
 import { initializeThemeSwitcher } from './modules/theme-switcher.js';
+import { registerTileCacheWorker } from './modules/tile-cache.js';
 
 
 // ============================================================================
@@ -145,12 +147,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize all UI modules
     try {
         initializeMovingMapLayer();
+        registerTileCacheWorker();
 
         // Initialize Modals
         initializeAPToggle();
         initializeHelmToggle();
         initializeTrimTabModal();
         initializeAnchorModal();
+        initializeMapLayersModal();
 
         // Initialize Telemetry/Drawer/Panel logic
         initializeGaugePanelLogic();

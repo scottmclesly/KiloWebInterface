@@ -10,9 +10,11 @@ import threading
 import time
 from typing import Any, Dict, Optional, Tuple
 
+import httpx
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request, status
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
+from ais_aggregator import AISAggregator
 
 
 LOGGER = logging.getLogger("kilo.app")
@@ -46,6 +48,16 @@ CONTROL_WHITELIST = {
 # -----------------------------------------------------------------------------
 SCREENSAVER_TOPIC = os.environ.get("KILO_SCREENSAVER_TOPIC", "/kilo/screensaver")
 ENABLE_FAKE_SCREENSAVER = os.environ.get("KILO_FAKE_SCREENSAVER", "0").lower() in {"1", "true", "yes"}
+
+# -----------------------------------------------------------------------------
+# AIS settings
+# -----------------------------------------------------------------------------
+AIS_LOCAL_HOST = os.environ.get("KILO_AIS_LOCAL_HOST", "192.168.0.127")
+AIS_LOCAL_PORT = int(os.environ.get("KILO_AIS_LOCAL_PORT", "10110"))
+AIS_ONLINE_KEY = os.environ.get("KILO_AIS_ONLINE_KEY", "")
+AIS_STALE_TIMEOUT = int(os.environ.get("KILO_AIS_STALE_TIMEOUT", "600"))
+AIS_BROADCAST_INTERVAL = float(os.environ.get("KILO_AIS_BROADCAST_INTERVAL", "1.0"))
+AIS_ENABLED_DEFAULT = os.environ.get("KILO_AIS_ENABLED", "0").lower() in TRUTHY_VALUES
 
 # -----------------------------------------------------------------------------
 # Utility helpers
@@ -271,6 +283,7 @@ manager = ControlManager()
 screensaver_manager = ScreensaverManager()
 screensaver_queue: asyncio.Queue[Dict[str, Any]] = asyncio.Queue()
 EVENT_LOOP: Optional[asyncio.AbstractEventLoop] = None
+ais_aggregator: Optional[AISAggregator] = None
 
 
 async def screensaver_broadcast_worker() -> None:
@@ -341,12 +354,26 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.on_event("startup")
 async def handle_startup() -> None:
-    global EVENT_LOOP
+    global EVENT_LOOP, ais_aggregator
     EVENT_LOOP = asyncio.get_running_loop()
     asyncio.create_task(screensaver_broadcast_worker())
     if ENABLE_FAKE_SCREENSAVER:
         asyncio.create_task(fake_screensaver_loop())
     start_ros_screensaver_listener()
+
+    # Initialize AIS aggregator
+    ais_aggregator = AISAggregator(
+        broadcast_callback=manager.broadcast
+    )
+    ais_aggregator.local_host = AIS_LOCAL_HOST
+    ais_aggregator.local_port = AIS_LOCAL_PORT
+    ais_aggregator.online_api_key = AIS_ONLINE_KEY if AIS_ONLINE_KEY else None
+    ais_aggregator.stale_timeout_seconds = AIS_STALE_TIMEOUT
+    ais_aggregator.broadcast_interval_seconds = AIS_BROADCAST_INTERVAL
+    ais_aggregator.enabled = AIS_ENABLED_DEFAULT
+    await ais_aggregator.start()
+    LOGGER.info("AIS aggregator initialized (enabled=%s, local=%s:%s)",
+                AIS_ENABLED_DEFAULT, AIS_LOCAL_HOST, AIS_LOCAL_PORT)
 
 
 @app.get("/", response_class=FileResponse)
@@ -440,6 +467,55 @@ async def api_logout(request: Request) -> Response:
 
 
 # -----------------------------------------------------------------------------
+# NOAA Depth Contours Proxy
+# -----------------------------------------------------------------------------
+
+@app.get("/api/depth-contours")
+async def api_depth_contours(
+    minX: float = 0, minY: float = 0,
+    maxX: float = 0, maxY: float = 0,
+) -> Response:
+    """Proxy NOAA ENC Direct depth contour queries to avoid CORS issues."""
+    noaa_url = (
+        "https://encdirect.noaa.gov/arcgis/rest/services/"
+        "encdirect/enc_coastal/MapServer/82/query"
+    )
+    params = {
+        "where": "1=1",
+        "outFields": "VALDCO",
+        "f": "geojson",
+        "geometry": f"{minX},{minY},{maxX},{maxY}",
+        "geometryType": "esriGeometryEnvelope",
+        "inSR": "4326",
+        "outSR": "4326",
+        "spatialRel": "esriSpatialRelIntersects",
+        "returnGeometry": "true",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.get(noaa_url, params=params)
+        if resp.status_code != 200:
+            return Response(
+                content=json.dumps({"error": "NOAA service unavailable"}),
+                status_code=502,
+                media_type="application/json",
+            )
+        return Response(
+            content=resp.content,
+            status_code=200,
+            media_type="application/json",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+    except Exception as exc:
+        LOGGER.error("Depth contours proxy error: %s", exc)
+        return Response(
+            content=json.dumps({"error": str(exc)}),
+            status_code=500,
+            media_type="application/json",
+        )
+
+
+# -----------------------------------------------------------------------------
 # WebSocket endpoints
 # -----------------------------------------------------------------------------
 
@@ -458,6 +534,22 @@ async def websocket_endpoint(ws: WebSocket) -> None:
             if session_is_expired(session_data):
                 await ws.close(code=1011, reason="Session expired")
                 break
+
+            # Handle AIS configuration commands
+            try:
+                msg = json.loads(text)
+                if msg.get("type") == "ais.configure" and ais_aggregator:
+                    ais_aggregator.configure(msg)
+                    status_msg = json.dumps(ais_aggregator.get_status())
+                    await ws.send_text(status_msg)
+                    continue
+                elif msg.get("type") == "ais.status" and ais_aggregator:
+                    status_msg = json.dumps(ais_aggregator.get_status())
+                    await ws.send_text(status_msg)
+                    continue
+            except (json.JSONDecodeError, KeyError):
+                pass
+
             await manager.broadcast(text)
     except WebSocketDisconnect:
         manager.disconnect(ws)
