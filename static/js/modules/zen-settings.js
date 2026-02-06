@@ -12,6 +12,15 @@ const ZEN_CONFIG = Object.freeze({
     slotsPerColumn: 6,
     buttonsJsonPath: '/static/data/buttons.json'
 });
+const LEGACY_SCALE_KEY = 'kiloBareGaugeScaleMode';
+const LEGACY_SCALE_VALUE = 'legacy';
+const DEFAULT_SLOT_CONFIG = Object.freeze({
+    type: 'metric',
+    metric: 'none',
+    button: null,
+    customLabel: '',
+    enabled: false
+});
 
 // ============================================================================
 // STATE
@@ -20,6 +29,7 @@ let buttonsData = null;
 let metricsData = null;
 let currentConfig = null;
 let initialized = false;
+let legacyControlsInitialized = false;
 
 // ============================================================================
 // PERSISTENCE
@@ -66,7 +76,8 @@ function getDefaultConfig() {
             type: 'metric',
             metric: 'none',
             button: null,
-            customLabel: ''
+            customLabel: '',
+            enabled: i === 1
         };
     }
     return config;
@@ -79,6 +90,67 @@ function validateConfig(config) {
     if (!config || typeof config !== 'object') return false;
     if (!config.slots || typeof config.slots !== 'object') return false;
     return true;
+}
+
+function getDefaultMetricId() {
+    if (!metricsData || metricsData.length === 0) return 'none';
+    const first = metricsData.find((metric) => metric.id !== 'none') || metricsData[0];
+    return first?.id || 'none';
+}
+
+function isLegacyScaleEnabled() {
+    const block = document.getElementById('bare-gauges-block');
+    if (block?.dataset?.bareScale === LEGACY_SCALE_VALUE) return true;
+    const toggle = document.getElementById('zen-bare-scale-toggle');
+    if (toggle) return toggle.checked;
+    try {
+        return localStorage.getItem(LEGACY_SCALE_KEY) === LEGACY_SCALE_VALUE;
+    } catch (_) {
+        return false;
+    }
+}
+
+function isSlotConfigured(slotConfig) {
+    if (!slotConfig) return false;
+    if (slotConfig.type === 'button') return Boolean(slotConfig.button);
+    return Boolean(slotConfig.metric && slotConfig.metric !== 'none');
+}
+
+function isSlotEnabled(slotConfig) {
+    if (!slotConfig) return false;
+    if (typeof slotConfig.enabled === 'boolean') return slotConfig.enabled;
+    return isSlotConfigured(slotConfig);
+}
+
+function normalizeLegacySlots(config) {
+    if (!isLegacyScaleEnabled()) return config;
+    if (!config || !config.slots) return config;
+    let changed = false;
+    let activeCount = 0;
+    const defaultMetricId = getDefaultMetricId();
+    for (let slot = 1; slot <= ZEN_CONFIG.totalSlots; slot++) {
+        const slotConfig = config.slots[slot] || { ...DEFAULT_SLOT_CONFIG };
+        if (typeof slotConfig.enabled !== 'boolean') {
+            slotConfig.enabled = isSlotConfigured(slotConfig);
+            changed = true;
+        }
+        if (slotConfig.enabled && slotConfig.type !== 'button') {
+            if (!slotConfig.metric || slotConfig.metric === 'none') {
+                if (defaultMetricId !== 'none') {
+                    slotConfig.metric = defaultMetricId;
+                    changed = true;
+                }
+            }
+        }
+        if (slotConfig.enabled) activeCount += 1;
+        config.slots[slot] = slotConfig;
+    }
+    if (activeCount === 0) {
+        config.slots[1] = { ...DEFAULT_SLOT_CONFIG, ...config.slots[1], enabled: true };
+        changed = true;
+    }
+    if (changed) saveZenConfig(config);
+    return config;
 }
 
 // ============================================================================
@@ -106,10 +178,12 @@ export async function loadButtonsData() {
  * Populate metric dropdown options for all slots
  */
 function populateMetricDropdowns() {
+    const legacyMode = isLegacyScaleEnabled();
     const selects = document.querySelectorAll('.zen-select[id$="-metric"]');
     selects.forEach(select => {
         select.innerHTML = '';
         metricsData.forEach(metric => {
+            if (legacyMode && metric.id === 'none') return;
             const option = document.createElement('option');
             option.value = metric.id;
             option.textContent = metric.label;
@@ -194,6 +268,39 @@ function initializeSlot(slot) {
     }
 }
 
+function initializeLegacySlotControls() {
+    if (legacyControlsInitialized) return;
+    const pane = document.getElementById('settings-pane-zen');
+    if (!pane) return;
+
+    pane.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-zen-slot-action]');
+        if (!button) return;
+        event.preventDefault();
+        const wrapper = button.closest('.zen-slot-wrapper');
+        const widgetConfig = button.closest('.zen-widget-config');
+        const rawSlot = wrapper?.dataset.slot || widgetConfig?.dataset.slot;
+        const slot = Number.parseInt(rawSlot, 10);
+        if (!Number.isFinite(slot)) return;
+        if (button.getAttribute('data-zen-slot-action') === 'add') {
+            handleAddSlot(slot);
+        } else {
+            handleRemoveSlot(slot);
+        }
+    });
+
+    const toggle = document.getElementById('zen-bare-scale-toggle');
+    if (toggle) {
+        toggle.addEventListener('change', () => {
+            applyConfigToUI();
+        });
+    }
+
+    updateLegacySlotControlsUI();
+
+    legacyControlsInitialized = true;
+}
+
 /**
  * Update a slot's configuration and persist
  * @param {number} slot - Slot number (1-12)
@@ -202,7 +309,7 @@ function initializeSlot(slot) {
 function updateSlotConfig(slot, updates) {
     if (!currentConfig) currentConfig = loadZenConfig();
     if (!currentConfig.slots[slot]) {
-        currentConfig.slots[slot] = { type: 'metric', metric: 'none', button: null, customLabel: '' };
+        currentConfig.slots[slot] = { ...DEFAULT_SLOT_CONFIG };
     }
     Object.assign(currentConfig.slots[slot], updates);
     saveZenConfig(currentConfig);
@@ -213,11 +320,13 @@ function updateSlotConfig(slot, updates) {
  */
 function applyConfigToUI() {
     currentConfig = loadZenConfig();
+    currentConfig = normalizeLegacySlots(currentConfig);
 
     for (let slot = 1; slot <= ZEN_CONFIG.totalSlots; slot++) {
-        const slotConfig = currentConfig.slots[slot] || { type: 'metric', metric: 'none' };
+        const slotConfig = currentConfig.slots[slot] || { ...DEFAULT_SLOT_CONFIG };
         const widgetConfig = document.querySelector(`.zen-widget-config[data-slot="${slot}"]`);
         if (!widgetConfig) continue;
+        ensureSlotWrapper(widgetConfig);
 
         // Set type radio
         const typeRadio = widgetConfig.querySelector(`input[name="zen-slot-${slot}-type"][value="${slotConfig.type}"]`);
@@ -249,6 +358,217 @@ function applyConfigToUI() {
         const labelInput = document.getElementById(`zen-slot-${slot}-label`);
         if (labelInput) labelInput.value = slotConfig.customLabel || '';
     }
+
+    updateLegacySlotControlsUI();
+}
+
+function ensureSlotWrapper(widgetConfig) {
+    const existingWrapper = widgetConfig.closest('.zen-slot-wrapper');
+    if (existingWrapper) {
+        if (widgetConfig.dataset.slot) {
+            existingWrapper.dataset.slot = widgetConfig.dataset.slot;
+        }
+        return existingWrapper;
+    }
+
+    const parent = widgetConfig.parentElement;
+    if (!parent) return null;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'zen-slot-wrapper';
+    wrapper.dataset.slot = widgetConfig.dataset.slot || '';
+
+    const controls = document.createElement('div');
+    controls.className = 'zen-slot-controls';
+
+    parent.insertBefore(wrapper, widgetConfig);
+    wrapper.appendChild(controls);
+    wrapper.appendChild(widgetConfig);
+    return wrapper;
+}
+
+function ensureSlotControls(widgetConfig) {
+    const wrapper = ensureSlotWrapper(widgetConfig);
+    const controls = wrapper?.querySelector('.zen-slot-controls');
+    if (!controls) return;
+    if (!controls.querySelector('.zen-slot-remove')) {
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'zen-slot-remove';
+        removeBtn.setAttribute('data-zen-slot-action', 'remove');
+        removeBtn.setAttribute('aria-label', 'Remove slot');
+        removeBtn.textContent = '-';
+        controls.appendChild(removeBtn);
+    }
+    if (!controls.querySelector('.zen-slot-add')) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'zen-slot-add';
+        addBtn.setAttribute('data-zen-slot-action', 'add');
+        addBtn.setAttribute('aria-label', 'Add slot');
+        addBtn.textContent = '+';
+        controls.appendChild(addBtn);
+    }
+}
+
+function updateLegacySlotControlsUI() {
+    const pane = document.getElementById('settings-pane-zen');
+    if (!pane) return;
+    const legacyMode = isLegacyScaleEnabled();
+    if (legacyMode) {
+        pane.dataset.bareScale = LEGACY_SCALE_VALUE;
+    } else {
+        pane.removeAttribute('data-bare-scale');
+    }
+
+    const leftSlots = [1, 3, 5, 7, 9, 11];
+    const rightSlots = [2, 4, 6, 8, 10, 12];
+    const widgetConfigs = Array.from(pane.querySelectorAll('.zen-widget-config'));
+    let activeCount = 0;
+    let activeLeft = 0;
+    let activeRight = 0;
+    widgetConfigs.forEach((widgetConfig) => {
+        ensureSlotControls(widgetConfig);
+        const wrapper = widgetConfig.closest('.zen-slot-wrapper');
+        const slot = Number(wrapper?.dataset.slot || widgetConfig.dataset.slot);
+        const slotConfig = currentConfig?.slots?.[slot];
+        const enabled = legacyMode ? isSlotEnabled(slotConfig) : true;
+        if (wrapper) {
+            wrapper.dataset.slotActive = enabled ? 'true' : 'false';
+            wrapper.removeAttribute('data-slot-placeholder');
+        } else {
+            widgetConfig.dataset.slotActive = enabled ? 'true' : 'false';
+        }
+        if (enabled) activeCount += 1;
+        if (enabled && slot % 2 === 1) activeLeft += 1;
+        if (enabled && slot % 2 === 0) activeRight += 1;
+    });
+
+    if (!legacyMode) return;
+
+    const slotEnabledMap = {};
+    for (let slot = 1; slot <= ZEN_CONFIG.totalSlots; slot++) {
+        slotEnabledMap[slot] = isSlotEnabled(currentConfig?.slots?.[slot]);
+    }
+    const anyInactive = activeCount < ZEN_CONFIG.totalSlots;
+    const hasInactiveLeft = leftSlots.some((slot) => !slotEnabledMap[slot]);
+    const hasInactiveRight = rightSlots.some((slot) => !slotEnabledMap[slot]);
+    const allowRemove = activeCount > 1;
+
+    if (activeLeft === 0) {
+        const placeholder = pane.querySelector('.zen-slot-wrapper[data-slot="1"]');
+        if (placeholder) placeholder.dataset.slotPlaceholder = 'true';
+    }
+    if (activeRight === 0) {
+        const placeholder = pane.querySelector('.zen-slot-wrapper[data-slot="2"]');
+        if (placeholder) placeholder.dataset.slotPlaceholder = 'true';
+    }
+
+    widgetConfigs.forEach((widgetConfig) => {
+        const wrapper = widgetConfig.closest('.zen-slot-wrapper');
+        const activeFlag = wrapper?.dataset.slotActive ?? widgetConfig.dataset.slotActive;
+        const isPlaceholder = wrapper?.dataset.slotPlaceholder === 'true';
+        if (activeFlag !== 'true' && !isPlaceholder) return;
+        const scope = wrapper || widgetConfig;
+        const addBtn = scope.querySelector('.zen-slot-add');
+        const removeBtn = scope.querySelector('.zen-slot-remove');
+        if (addBtn) {
+            const slot = Number(wrapper?.dataset.slot || widgetConfig.dataset.slot);
+            const canAdd = slot % 2 === 1 ? hasInactiveLeft : hasInactiveRight;
+            addBtn.disabled = !canAdd;
+        }
+        if (removeBtn) removeBtn.disabled = isPlaceholder ? true : !allowRemove;
+    });
+}
+
+function findNextInactiveSlot(startSlot) {
+    if (!currentConfig) currentConfig = loadZenConfig();
+    if (!Number.isFinite(startSlot)) return null;
+    const isLeft = startSlot % 2 === 1;
+    const slots = [];
+    for (let slot = 1; slot <= ZEN_CONFIG.totalSlots; slot++) {
+        if ((slot % 2 === 1) === isLeft) slots.push(slot);
+    }
+    const startIndex = slots.indexOf(startSlot);
+    const len = slots.length;
+    for (let offset = 1; offset <= len; offset++) {
+        const slot = slots[(startIndex + offset) % len];
+        const slotConfig = currentConfig.slots?.[slot];
+        if (!isSlotEnabled(slotConfig)) return slot;
+    }
+    return null;
+}
+
+function getColumnSlots(slot) {
+    const isLeft = slot % 2 === 1;
+    const slots = [];
+    for (let s = 1; s <= ZEN_CONFIG.totalSlots; s++) {
+        if ((s % 2 === 1) === isLeft) slots.push(s);
+    }
+    return slots;
+}
+
+function compactColumnSlots(slotNumbers) {
+    const activeConfigs = slotNumbers
+        .map((slot) => currentConfig.slots?.[slot])
+        .filter((slotConfig) => isSlotEnabled(slotConfig));
+
+    slotNumbers.forEach((slot, index) => {
+        if (index < activeConfigs.length) {
+            const cfg = activeConfigs[index];
+            currentConfig.slots[slot] = { ...DEFAULT_SLOT_CONFIG, ...cfg, enabled: true };
+        } else {
+            currentConfig.slots[slot] = { ...DEFAULT_SLOT_CONFIG, enabled: false };
+        }
+    });
+}
+
+function handleAddSlot(fromSlot) {
+    if (!currentConfig) currentConfig = loadZenConfig();
+    currentConfig = normalizeLegacySlots(currentConfig);
+    const columnSlots = getColumnSlots(fromSlot);
+    const anchorIndex = columnSlots.indexOf(fromSlot);
+    if (anchorIndex < 0) return;
+
+    const activeConfigs = columnSlots
+        .map((slot) => currentConfig.slots?.[slot])
+        .filter((slotConfig) => isSlotEnabled(slotConfig));
+
+    const insertIndex = Math.min(anchorIndex + 1, activeConfigs.length);
+    const newConfig = { ...DEFAULT_SLOT_CONFIG, enabled: true };
+    if (isLegacyScaleEnabled() && newConfig.type !== 'button') {
+        const defaultMetricId = getDefaultMetricId();
+        if (defaultMetricId && defaultMetricId !== 'none') {
+            newConfig.metric = defaultMetricId;
+        }
+    }
+    activeConfigs.splice(insertIndex, 0, newConfig);
+
+    columnSlots.forEach((slot, index) => {
+        if (index < activeConfigs.length) {
+            const cfg = activeConfigs[index];
+            currentConfig.slots[slot] = { ...DEFAULT_SLOT_CONFIG, ...cfg, enabled: true };
+        } else {
+            currentConfig.slots[slot] = { ...DEFAULT_SLOT_CONFIG, enabled: false };
+        }
+    });
+    saveZenConfig(currentConfig);
+    applyConfigToUI();
+}
+
+function handleRemoveSlot(slot) {
+    if (!currentConfig) currentConfig = loadZenConfig();
+    currentConfig = normalizeLegacySlots(currentConfig);
+    const activeSlots = Object.keys(currentConfig.slots || {}).filter((key) => {
+        const slotConfig = currentConfig.slots[key];
+        return isSlotEnabled(slotConfig);
+    });
+    if (activeSlots.length <= 1) return;
+    currentConfig.slots[slot] = { ...DEFAULT_SLOT_CONFIG, enabled: false };
+    const columnSlots = getColumnSlots(slot);
+    compactColumnSlots(columnSlots);
+    saveZenConfig(currentConfig);
+    applyConfigToUI();
 }
 
 // ============================================================================
@@ -279,6 +599,7 @@ export async function initializeZenSettings() {
     // Initialize event listeners only once
     if (!initialized) {
         initializeWidgetListeners();
+        initializeLegacySlotControls();
         initialized = true;
     }
 }

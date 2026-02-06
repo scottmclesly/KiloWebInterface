@@ -219,16 +219,56 @@ export function applyZenConfigToBareGauges() {
   const config = getZenConfig();
   telemetryRouteMap = {};
   zenButtonSlots = {};
+  const block = document.getElementById('bare-gauges-block');
+  const legacyScale = block?.dataset?.bareScale === 'legacy';
+  const leftSlots = [1, 3, 5, 7, 9, 11];
+  const rightSlots = [2, 4, 6, 8, 10, 12];
+
+  const isSlotConfigured = (slotConfig) => {
+    if (!slotConfig) return false;
+    if (slotConfig.type === 'button') return Boolean(slotConfig.button);
+    return Boolean(slotConfig.metric && slotConfig.metric !== 'none');
+  };
+  const isSlotEnabled = (slotConfig) => {
+    if (!slotConfig) return false;
+    if (typeof slotConfig.enabled === 'boolean') return slotConfig.enabled;
+    return isSlotConfigured(slotConfig);
+  };
+
+  const buildLegacyMap = (slots) => {
+    const activeSlots = slots.filter((slot) => isSlotEnabled(config.slots?.[slot]));
+    return slots.reduce((acc, targetSlot, idx) => {
+      const sourceSlot = activeSlots[idx];
+      if (sourceSlot) acc[targetSlot] = sourceSlot;
+      return acc;
+    }, {});
+  };
+
+  const legacyMap = legacyScale
+    ? { ...buildLegacyMap(leftSlots), ...buildLegacyMap(rightSlots) }
+    : null;
 
   for (let slot = 1; slot <= TOTAL_SLOTS; slot++) {
-    const slotConfig = config.slots?.[slot];
+    const sourceSlot = legacyMap ? legacyMap[slot] : slot;
+    const slotConfig = sourceSlot ? config.slots?.[sourceSlot] : null;
     const els = getBareGaugeElements(slot);
     if (!els) continue;
+    const slotEnabled = legacyScale ? Boolean(sourceSlot) : isSlotEnabled(slotConfig);
+    els.container.dataset.bareSlotActive = slotEnabled ? 'true' : 'false';
 
     // Clean up any existing button in this slot
     const existingBtn = els.container.querySelector('.zen-slot-btn');
     if (existingBtn) existingBtn.remove();
     els.container.dataset.bareType = '';
+
+    if (legacyScale && !slotEnabled) {
+      els.container.dataset.bareMetric = 'none';
+      if (els.title) els.title.textContent = '';
+      if (els.value) els.value.textContent = '--';
+      if (els.unit) els.unit.textContent = '';
+      setBareFill(els.line, 0, [0, 100]);
+      continue;
+    }
 
     // ===== Handle button slots =====
     if (slotConfig?.type === 'button' && slotConfig.button) {
@@ -583,9 +623,23 @@ export function onM20RelayStateForZenButtons(msg) {
  * Works alongside the variant toggle which uses .hidden attribute.
  */
 function reconcileBareGaugeVisibility() {
+  const block = document.getElementById('bare-gauges-block');
+  const legacyScale = block?.dataset?.bareScale === 'legacy';
   for (let slot = 1; slot <= TOTAL_SLOTS; slot++) {
     const container = document.getElementById(`bare-gauge-${slot}`);
     if (!container) continue;
+
+    if (legacyScale) {
+      const slotActive = container.dataset.bareSlotActive !== 'false';
+      if (!slotActive) {
+        container.style.display = 'none';
+        container.hidden = true;
+        continue;
+      }
+      container.hidden = false;
+      container.style.display = '';
+      continue;
+    }
 
     // Button slots are always visible
     if (container.dataset.bareType === 'button') {
@@ -625,7 +679,7 @@ export async function initializeBareGaugeBinding() {
   const block = document.getElementById('bare-gauges-block');
   if (block) {
     const observer = new MutationObserver(() => reconcileBareGaugeVisibility());
-    observer.observe(block, { attributes: true, attributeFilter: ['data-bare-variant'] });
+    observer.observe(block, { attributes: true, attributeFilter: ['data-bare-variant', 'data-bare-scale'] });
   }
 
   // Expose handlers as window globals (existing __kilo* pattern)
