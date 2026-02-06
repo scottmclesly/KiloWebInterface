@@ -22,4 +22,14 @@ if [[ -f "${env_path}" ]]; then
   done < "${env_path}"
 fi
 
+# Default bind target for LAN preview if not set in .env
+if [[ -z "${KILO_BIND:-}" ]]; then
+  export KILO_BIND="0.0.0.0:5000"
+fi
+
+# Default to allowing local control WS for dev if not set in .env
+if [[ -z "${KILO_CONTROL_WHITELIST:-}" ]]; then
+  export KILO_CONTROL_WHITELIST="127.0.0.1,::1"
+fi
+
 python "${repo_root}/app.py"
