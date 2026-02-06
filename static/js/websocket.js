@@ -223,6 +223,8 @@ function handleIncomingMessage(evt) {
           activeNavBtn.classList.add('active');
         }
       }
+      // Route to zen button slots for state feedback
+      window.__kiloOnM20RelayStateForZenButtons?.(msg);
       break;
     case 'm20relay.current':
       updateM20RelayCurrent(msg);

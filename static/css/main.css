@@ -3828,6 +3828,70 @@ body.mode-zen .bare-gauges-block {
         letter-spacing: 0.2px;
 }
 
+/* Hide gauge internals when slot holds a button */
+.bare-gauge[data-bare-type="button"] .bare-gauge-title,
+.bare-gauge[data-bare-type="button"] .bare-gauge-line {
+        display: none;
+}
+
+/* ZEN SLOT BUTTON — rendered inside .bare-gauge when slot type = "button" */
+.zen-slot-btn {
+        width: 128px;
+        height: 90px;
+        background-color: var(--button-inactive);
+        border: none;
+        border-radius: 6px;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+
+        color: var(--color-white);
+        font: var(--type-h3);
+        text-transform: uppercase;
+        text-align: center;
+        cursor: pointer;
+
+        transition: var(--hover-transition);
+        will-change: transform;
+}
+
+.zen-slot-btn:hover {
+        background-color: var(--button-selected);
+        transform: var(--hover-scale);
+}
+
+.zen-slot-btn:active {
+        background-color: var(--button-active);
+        transform: translateY(1px);
+}
+
+.zen-slot-btn.zen-btn-active {
+        background-color: var(--button-active);
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.15) inset;
+}
+
+.zen-slot-btn.zen-btn-flash {
+        background-color: var(--button-active);
+}
+
+.zen-slot-btn .zen-btn-icon {
+        width: 20px;
+        height: 20px;
+        filter: brightness(0) invert(1);
+}
+
+.zen-slot-btn .zen-btn-label {
+        font: var(--type-caption-mono-bold);
+        line-height: 1.1;
+        white-space: normal;
+        max-width: 110px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+}
+
 
         body.mode-zen .drawer-panel {
         display: none;
