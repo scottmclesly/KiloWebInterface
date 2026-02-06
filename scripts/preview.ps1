@@ -21,4 +21,14 @@ if (Test-Path $envPath) {
     }
 }
 
+# Default bind target for LAN preview if not set in .env
+if (-not $Env:KILO_BIND) {
+    $Env:KILO_BIND = "0.0.0.0:5000"
+}
+
+# Default to allowing local control WS for dev if not set in .env
+if (-not $Env:KILO_CONTROL_WHITELIST) {
+    $Env:KILO_CONTROL_WHITELIST = "127.0.0.1,::1"
+}
+
 python (Join-Path $repoRoot "app.py")

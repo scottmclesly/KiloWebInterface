@@ -92,6 +92,11 @@ When you wire backends, consider these environment variables:
 * ``` KILO_PROFILE ``` – dev / prod to toggle logging & hot-reload
 Add a .env.example to the repo if you standardize these.
 
+#### Local dev WebSocket access
+The control WebSocket (`/ws`) requires authentication by default. For local dev, prefer
+setting `KILO_CONTROL_WHITELIST=127.0.0.1,::1` so the UI can connect without a login
+cookie. Alternatives are `KILO_CONTROL_TOKEN` or `KILO_ALLOW_ANON_CONTROL_WS=1` (dev-only).
+
 #### Generating a control token
 Use Python’s secrets module to mint a URL-safe token and share it with the ROS team:
 
