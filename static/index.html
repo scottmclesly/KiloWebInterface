@@ -3099,6 +3099,32 @@
                             </div>
                         </div>
 
+                        <!-- Speed Vector Section -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/navigation-arrow-svgrepo-com.svg" alt="">
+                                Speed Vector
+                            </div>
+                            <div class="solo-toggle" id="js-speed-vector-toggle" role="group" aria-label="Speed Vector">
+                                <button class="solo-btn active" type="button" data-mode="on">On</button>
+                                <button class="solo-btn" type="button" data-mode="off">Off</button>
+                            </div>
+                            <div class="joystick-settings-grid" style="margin-top: 10px;">
+                                <div class="joystick-field joystick-field--2digit">
+                                    <label class="joystick-field-label" for="js-speed-vector-time">Look-ahead</label>
+                                    <div class="joystick-input-shell">
+                                        <input id="js-speed-vector-time" type="number" inputmode="decimal"
+                                               min="1" max="120" step="1" value="10">
+                                        <span class="joystick-input-unit">min</span>
+                                    </div>
+                                </div>
+                                <div class="settings-color-option">
+                                    <label for="js-speed-vector-color">Color</label>
+                                    <input type="color" id="js-speed-vector-color" value="#00FF88">
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Coming Soon Section -->
                         <div class="settings-section">
                             <div class="settings-section-title">

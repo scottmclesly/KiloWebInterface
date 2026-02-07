@@ -863,6 +863,53 @@ function playGifWithCrossfade(){
       });
     }
 
+    // ----- Speed Vector Toggle -----
+    const svToggle = chartsPane.querySelector('#js-speed-vector-toggle');
+    if (svToggle) {
+      if (typeof window.__kiloGetSpeedVectorVisible === 'function') {
+        const isVisible = window.__kiloGetSpeedVectorVisible();
+        svToggle.querySelectorAll('.solo-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === (isVisible ? 'on' : 'off'));
+        });
+      }
+      svToggle.querySelectorAll('.solo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          svToggle.querySelectorAll('.solo-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (typeof window.__kiloSetSpeedVectorVisible === 'function') {
+            window.__kiloSetSpeedVectorVisible(btn.dataset.mode === 'on');
+          }
+        });
+      });
+    }
+
+    // ----- Speed Vector Time -----
+    const svTimeInput = chartsPane.querySelector('#js-speed-vector-time');
+    if (svTimeInput) {
+      if (typeof window.__kiloGetSpeedVectorTime === 'function') {
+        svTimeInput.value = window.__kiloGetSpeedVectorTime();
+      }
+      svTimeInput.addEventListener('change', (e) => {
+        const val = parseFloat(e.target.value);
+        if (Number.isFinite(val) && val > 0 && typeof window.__kiloSetSpeedVectorTime === 'function') {
+          window.__kiloSetSpeedVectorTime(val);
+        }
+      });
+    }
+
+    // ----- Speed Vector Color -----
+    const svColorInput = chartsPane.querySelector('#js-speed-vector-color');
+    if (svColorInput) {
+      if (typeof window.__kiloGetSpeedVectorColor === 'function') {
+        svColorInput.value = window.__kiloGetSpeedVectorColor();
+      }
+      svColorInput.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetSpeedVectorColor === 'function') {
+          window.__kiloSetSpeedVectorColor(e.target.value);
+        }
+      });
+    }
+
     chartsTabInitialized = true;
   }
 

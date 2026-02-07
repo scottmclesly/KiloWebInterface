@@ -17,6 +17,14 @@ const MAP_CONFIG = Object.freeze({
     maxPoints: 500,
     strokeColor: 'rgba(255, 189, 10, 0.7)',
     strokeWidth: 2
+  }),
+  speedVector: Object.freeze({
+    defaultTimeMin: 10,
+    defaultColor: '#00FF88',
+    strokeWidth: 3,
+    minSpeedMs: 0.25,
+    arrowAngleDeg: 25,
+    arrowLengthRatio: 0.12
   })
 });
 
@@ -104,6 +112,13 @@ let trailDotted = false;                       // Mutable dotted state
 let draftDangerColor = '#B41E1E';              // Draft warning shading color (hex)
 let depthContoursVisible = false;
 let vcStyleCache = {};           // Cache fetched VC style JSONs
+
+// Speed vector state
+let speedVectorVisible = true;
+let speedVectorTimeMin = 10;
+let speedVectorColor = '#00FF88';
+let lastSpeedMs = 0;
+let speedVectorLinePolyline = null;  // Leaflet fallback
 
 // Boat icon configuration
 const BOAT_ICON_URLS = Object.freeze({
@@ -203,6 +218,15 @@ function loadPersistedSettings() {
 
     const savedDangerColor = localStorage.getItem('kiloDraftDangerColor');
     if (savedDangerColor) draftDangerColor = savedDangerColor;
+
+    const svVisible = localStorage.getItem('kiloSpeedVectorVisible');
+    if (svVisible !== null) speedVectorVisible = svVisible !== 'false';
+
+    const svTime = localStorage.getItem('kiloSpeedVectorTime');
+    if (svTime !== null) speedVectorTimeMin = parseFloat(svTime) || 10;
+
+    const svColor = localStorage.getItem('kiloSpeedVectorColor');
+    if (svColor) speedVectorColor = svColor;
   } catch {}
 }
 
@@ -360,6 +384,7 @@ function addCustomLayers() {
 
   addBoatMarker();
   addBreadcrumbLayer();
+  addSpeedVectorLayer();
   addOverlayRasterSources();
   addDepthContoursLayer();
   createAISLayer(mapInstance);
@@ -387,6 +412,12 @@ function restoreCustomLayers() {
         geometry: { type: 'LineString', coordinates: breadcrumbPositions }
       });
     }
+  }
+
+  // Re-add speed vector layer and restore from cached state
+  addSpeedVectorLayer();
+  if (lastKnownLngLat && Number.isFinite(lastHeadingDeg)) {
+    updateSpeedVector(lastKnownLngLat, lastHeadingDeg);
   }
 
   addOverlayRasterSources();
@@ -496,6 +527,142 @@ function clearBreadcrumb() {
   } else if (activeEngine === 'leaflet' && breadcrumbPolyline) {
     breadcrumbPolyline.setLatLngs([]);
   }
+}
+
+// ============================================================================
+// SPEED VECTOR
+// ============================================================================
+
+/**
+ * Compute the endpoint of the speed vector.
+ * @param {number} lat - Current latitude (degrees)
+ * @param {number} lng - Current longitude (degrees)
+ * @param {number} headingDeg - Heading in degrees (0=North, clockwise)
+ * @param {number} speedMs - Speed in m/s
+ * @param {number} timeMin - Look-ahead time in minutes
+ * @param {Object} [envOffset] - Future: {speedMs, bearingDeg} for wind/current
+ * @returns {[number, number]} [endLng, endLat]
+ */
+function computeSpeedVectorEndpoint(lat, lng, headingDeg, speedMs, timeMin, envOffset = null) {
+  const timeSec = timeMin * 60;
+  let distance = speedMs * timeSec;
+  let effectiveHeadingDeg = headingDeg;
+
+  // Extensibility: vector addition for wind/current offset
+  if (envOffset && Number.isFinite(envOffset.speedMs)) {
+    const headRad = headingDeg * Math.PI / 180;
+    const envRad = (envOffset.bearingDeg || 0) * Math.PI / 180;
+    const totalVx = speedMs * Math.sin(headRad) + envOffset.speedMs * Math.sin(envRad);
+    const totalVy = speedMs * Math.cos(headRad) + envOffset.speedMs * Math.cos(envRad);
+    const effectiveSpeed = Math.sqrt(totalVx * totalVx + totalVy * totalVy);
+    effectiveHeadingDeg = Math.atan2(totalVx, totalVy) * 180 / Math.PI;
+    if (effectiveHeadingDeg < 0) effectiveHeadingDeg += 360;
+    distance = effectiveSpeed * timeSec;
+  }
+
+  const headRad = effectiveHeadingDeg * Math.PI / 180;
+  const latRad = lat * Math.PI / 180;
+  const endLat = lat + (distance * Math.cos(headRad)) / 111320;
+  const endLng = lng + (distance * Math.sin(headRad)) / (111320 * Math.cos(latRad));
+  return [endLng, endLat];
+}
+
+function addSpeedVectorLayer() {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+  if (mapInstance.getSource('speed-vector')) return;
+
+  mapInstance.addSource('speed-vector', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] }
+  });
+
+  mapInstance.addLayer({
+    id: 'speed-vector-line',
+    type: 'line',
+    source: 'speed-vector',
+    layout: {
+      visibility: speedVectorVisible ? 'visible' : 'none',
+      'line-cap': 'round',
+      'line-join': 'round'
+    },
+    paint: {
+      'line-color': speedVectorColor,
+      'line-width': MAP_CONFIG.speedVector.strokeWidth,
+      'line-opacity': 0.85
+    }
+  });
+}
+
+function updateSpeedVector(coords, headingDeg) {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+  const src = mapInstance.getSource('speed-vector');
+  if (!src) return;
+
+  if (!speedVectorVisible || !Number.isFinite(headingDeg) ||
+      lastSpeedMs < MAP_CONFIG.speedVector.minSpeedMs) {
+    src.setData({ type: 'FeatureCollection', features: [] });
+    return;
+  }
+
+  const [lng, lat] = coords;
+  const [endLng, endLat] = computeSpeedVectorEndpoint(
+    lat, lng, headingDeg, lastSpeedMs, speedVectorTimeMin
+  );
+
+  const features = [
+    {
+      type: 'Feature',
+      geometry: { type: 'LineString', coordinates: [[lng, lat], [endLng, endLat]] }
+    }
+  ];
+
+  // Chevron arrowhead at endpoint
+  const distance = lastSpeedMs * speedVectorTimeMin * 60;
+  const arrowLength = distance * MAP_CONFIG.speedVector.arrowLengthRatio;
+  if (arrowLength > 10) {
+    const backAngle = (headingDeg + 180) % 360;
+    const angleDeg = MAP_CONFIG.speedVector.arrowAngleDeg;
+    const latRad = endLat * Math.PI / 180;
+
+    const arm1Rad = (backAngle - angleDeg) * Math.PI / 180;
+    const arm2Rad = (backAngle + angleDeg) * Math.PI / 180;
+
+    const arm1Lat = endLat + (arrowLength * Math.cos(arm1Rad)) / 111320;
+    const arm1Lng = endLng + (arrowLength * Math.sin(arm1Rad)) / (111320 * Math.cos(latRad));
+    const arm2Lat = endLat + (arrowLength * Math.cos(arm2Rad)) / 111320;
+    const arm2Lng = endLng + (arrowLength * Math.sin(arm2Rad)) / (111320 * Math.cos(latRad));
+
+    features.push({
+      type: 'Feature',
+      geometry: {
+        type: 'LineString',
+        coordinates: [[arm1Lng, arm1Lat], [endLng, endLat], [arm2Lng, arm2Lat]]
+      }
+    });
+  }
+
+  src.setData({ type: 'FeatureCollection', features });
+}
+
+function updateSpeedVectorLeaflet(lat, lng, headingDeg) {
+  if (!mapInstance || activeEngine !== 'leaflet') return;
+
+  if (speedVectorLinePolyline) {
+    speedVectorLinePolyline.remove();
+    speedVectorLinePolyline = null;
+  }
+
+  if (!speedVectorVisible || !Number.isFinite(headingDeg) ||
+      lastSpeedMs < MAP_CONFIG.speedVector.minSpeedMs) return;
+
+  const [endLng, endLat] = computeSpeedVectorEndpoint(
+    lat, lng, headingDeg, lastSpeedMs, speedVectorTimeMin
+  );
+
+  speedVectorLinePolyline = L.polyline(
+    [[lat, lng], [endLat, endLng]],
+    { color: speedVectorColor, weight: MAP_CONFIG.speedVector.strokeWidth, opacity: 0.85 }
+  ).addTo(mapInstance);
 }
 
 // ============================================================================
@@ -889,9 +1056,11 @@ function apply3DTerrain(enabled) {
 // MAPBOX STATE APPLICATION
 // ============================================================================
 
-function mbApplyState({ lat, lng, heading }) {
+function mbApplyState({ lat, lng, heading, speedMs }) {
   const coords = [lng, lat];
   lastKnownLngLat = coords;
+
+  if (Number.isFinite(speedMs)) lastSpeedMs = speedMs;
 
   // Update boat position
   if (boatMarker) {
@@ -910,6 +1079,9 @@ function mbApplyState({ lat, lng, heading }) {
       mapInstance.setBearing(-heading);
     }
   }
+
+  // Update speed vector
+  updateSpeedVector(coords, lastHeadingDeg);
 
   // Center map on vessel if following
   if (followMode) {
@@ -991,9 +1163,11 @@ async function initLeafletFallback(container) {
   return true;
 }
 
-function lfApplyState({ lat, lng, heading }) {
+function lfApplyState({ lat, lng, heading, speedMs }) {
   const latlng = [lat, lng];
   lastKnownLngLat = [lng, lat];
+
+  if (Number.isFinite(speedMs)) lastSpeedMs = speedMs;
 
   if (boatMarker) {
     boatMarker.setLatLng(latlng);
@@ -1009,6 +1183,7 @@ function lfApplyState({ lat, lng, heading }) {
   }
 
   updateBreadcrumb([lng, lat]);
+  updateSpeedVectorLeaflet(lat, lng, lastHeadingDeg);
 
   if (followMode && mapInstance) {
     mapInstance.setView(latlng, mapInstance.getZoom(), { animate: false });
@@ -1137,6 +1312,55 @@ function setTrailDotted(dotted) {
 }
 
 // ============================================================================
+// SPEED VECTOR SETTERS
+// ============================================================================
+
+function setSpeedVectorVisible(visible) {
+  speedVectorVisible = visible;
+  try { localStorage.setItem('kiloSpeedVectorVisible', String(visible)); } catch {}
+
+  if (activeEngine === 'mapbox' && mapInstance) {
+    const vis = visible ? 'visible' : 'none';
+    if (mapInstance.getLayer('speed-vector-line')) {
+      mapInstance.setLayoutProperty('speed-vector-line', 'visibility', vis);
+    }
+    if (visible && lastKnownLngLat && Number.isFinite(lastHeadingDeg)) {
+      updateSpeedVector(lastKnownLngLat, lastHeadingDeg);
+    }
+  }
+  if (activeEngine === 'leaflet') {
+    if (!visible && speedVectorLinePolyline) {
+      speedVectorLinePolyline.remove();
+      speedVectorLinePolyline = null;
+    }
+  }
+}
+
+function setSpeedVectorTime(minutes) {
+  const val = parseFloat(minutes);
+  if (!Number.isFinite(val) || val <= 0) return;
+  speedVectorTimeMin = val;
+  try { localStorage.setItem('kiloSpeedVectorTime', String(val)); } catch {}
+
+  if (lastKnownLngLat && Number.isFinite(lastHeadingDeg)) {
+    if (activeEngine === 'mapbox') updateSpeedVector(lastKnownLngLat, lastHeadingDeg);
+    else if (activeEngine === 'leaflet') updateSpeedVectorLeaflet(lastKnownLngLat[1], lastKnownLngLat[0], lastHeadingDeg);
+  }
+}
+
+function setSpeedVectorColor(color) {
+  speedVectorColor = color;
+  try { localStorage.setItem('kiloSpeedVectorColor', color); } catch {}
+
+  if (activeEngine === 'mapbox' && mapInstance && mapInstance.getLayer('speed-vector-line')) {
+    mapInstance.setPaintProperty('speed-vector-line', 'line-color', color);
+  }
+  if (activeEngine === 'leaflet' && speedVectorLinePolyline) {
+    speedVectorLinePolyline.setStyle({ color });
+  }
+}
+
+// ============================================================================
 // PUBLIC API
 // ============================================================================
 
@@ -1203,6 +1427,13 @@ export function initializeMovingMapLayer() {
   window.__kiloGetMapEngine = () => activeEngine;
   // VC Layer toggle visibility (for Settings to query)
   window.__kiloGetVCLayerVisibility = () => ({ ...vcLayerVisibility });
+  // Speed Vector
+  window.__kiloSetSpeedVectorVisible = setSpeedVectorVisible;
+  window.__kiloGetSpeedVectorVisible = () => speedVectorVisible;
+  window.__kiloSetSpeedVectorTime = setSpeedVectorTime;
+  window.__kiloGetSpeedVectorTime = () => speedVectorTimeMin;
+  window.__kiloSetSpeedVectorColor = setSpeedVectorColor;
+  window.__kiloGetSpeedVectorColor = () => speedVectorColor;
 
   console.log('[Map] Map layer initialized, engine:', activeEngine);
 }
@@ -1215,7 +1446,8 @@ export function updateMapFromMavlink(msg = {}) {
 
   const headingRaw = Number(msg.heading_deg ?? msg.imu_yaw_deg);
   const heading = Number.isFinite(headingRaw) ? headingRaw : null;
-  const state = { lat, lng, heading };
+  const speedMs = Number(msg.gps_speed_ms);
+  const state = { lat, lng, heading, speedMs: Number.isFinite(speedMs) ? speedMs : undefined };
 
   if (!mapInstance) {
     pendingState = state;
