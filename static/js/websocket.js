@@ -240,6 +240,9 @@ function handleIncomingMessage(evt) {
       // Update UI to reflect current AIS configuration from backend
       window.__kiloUpdateAISConfigUI?.(msg);
       break;
+    case 'distance_to_home':
+      handleDistanceToHome(msg);
+      break;
     default:
       // ignore unknown types
   }
@@ -470,7 +473,7 @@ function bindClickHandlers() {
       updateSpeedGauge(msg.gps_speed_ms);
     }
     updateTelemetryValue('ap_mode', msg.ap_mode || '--');
-    if (Number.isFinite(msg.home_distance_m)) {
+    if (Number.isFinite(msg.home_distance_m) && (_distanceMode === 'mavlink' || !window.__kiloDistanceToHomeActive)) {
       updateZenGaugeField('distance', msg.home_distance_m);
       updateZenGaugeIdValue('zen-distance', msg.home_distance_m, 1);
     }
@@ -501,6 +504,48 @@ function bindClickHandlers() {
     );
   };
 })();
+
+// ============================================================================
+// DISTANCE-TO-HOME MODE
+// ============================================================================
+let _distanceMode = 'direct'; // 'direct' | 'traveled' | 'next_mission' | 'mavlink'
+
+window.__kiloSetDistanceMode = function (mode) {
+  _distanceMode = mode;
+};
+
+function handleDistanceToHome(msg) {
+  if (_distanceMode === 'mavlink') return;
+  window.__kiloDistanceToHomeActive = true;
+
+  let displayValue;
+  switch (_distanceMode) {
+    case 'traveled':
+      displayValue = msg.traveled;
+      break;
+    case 'next_mission':
+      displayValue = null;
+      break;
+    case 'direct':
+    default:
+      displayValue = msg.vector;
+      break;
+  }
+
+  const unitEl = document.getElementById('zen-distance-unit');
+  if (unitEl && msg.units) unitEl.textContent = msg.units;
+
+  if (Number.isFinite(displayValue)) {
+    updateZenGaugeField('distance', displayValue);
+    updateZenGaugeIdValue('zen-distance', displayValue, 1);
+  } else {
+    updateZenGaugeField('distance', null);
+  }
+
+  if (Number.isFinite(msg.heading)) {
+    window.__kiloDistanceHeading = msg.heading;
+  }
+}
 
 /**
  * Handles feedback for all joystick-controlled elements.

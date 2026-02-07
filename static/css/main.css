@@ -7828,6 +7828,7 @@ transition: color .2s ease;
 #joystick-modal .joystick-field--2digit .joystick-input-shell { max-width: 118px; }
 #joystick-modal .joystick-field--3digit .joystick-input-shell { max-width: 140px; }
 #joystick-modal .joystick-field--5digit .joystick-input-shell { max-width: 156px; }
+#joystick-modal .joystick-field--8digit .joystick-input-shell { max-width: 200px; }
 
 #joystick-modal .joystick-field--slider,
 #joystick-modal .joystick-grid-full {
@@ -8654,6 +8655,18 @@ transition: color .2s ease;
 
 .zen-metric-config[hidden],
 .zen-button-config[hidden] {
+  display: none;
+}
+
+/* Distance mode next-mission coordinate fields */
+#zen-distance-next-mission-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#zen-distance-next-mission-fields[hidden] {
   display: none;
 }
 

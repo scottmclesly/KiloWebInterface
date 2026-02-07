@@ -14,6 +14,8 @@ const ZEN_CONFIG = Object.freeze({
 });
 const LEGACY_SCALE_KEY = 'kiloBareGaugeScaleMode';
 const LEGACY_SCALE_VALUE = 'legacy';
+const DISTANCE_MODE_KEY = 'kiloZenDistanceMode';
+const NEXT_MISSION_COORDS_KEY = 'kiloZenNextMissionCoords';
 const DEFAULT_SLOT_CONFIG = Object.freeze({
     type: 'metric',
     metric: 'none',
@@ -299,6 +301,53 @@ function initializeLegacySlotControls() {
     updateLegacySlotControlsUI();
 
     legacyControlsInitialized = true;
+}
+
+/**
+ * Initialize the Distance-From-Home mode toggle and next-mission coordinate inputs.
+ * Persists mode selection and coordinates to localStorage.
+ */
+function initializeDistanceModeToggle() {
+    const radios = document.querySelectorAll('input[name="zen-distance-mode"]');
+    const nextFields = document.getElementById('zen-distance-next-mission-fields');
+    const latInput = document.getElementById('zen-next-mission-lat');
+    const lonInput = document.getElementById('zen-next-mission-lon');
+
+    // Load saved mode
+    const savedMode = localStorage.getItem(DISTANCE_MODE_KEY) || 'direct';
+    const radioId = savedMode === 'next_mission' ? 'zen-distance-mode-next' : `zen-distance-mode-${savedMode}`;
+    const savedRadio = document.getElementById(radioId);
+    if (savedRadio) savedRadio.checked = true;
+    if (nextFields) nextFields.hidden = savedMode !== 'next_mission';
+    window.__kiloSetDistanceMode?.(savedMode);
+
+    // Load saved coordinates
+    try {
+        const coords = JSON.parse(localStorage.getItem(NEXT_MISSION_COORDS_KEY) || '{}');
+        if (latInput && coords.lat != null) latInput.value = coords.lat;
+        if (lonInput && coords.lon != null) lonInput.value = coords.lon;
+    } catch { /* ignore corrupt data */ }
+
+    // Mode change listener
+    radios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            const mode = e.target.value;
+            try { localStorage.setItem(DISTANCE_MODE_KEY, mode); } catch {}
+            if (nextFields) nextFields.hidden = mode !== 'next_mission';
+            window.__kiloSetDistanceMode?.(mode);
+        });
+    });
+
+    // Coordinate change listeners
+    const saveCoords = () => {
+        const coords = {
+            lat: latInput?.value ? parseFloat(latInput.value) : null,
+            lon: lonInput?.value ? parseFloat(lonInput.value) : null
+        };
+        try { localStorage.setItem(NEXT_MISSION_COORDS_KEY, JSON.stringify(coords)); } catch {}
+    };
+    latInput?.addEventListener('change', saveCoords);
+    lonInput?.addEventListener('change', saveCoords);
 }
 
 /**
@@ -600,6 +649,7 @@ export async function initializeZenSettings() {
     if (!initialized) {
         initializeWidgetListeners();
         initializeLegacySlotControls();
+        initializeDistanceModeToggle();
         initialized = true;
     }
 }

@@ -667,7 +667,7 @@
                                 <div class="zen-gauge__inline" id="zen-distance">
                                     <img class="zen-icon" src="/static/images/range.svg" alt="Range">
                                     <div class="zen-gauge__value" data-zen-field="distance" data-precision="1">0,8</div>
-                                    <div class="zen-gauge__unit">km</div>
+                                    <div class="zen-gauge__unit" id="zen-distance-unit">km</div>
                                 </div>
                             </div>
 
@@ -3253,12 +3253,46 @@
                         <div class="settings-section">
                             <div class="settings-section-title">
                                 <img src="/static/images/toggle.svg" alt="">
-                                Bare Gauges
+                                Widget Gauges
                             </div>
                             <label class="settings-checkbox-option">
                                 <input type="checkbox" id="zen-bare-scale-toggle">
                                 <span>Legacy scaled layout</span>
                             </label>
+                        </div>
+                        <div class="settings-section">
+                            <div class="settings-section-title">
+                                <img src="/static/images/range.svg" alt="">
+                                Distance From Home
+                            </div>
+                            <div class="zen-type-tabs" id="zen-distance-mode-tabs">
+                                <input type="radio" name="zen-distance-mode" id="zen-distance-mode-direct" value="direct" checked>
+                                <label class="zen-type-tab" for="zen-distance-mode-direct">Direct</label>
+                                <input type="radio" name="zen-distance-mode" id="zen-distance-mode-traveled" value="traveled">
+                                <label class="zen-type-tab" for="zen-distance-mode-traveled">Traveled</label>
+                                <input type="radio" name="zen-distance-mode" id="zen-distance-mode-next" value="next_mission">
+                                <label class="zen-type-tab" for="zen-distance-mode-next">Next Mission</label>
+                                <input type="radio" name="zen-distance-mode" id="zen-distance-mode-mavlink" value="mavlink">
+                                <label class="zen-type-tab" for="zen-distance-mode-mavlink">MavLink</label>
+                            </div>
+                            <div id="zen-distance-next-mission-fields" hidden>
+                                <div class="joystick-field joystick-field--8digit">
+                                    <label class="joystick-field-label" for="zen-next-mission-lat">Latitude</label>
+                                    <div class="joystick-input-shell">
+                                        <input id="zen-next-mission-lat" type="number" inputmode="decimal"
+                                               min="-90" max="90" step="0.000001" placeholder="0.000000">
+                                        <span class="joystick-input-unit">deg</span>
+                                    </div>
+                                </div>
+                                <div class="joystick-field joystick-field--8digit">
+                                    <label class="joystick-field-label" for="zen-next-mission-lon">Longitude</label>
+                                    <div class="joystick-input-shell">
+                                        <input id="zen-next-mission-lon" type="number" inputmode="decimal"
+                                               min="-180" max="180" step="0.000001" placeholder="0.000000">
+                                        <span class="joystick-input-unit">deg</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="zen-slots-grid">
                             <!-- Slot 1 -->
