@@ -21,7 +21,8 @@ const DEFAULT_SLOT_CONFIG = Object.freeze({
     metric: 'none',
     button: null,
     customLabel: '',
-    enabled: false
+    enabled: false,
+    showBar: true
 });
 
 // ============================================================================
@@ -237,6 +238,7 @@ function initializeSlot(slot) {
     const metricSelect = document.getElementById(`zen-slot-${slot}-metric`);
     const buttonSelect = document.getElementById(`zen-slot-${slot}-button`);
     const labelInput = document.getElementById(`zen-slot-${slot}-label`);
+    const barCheckbox = document.getElementById(`zen-slot-${slot}-bar`);
 
     // Type toggle (Metric/Button)
     typeRadios.forEach(radio => {
@@ -266,6 +268,13 @@ function initializeSlot(slot) {
     if (labelInput) {
         labelInput.addEventListener('input', (e) => {
             updateSlotConfig(slot, { customLabel: e.target.value });
+        });
+    }
+
+    // Bar gauge visibility toggle
+    if (barCheckbox) {
+        barCheckbox.addEventListener('change', (e) => {
+            updateSlotConfig(slot, { showBar: e.target.checked });
         });
     }
 }
@@ -406,6 +415,10 @@ function applyConfigToUI() {
         // Set custom label
         const labelInput = document.getElementById(`zen-slot-${slot}-label`);
         if (labelInput) labelInput.value = slotConfig.customLabel || '';
+
+        // Set bar gauge visibility checkbox
+        const barCheckbox = document.getElementById(`zen-slot-${slot}-bar`);
+        if (barCheckbox) barCheckbox.checked = slotConfig.showBar !== false;
     }
 
     updateLegacySlotControlsUI();

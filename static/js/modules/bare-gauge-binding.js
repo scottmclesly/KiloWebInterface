@@ -126,7 +126,7 @@ let initialized = false;
 /**
  * Get the DOM elements for a bare gauge slot.
  * @param {number} slot - 1 through 12
- * @returns {{ container, title, value, unit, line }|null}
+ * @returns {{ container, title, value, unit, miniGauge, miniGaugeFill }|null}
  */
 function getBareGaugeElements(slot) {
   const container = document.getElementById(`bare-gauge-${slot}`);
@@ -136,30 +136,31 @@ function getBareGaugeElements(slot) {
     title: container.querySelector('.bare-gauge-title'),
     value: document.getElementById(`bare-gauge-${slot}-value`),
     unit: document.getElementById(`bare-gauge-${slot}-unit`),
-    line: container.querySelector('.bare-gauge-line')
+    miniGauge: container.querySelector('.bare-mini-gauge'),
+    miniGaugeFill: container.querySelector('.bare-mini-gauge-fill')
   };
 }
 
 /**
- * Set the --bare-gauge-fill CSS variable proportionally.
- * @param {HTMLElement} lineEl - The .bare-gauge-line element
+ * Set the bare-mini-gauge-fill width proportionally.
+ * @param {HTMLElement} fillEl - The .bare-mini-gauge-fill element
  * @param {number} value - Current value
  * @param {number[]|null} range - [min, max] or null for text-only metrics
  */
-function setBareFill(lineEl, value, range) {
-  if (!lineEl) return;
+function setBareFill(fillEl, value, range) {
+  if (!fillEl) return;
   if (!range) {
-    lineEl.style.setProperty('--bare-gauge-fill', '0%');
+    fillEl.style.width = '0%';
     return;
   }
   const [min, max] = range;
   const num = Number(value);
   if (!Number.isFinite(num) || max === min) {
-    lineEl.style.setProperty('--bare-gauge-fill', '0%');
+    fillEl.style.width = '0%';
     return;
   }
   const pct = Math.max(0, Math.min(100, ((num - min) / (max - min)) * 100));
-  lineEl.style.setProperty('--bare-gauge-fill', `${pct.toFixed(1)}%`);
+  fillEl.style.width = `${pct.toFixed(1)}%`;
 }
 
 // ============================================================================
@@ -266,7 +267,7 @@ export function applyZenConfigToBareGauges() {
       if (els.title) els.title.textContent = '';
       if (els.value) els.value.textContent = '--';
       if (els.unit) els.unit.textContent = '';
-      setBareFill(els.line, 0, [0, 100]);
+      setBareFill(els.miniGaugeFill, 0, [0, 100]);
       continue;
     }
 
@@ -278,7 +279,7 @@ export function applyZenConfigToBareGauges() {
         if (els.title) els.title.textContent = '';
         if (els.value) els.value.textContent = '--';
         if (els.unit) els.unit.textContent = '';
-        setBareFill(els.line, 0, [0, 100]);
+        setBareFill(els.miniGaugeFill, 0, [0, 100]);
         continue;
       }
 
@@ -297,7 +298,7 @@ export function applyZenConfigToBareGauges() {
       if (els.title) els.title.textContent = '';
       if (els.value) els.value.textContent = '--';
       if (els.unit) els.unit.textContent = '';
-      setBareFill(els.line, 0, [0, 100]);
+      setBareFill(els.miniGaugeFill, 0, [0, 100]);
       continue;
     }
 
@@ -307,7 +308,7 @@ export function applyZenConfigToBareGauges() {
       if (els.title) els.title.textContent = '';
       if (els.value) els.value.textContent = '--';
       if (els.unit) els.unit.textContent = '';
-      setBareFill(els.line, 0, [0, 100]);
+      setBareFill(els.miniGaugeFill, 0, [0, 100]);
       continue;
     }
 
@@ -317,7 +318,12 @@ export function applyZenConfigToBareGauges() {
     if (els.unit) els.unit.textContent = metricDef.unit || '';
     if (els.value) els.value.textContent = '--';
     els.container.dataset.bareMetric = metricDef.id;
-    setBareFill(els.line, 0, [0, 100]);
+    setBareFill(els.miniGaugeFill, 0, [0, 100]);
+
+    // Hide mini-gauge bar if showBar is disabled for this slot
+    if (els.miniGauge) {
+      els.miniGauge.style.display = slotConfig.showBar !== false ? '' : 'none';
+    }
 
     // Build route map entry
     const telemetryKey = metricDef.telemetryKey;
@@ -368,7 +374,7 @@ function routeTelemetryToBareGauges(field, rawValue) {
 
     // Update fill bar
     if (mapEntry.range && typeof displayValue === 'number') {
-      setBareFill(els.line, displayValue, mapEntry.range);
+      setBareFill(els.miniGaugeFill, displayValue, mapEntry.range);
     }
   }
 }
