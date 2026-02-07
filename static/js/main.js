@@ -83,11 +83,6 @@ function updateVehicleNameDisplays(name = MAIN_CONFIG.vehicleName) {
     const displayName = name || MAIN_CONFIG.vehicleName || '';
     if (!displayName) return;
 
-    const carouselTitle = document.querySelector('.carousel-title[data-screen="1"]');
-    if (carouselTitle) {
-        carouselTitle.textContent = displayName;
-    }
-
     const statusText = document.querySelector('.status-text');
     if (statusText) {
         const tail = statusText.dataset.tail ?? statusText.textContent.replace(/^[^\s]+\s*/, '');

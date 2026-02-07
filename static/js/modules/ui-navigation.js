@@ -21,7 +21,8 @@ const CAMERA_MEDIA = Object.freeze({
 export function initializeNavigation() {
 
     // === Module-Scoped State ===
-    let currentScreen = 2;
+    let currentScreen = 1;
+    let cameraVisible = false;
 
     // === DOM Elements ===
     const statusBar = document.getElementById('status-bar');
@@ -33,6 +34,7 @@ export function initializeNavigation() {
     const cameraOverlay = document.getElementById('camera-feed-overlay');
     const cameraFeedImg = cameraOverlay?.querySelector('.camera-feed-img');
     const cameraStage = document.getElementById('camera-feed-stage');
+    const cameraToggleBtn = document.getElementById('camera-toggle-btn');
     const movingMapLayer = document.getElementById('moving-map-layer');
     const mapPipControls = document.getElementById('map-pip-controls');
     const modeButtons = Array.from(document.querySelectorAll('[data-camera-mode-btn]'));
@@ -42,6 +44,11 @@ export function initializeNavigation() {
     const zoomLabels = zoomButtons.map(btn => btn.querySelector('.camera-btn-label') || btn);
     const recordLabels = recordButtons.map(btn => btn.querySelector('.camera-btn-label') || btn);
 
+    // Safety block reparenting for Zen Mode (Screen 2)
+    const safetyBlock = document.querySelector('.safety-block');
+    const originalSafetyParent = safetyBlock?.parentElement || null;
+    const originalSafetyNextSibling = safetyBlock?.nextElementSibling || null;
+
     const cameraState = {
         primary: 'map',
         zoom: false,
@@ -49,19 +56,47 @@ export function initializeNavigation() {
         recording: false
     };
 
+    function setSafetyParent(zenEnabled) {
+        if (!safetyBlock || !originalSafetyParent) return;
+        if (zenEnabled) {
+            if (statusBar && safetyBlock.parentElement !== statusBar) {
+                statusBar.appendChild(safetyBlock);
+            }
+            return;
+        }
+        if (safetyBlock.parentElement !== originalSafetyParent) {
+            if (originalSafetyNextSibling && originalSafetyNextSibling.parentElement === originalSafetyParent) {
+                originalSafetyParent.insertBefore(safetyBlock, originalSafetyNextSibling);
+            } else {
+                originalSafetyParent.appendChild(safetyBlock);
+            }
+        }
+    }
+
+    function toggleCameraOverlay() {
+        cameraVisible = !cameraVisible;
+        if (cameraToggleBtn) {
+            cameraToggleBtn.classList.toggle('options-icon--active', cameraVisible);
+        }
+        if (cameraOverlay) {
+            cameraOverlay.style.display = cameraVisible ? 'flex' : '';
+            cameraOverlay.setAttribute('aria-hidden', cameraVisible ? 'false' : 'true');
+        }
+        applyCameraLayout();
+    }
+
     function applyCameraLayout() {
         const body = document.body;
         if (!body) return;
 
-        const isCameraView = currentScreen === 3;
-        const cameraPrimary = isCameraView && cameraState.primary === 'camera';
+        const cameraPrimary = cameraVisible && cameraState.primary === 'camera';
 
         body.classList.toggle('fpv-camera-primary', cameraPrimary);
-        body.classList.toggle('fpv-map-primary', isCameraView && cameraState.primary === 'map');
-        body.classList.toggle('fpv-pip-zoomed', isCameraView && cameraState.zoom);
+        body.classList.toggle('fpv-map-primary', cameraVisible && cameraState.primary === 'map');
+        body.classList.toggle('fpv-pip-zoomed', cameraVisible && cameraState.zoom);
 
         if (cameraOverlay) {
-            cameraOverlay.classList.toggle('is-recording', isCameraView && cameraState.recording);
+            cameraOverlay.classList.toggle('is-recording', cameraVisible && cameraState.recording);
         }
 
         if (cameraFeedImg) {
@@ -87,7 +122,7 @@ export function initializeNavigation() {
         }
 
         if (mapPipControls) {
-            const isVisible = cameraPrimary && currentScreen === 3;
+            const isVisible = cameraPrimary && cameraVisible;
             mapPipControls.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
             mapPipControls.classList.toggle('is-zoomed', cameraPrimary && cameraState.zoom);
         }
@@ -119,18 +154,22 @@ export function initializeNavigation() {
 
         body.classList.remove('view-map', 'view-camera');
 
-        if (screenNumber === 2) {
+        // Screen 1 (Drawer): map + drawer panel
+        // Screen 2 (Zen Mode): map + zen gauges (mode-zen hides drawer)
+        // Screen 3 (Setup): no map overlay
+        if (screenNumber === 1 || screenNumber === 2) {
             body.classList.add('view-map');
-        } else if (screenNumber === 3) {
-            body.classList.add('view-camera');
         }
 
-        if (cameraOverlay) {
-            const isCamera = screenNumber === 3;
-            cameraOverlay.setAttribute('aria-hidden', isCamera ? 'false' : 'true');
+        if (screenNumber === 2) {
+            body.classList.add('mode-zen');
+        } else {
+            body.classList.remove('mode-zen');
         }
 
-        if (screenNumber !== 3) {
+        setSafetyParent(screenNumber === 2);
+
+        if (!cameraVisible) {
             body.classList.remove('fpv-camera-primary', 'fpv-map-primary', 'fpv-pip-zoomed');
         }
 
@@ -220,7 +259,7 @@ export function initializeNavigation() {
 
     if (cameraStage) {
         cameraStage.addEventListener('click', () => {
-            if (currentScreen === 3 && cameraState.primary === 'map') {
+            if (cameraVisible && cameraState.primary === 'map') {
                 swapFeeds();
             }
         });
@@ -247,9 +286,17 @@ export function initializeNavigation() {
 
     if (movingMapLayer) {
         movingMapLayer.addEventListener('click', () => {
-            if (currentScreen === 3 && cameraState.primary === 'camera') {
+            if (cameraVisible && cameraState.primary === 'camera') {
                 swapFeeds();
             }
+        });
+    }
+
+    // Camera toggle button (footer)
+    if (cameraToggleBtn) {
+        cameraToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleCameraOverlay();
         });
     }
 

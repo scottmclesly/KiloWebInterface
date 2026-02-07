@@ -125,21 +125,21 @@
             <!-- Main content area -->
             <div class="main-content">
 
-                <!-- Screen 1: Boat Control -->
-                <div class="screen" id="screen-1">
+                <!-- Screen 1: Drawer (Map + Drawer Panel) -->
+                <div class="screen active" id="screen-1">
                     <main class="screen-main">
 
                     </main>
                 </div>
 
-                <!-- Screen 2: Payload Release -->
-                <div class="screen active" id="screen-2">
+                <!-- Screen 2: Zen Mode -->
+                <div class="screen" id="screen-2">
                     <main class="screen-main">
 
                     </main>
                 </div>
 
-                <!-- Screen 3: AUX Functions -->
+                <!-- Screen 3: Setup -->
                 <div class="screen" id="screen-3">
                     <main class="screen-main">
                         
@@ -157,9 +157,9 @@
             <div class="footer-nav">
                 <button class="nav-arrow left footer-nav-arrow" id="prev-screen" aria-label="Previous screen">◀</button>
                 <div class="footer-carousel">
-                    <div class="carousel-title" data-screen="1">Boat review</div>
-                    <div class="carousel-title active" data-screen="2">TACtical Map</div>
-                    <div class="carousel-title" data-screen="3">FPV Camera</div>
+                    <div class="carousel-title active" data-screen="1">Drawer</div>
+                    <div class="carousel-title" data-screen="2">Zen Mode</div>
+                    <div class="carousel-title" data-screen="3">Setup</div>
                 </div>
                 <button class="nav-arrow right footer-nav-arrow" id="next-screen" aria-label="Next screen">▶</button>
             </div>
@@ -173,7 +173,7 @@
                 <div class="options-icons">
                     <img alt="Follow" class="options-icon options-icon--toggle options-icon--active" id="follow-mode-trigger" src="/static/images/crosshair-icon.svg"/>
                     <img alt="North Up" class="options-icon options-icon--toggle" id="north-up-trigger" src="/static/images/true-north.svg"/>
-                    <img alt="Zen-gauge" class="options-icon" src="/static/images/zen-gauge-icon.svg"/>
+                    <img alt="FPV" class="options-icon options-icon--toggle" id="camera-toggle-btn" src="/static/images/camera.svg"/>
                     <img alt="Joystick" class="options-icon" id="joystick-trigger" src="/static/images/joystick-settings-icon.svg"/>
                     <img alt="Help" class="options-icon" id="help-trigger" src="/static/images/help.svg"/>
                     <img alt="Exit" class="options-icon" id="exit-trigger" src="/static/images/exit.svg"/>

@@ -108,37 +108,8 @@ export function initializeGaugePanelLogic() {
 }
 
 export function initializeZenGaugeModeToggle() {
-  const toggles = document.querySelectorAll('.options-icon[alt="Zen-gauge"]');
-  if (!toggles.length) return;
-  const safetyBlock = document.querySelector('.safety-block');
-  const statusBar = document.getElementById('status-bar');
-  const originalParent = safetyBlock?.parentElement || null;
-  const originalNextSibling = safetyBlock?.nextElementSibling || null;
-
-  const setSafetyParent = (enabled) => {
-    if (!safetyBlock || !originalParent) return;
-    if (enabled) {
-      if (statusBar && safetyBlock.parentElement !== statusBar) {
-        statusBar.appendChild(safetyBlock);
-      }
-      return;
-    }
-    if (safetyBlock.parentElement !== originalParent) {
-      if (originalNextSibling && originalNextSibling.parentElement === originalParent) {
-        originalParent.insertBefore(safetyBlock, originalNextSibling);
-      } else {
-        originalParent.appendChild(safetyBlock);
-      }
-    }
-  };
-
-  toggles.forEach((icon) => {
-    icon.addEventListener('click', (event) => {
-      event.preventDefault();
-      const enabled = document.body.classList.toggle('mode-zen');
-      setSafetyParent(enabled);
-    });
-  });
+  // Zen mode is now activated via screen navigation (Screen 2).
+  // Safety block repositioning is handled in ui-navigation.js.
 }
 
 export function initializeBareGaugeVariantToggle() {
