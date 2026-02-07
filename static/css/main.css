@@ -8074,13 +8074,41 @@ transition: color .2s ease;
   align-items: stretch;
 }
 
+/* Uniform row height for all items in 3-col settings grids */
+.joystick-settings-grid--3col > * {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
 .joystick-settings-grid--3col > .solo3-btn {
   border-radius: 6px;
   opacity: 1;
 }
 
+/* Shrink colour swatch inside compact grid rows so it doesn't inflate height */
+.joystick-settings-grid--3col .settings-color-option input[type="color"],
+.joystick-settings-grid--3col-wide .settings-color-option input[type="color"] {
+  width: 22px;
+  height: 22px;
+}
+
+/* 3-col variant: wider last column for inline fields with labels */
+.settings-pane .joystick-settings-grid--3col-wide {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(100px, 1fr) minmax(180px, 1.6fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.joystick-settings-grid--3col-wide > * {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
 @media (max-width: 600px) {
-  .settings-pane .joystick-settings-grid--3col {
+  .settings-pane .joystick-settings-grid--3col,
+  .settings-pane .joystick-settings-grid--3col-wide {
     grid-template-columns: 1fr;
   }
 }
@@ -8244,6 +8272,43 @@ transition: color .2s ease;
 .settings-color-option input[type="color"]::-webkit-color-swatch {
   border: 2px solid var(--color-drawer-bg);
   border-radius: 4px;
+}
+
+/* Compact inline field (label + input + unit on one row) */
+.settings-inline-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--button-inactive);
+  border-radius: 6px;
+}
+
+.settings-inline-field label {
+  color: var(--color-light);
+  font: var(--type-button-regular);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.settings-inline-field input[type="number"] {
+  width: 48px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--text-inactive);
+  background: var(--color-black);
+  color: var(--color-white);
+  font: var(--type-button-regular);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.settings-inline-field span {
+  color: var(--text-inactive);
+  font: var(--type-button-regular);
+  flex-shrink: 0;
 }
 
 /* Boat Icon 2x2 Grid */

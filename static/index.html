@@ -3044,6 +3044,10 @@
                                 <input type="checkbox" id="js-enc-overlay">
                                 <span>ENC Nautical Charts (OpenSeaMap)</span>
                             </label>
+                            <label class="settings-checkbox-option">
+                                <input type="checkbox" id="js-ais-chart-toggle" checked>
+                                <span>AIS Targets</span>
+                            </label>
                         </div>
 
                         <!-- Bathymetry Section -->
@@ -3105,22 +3109,20 @@
                                 <img src="/static/images/navigation-arrow-svgrepo-com.svg" alt="">
                                 Speed Vector
                             </div>
-                            <div class="solo-toggle" id="js-speed-vector-toggle" role="group" aria-label="Speed Vector">
-                                <button class="solo-btn active" type="button" data-mode="on">On</button>
-                                <button class="solo-btn" type="button" data-mode="off">Off</button>
-                            </div>
-                            <div class="joystick-settings-grid" style="margin-top: 10px;">
-                                <div class="joystick-field joystick-field--2digit">
-                                    <label class="joystick-field-label" for="js-speed-vector-time">Look-ahead</label>
-                                    <div class="joystick-input-shell">
-                                        <input id="js-speed-vector-time" type="number" inputmode="decimal"
-                                               min="1" max="120" step="1" value="10">
-                                        <span class="joystick-input-unit">min</span>
-                                    </div>
-                                </div>
+                            <div class="joystick-settings-grid joystick-settings-grid--3col-wide">
+                                <label class="settings-checkbox-option">
+                                    <input type="checkbox" id="js-speed-vector-toggle" checked>
+                                    <span>Visible</span>
+                                </label>
                                 <div class="settings-color-option">
                                     <label for="js-speed-vector-color">Color</label>
                                     <input type="color" id="js-speed-vector-color" value="#00FF88">
+                                </div>
+                                <div class="settings-inline-field">
+                                    <label for="js-speed-vector-time">Look-ahead</label>
+                                    <input id="js-speed-vector-time" type="number" inputmode="decimal"
+                                           min="1" max="120" step="1" value="10">
+                                    <span>min</span>
                                 </div>
                             </div>
                         </div>
@@ -3665,6 +3667,19 @@
     <p class="modal-text" id="legal-helper"></p>
     <div class="coach-controls">
       <button id="legal-accept" class="middle-drawer-button">&nbsp;&nbsp;&nbsp;Accept&nbsp;&nbsp;&nbsp;</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== COACH / HELP OVERLAY ===================== -->
+<div id="coach-overlay" hidden>
+  <div class="coach-mask"></div>
+  <div class="coach-tooltip" role="dialog" aria-live="polite">
+    <div class="coach-text"></div>
+    <div class="coach-controls">
+      <button type="button" class="coach-prev">Back</button>
+      <button type="button" class="coach-next">Next</button>
+      <button type="button" class="coach-close" aria-label="Close">&#10005;</button>
     </div>
   </div>
 </div>

@@ -863,23 +863,16 @@ function playGifWithCrossfade(){
       });
     }
 
-    // ----- Speed Vector Toggle -----
+    // ----- Speed Vector Toggle (checkbox) -----
     const svToggle = chartsPane.querySelector('#js-speed-vector-toggle');
     if (svToggle) {
       if (typeof window.__kiloGetSpeedVectorVisible === 'function') {
-        const isVisible = window.__kiloGetSpeedVectorVisible();
-        svToggle.querySelectorAll('.solo-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.mode === (isVisible ? 'on' : 'off'));
-        });
+        svToggle.checked = window.__kiloGetSpeedVectorVisible();
       }
-      svToggle.querySelectorAll('.solo-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          svToggle.querySelectorAll('.solo-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          if (typeof window.__kiloSetSpeedVectorVisible === 'function') {
-            window.__kiloSetSpeedVectorVisible(btn.dataset.mode === 'on');
-          }
-        });
+      svToggle.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetSpeedVectorVisible === 'function') {
+          window.__kiloSetSpeedVectorVisible(e.target.checked);
+        }
       });
     }
 
@@ -907,6 +900,22 @@ function playGifWithCrossfade(){
         if (typeof window.__kiloSetSpeedVectorColor === 'function') {
           window.__kiloSetSpeedVectorColor(e.target.value);
         }
+      });
+    }
+
+    // ----- AIS Targets Toggle (Charts tab) -----
+    const aisChartToggle = chartsPane.querySelector('#js-ais-chart-toggle');
+    if (aisChartToggle) {
+      if (typeof window.__kiloGetAISLayerVisible === 'function') {
+        aisChartToggle.checked = window.__kiloGetAISLayerVisible();
+      }
+      aisChartToggle.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetAISLayerVisible === 'function') {
+          window.__kiloSetAISLayerVisible(e.target.checked);
+        }
+        // Sync the map layer panel checkbox if it exists
+        const mapPanelAIS = document.getElementById('layer-ais');
+        if (mapPanelAIS) mapPanelAIS.checked = e.target.checked;
       });
     }
 
