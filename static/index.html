@@ -2786,6 +2786,14 @@
                                     <input id="js-tank-capacity" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="000">
                                 </div>
                             </div>
+
+                            <div class="joystick-field joystick-field--2digit">
+                                <label class="joystick-field-label" for="js-boat-draft">Draft Depth</label>
+                                <div class="joystick-input-shell">
+                                    <input id="js-boat-draft" type="number" inputmode="decimal" min="0" max="30" step="0.1" placeholder="1.5" value="1.5">
+                                    <span class="joystick-input-unit">m</span>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Boat Icon Section -->
@@ -3060,25 +3068,15 @@
                             </div>
                         </div>
 
-                        <!-- Boat Draft Section -->
+                        <!-- Draft Warning Color (draft depth moved to Craft tab) -->
                         <div class="settings-section">
                             <div class="settings-section-title">
                                 <img src="/static/images/altimeter-icon.svg" alt="">
-                                Boat Draft
+                                Draft Warning
                             </div>
-                            <p class="modal-text">Set your vessel's draft depth. Bathymetry contours shallower than this value will be shaded with a warning tone.</p>
-                            <div class="joystick-settings-grid">
-                                <div class="joystick-field joystick-field--2digit">
-                                    <label class="joystick-field-label" for="js-boat-draft">Draft Depth</label>
-                                    <div class="joystick-input-shell">
-                                        <input id="js-boat-draft" type="number" inputmode="decimal" min="0" max="30" step="0.1" placeholder="1.5" value="1.5">
-                                        <span class="joystick-input-unit">m</span>
-                                    </div>
-                                </div>
-                                <div class="settings-color-option">
-                                    <label for="js-draft-danger-color">Warning Color</label>
-                                    <input type="color" id="js-draft-danger-color" value="#B41E1E">
-                                </div>
+                            <div class="settings-color-option">
+                                <label for="js-draft-danger-color">Warning Color</label>
+                                <input type="color" id="js-draft-danger-color" value="#B41E1E">
                             </div>
                         </div>
 
@@ -3088,7 +3086,7 @@
                                 <img src="/static/images/waypoint.svg" alt="">
                                 Breadcrumb Trail
                             </div>
-                            <div class="joystick-settings-grid">
+                            <div class="joystick-settings-grid joystick-settings-grid--3col">
                                 <div class="settings-color-option">
                                     <label for="js-trail-color">Trail Color</label>
                                     <input type="color" id="js-trail-color" value="#FFFF00">
@@ -3097,8 +3095,8 @@
                                     <input type="checkbox" id="js-trail-dotted">
                                     <span>Dotted Line</span>
                                 </label>
+                                <button type="button" class="solo3-btn" id="js-trail-clear">Clear Trail</button>
                             </div>
-                            <button type="button" class="solo3-btn" id="js-trail-clear" style="margin-top: 12px;">Clear Trail</button>
                         </div>
 
                         <!-- Coming Soon Section -->

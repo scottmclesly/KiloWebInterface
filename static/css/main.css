@@ -8069,6 +8069,22 @@ transition: color .2s ease;
   }
 }
 
+.settings-pane .joystick-settings-grid--3col {
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  align-items: stretch;
+}
+
+.joystick-settings-grid--3col > .solo3-btn {
+  border-radius: 6px;
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .settings-pane .joystick-settings-grid--3col {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Full-width elements in panes */
 .settings-pane .joystick-grid-full {
   width: 100%;
