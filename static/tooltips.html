@@ -59,20 +59,16 @@
 
 <!-- MODAL GAUGES PANEL -->
 
-    <!-- Active Helm Gauge -->
+    <!-- Depth Gauge -->
     <article
-        data-coach-for="#active-helm-gauge"
+        data-coach-for="#depth-gauge"
         data-coach-placement="right"
         data-coach-order="30"
         data-coach-interact="false">
 
-        <div class="coach-title">Active Helm Gauge</div>
+        <div class="coach-title">Depth Gauge</div>
         <div class="coach-text">
-            The Active Helm Gauge is the central visual element of the control interface, designed to reflect the real-time behavior of the vessel’s steering system. Its circular layout echoes the shape of a physical helm and provides immediate visual feedback for both manual and autopilot modes.
-
-            The pointer moves smoothly along a calibrated scale from –35 to +35 degrees, mirroring the current rudder angle with precise motion and minimal latency. A neutral zero-position line marks the vessel’s straight-ahead course, allowing operators to assess steering offset at a glance.
-
-            In manual mode, the gauge responds directly to helm input, updating continuously as the pilot adjusts the wheel or joystick. When the autopilot is engaged, the gauge switches to follow commanded values received from the navigation system, while still displaying live sensor data beneath. This dual-layer logic ensures full situational awareness and prevents data gaps between control modes.
+            Shows the current water depth below the vessel in meters. The horizontal bar indicates clearance above the seabed after subtracting the configured boat draft. The bar fills as clearance decreases and turns red when clearance drops below 0.5 meters. The draft value shown below the bar reflects the current setting from the Settings panel.
         </div>
     </article>
 

@@ -22,6 +22,7 @@ import {
     updateRelayVoltage,  // <-- Handles CZone voltage (Tab 4) AND Left Gauge
     updateM20RelayCurrent, // <-- Handles M20 current (Tab 8)
     updateFuelGauge,
+    updateDepthGauge,
     updatePiState,
     updateEngineParameters,
     updateAttitudeGauge,
@@ -159,6 +160,9 @@ function handleIncomingMessage(evt) {
       break;
     case 'fuel_gauge':
       updateFuelGauge(msg.percentage);
+      break;
+    case 'depth':
+      updateDepthGauge(msg.meters);
       break;
     case 'engine_params.state':
       updateEngineParameters(msg);

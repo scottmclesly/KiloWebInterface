@@ -3042,13 +3042,13 @@ body.fpv-camera-primary #moving-map-layer:hover {
 
 
         /* ICON */
-            .active-helm-gauge .gauge-icon,
             .ap-status-gauge .gauge-icon,
             .speed-avg-gauge .gauge-icon,
             .rpm-gauge .gauge-icon,
             .engine-temperature-gauge .gauge-icon,
             .battery-voltage-gauge .gauge-icon,
             .fuel-gauge .gauge-icon,
+            .depth-gauge .gauge-icon,
             .drawer-tab .tab-icon  {
             width: 24px;
             height: 24px;
@@ -3070,7 +3070,8 @@ body.fpv-camera-primary #moving-map-layer:hover {
             .rpm-gauge .value-lg,
             .engine-temperature-gauge .value-lg,
             .value-strong,
-            .fuel-gauge .value-lg  {
+            .fuel-gauge .value-lg,
+            .depth-gauge .value-lg  {
             font: var(--type-display-mono-bold);
             color: var(--color-white);
             }
@@ -3080,8 +3081,9 @@ body.fpv-camera-primary #moving-map-layer:hover {
             .rpm-gauge .unit-lg,
             .engine-temperature-gauge .unit-lg,
             .unit-muted,
-            .fuel-gauge .unit-lg { 
-            font: var(--type-display-mono-regular); 
+            .fuel-gauge .unit-lg,
+            .depth-gauge .unit-lg {
+            font: var(--type-display-mono-regular);
             color: var(--color-light);
             }
 
@@ -3093,14 +3095,16 @@ body.fpv-camera-primary #moving-map-layer:hover {
             }
 
             .speed-avg-gauge .value-sm,
-            .fuel-gauge .value-rate {
+            .fuel-gauge .value-rate,
+            .depth-gauge .value-rate {
             font: var(--type-display-mono-bold);
             color: var(--color-white);
             }
 
             .speed-avg-gauge .unit-sm,
-            .fuel-gauge .unit-rate { 
-            font: var(--type-caption-mono-regular); 
+            .fuel-gauge .unit-rate,
+            .depth-gauge .unit-rate {
+            font: var(--type-caption-mono-regular);
             color: var(--color-light);
             }
 
@@ -3109,13 +3113,13 @@ body.fpv-camera-primary #moving-map-layer:hover {
         /* Active Helm block */
         /* AP Status block */
         /* Speed / Avg gauge block */
-            .active-helm-gauge,
             .ap-status-gauge,
             .speed-avg-gauge,
             .rpm-gauge,
             .engine-temperature-gauge,
             .battery-voltage-gauge,
-            .fuel-gauge { 
+            .fuel-gauge,
+            .depth-gauge {
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -3127,7 +3131,8 @@ body.fpv-camera-primary #moving-map-layer:hover {
             .rpm-gauge .gauge-line,
             .battery-voltage-gauge .battery-line,
             .fuel-gauge .gauge-line,
-            .engine-temperature-gauge .gauge-line {
+            .engine-temperature-gauge .gauge-line,
+            .depth-gauge .gauge-line {
             display: inline-flex;
             align-items: baseline;
             gap: 4px;
@@ -3138,7 +3143,8 @@ body.fpv-camera-primary #moving-map-layer:hover {
             .rpm-gauge .mini-gauge,
             .engine-temperature-gauge .mini-gauge,
             .battery-voltage-gauge .mini-gauge,
-            .fuel-gauge .mini-gauge {
+            .fuel-gauge .mini-gauge,
+            .depth-gauge .mini-gauge {
             width: 100%;
             max-width: 104px;        /* tweak to your panel width */
             height: 2px;             /* bar height */
@@ -3151,7 +3157,8 @@ body.fpv-camera-primary #moving-map-layer:hover {
             .speed-avg-gauge .mini-gauge-fill,
             .rpm-gauge .mini-gauge-fill,
             .battery-voltage-gauge .mini-gauge-fill,
-            .fuel-gauge .mini-gauge-fill {
+            .fuel-gauge .mini-gauge-fill,
+            .depth-gauge .mini-gauge-fill {
             /* Fill grows from left to right */
             width: var(--pct);       /* e.g., 39% */
             height: 100%;
@@ -3200,6 +3207,15 @@ body.fpv-camera-primary #moving-map-layer:hover {
             /* Burn rate row styling (uses Inter per your mock for mixed text) */
             .fuel-gauge .gauge-line--rate {
             color: var(--color-tech); /* muted default */
+            }
+
+            /* Depth Gauge block */
+            .depth-gauge {
+            --pct: 0%;
+            }
+
+            .depth-gauge .gauge-line--rate {
+            color: var(--color-tech);
             }
 
 

@@ -35,6 +35,11 @@ export const TELEMETRY_CONFIG = {
   fuelGauge: {
     capacityGallons: 135 // total capacity used to derive gallons from percentage
   },
+  depthGauge: {
+    maxClearanceMeters: 10,      // clearance ceiling for 0% fill
+    dangerClearanceMeters: 0.5,  // clearance below this triggers red
+    defaultDraftMeters: 1.5      // fallback if no draft stored
+  },
   relayGaugePrimary: {
     bank: 10, // source bank ID mirrored onto the hero voltage gauge
     stud: 6 // source stud ID mirrored onto the hero voltage gauge
@@ -1291,6 +1296,55 @@ export function updateFuelGauge(percentage) {
 
   updateZenGaugeField('fuel', clampedPct);
   updateZenGaugeIdValue('zen-fuel', clampedPct, 0);
+}
+
+export function updateDepthGauge(depthMeters) {
+  const depth = Number(depthMeters);
+  if (!Number.isFinite(depth)) return;
+
+  const { maxClearanceMeters, dangerClearanceMeters, defaultDraftMeters } = TELEMETRY_CONFIG.depthGauge;
+
+  const draft = (typeof window.__kiloGetBoatDraft === 'function')
+    ? window.__kiloGetBoatDraft()
+    : defaultDraftMeters;
+
+  const clearance = depth - draft;
+
+  // Inverted fill: less clearance = more fill (danger indication)
+  const fillRatio = 1 - Math.max(0, Math.min(1, clearance / maxClearanceMeters));
+  const clampedPct = Math.max(0, Math.min(100, fillRatio * 100));
+  const pctCss = `${clampedPct.toFixed(1)}%`;
+
+  const fillColor = clearance < dangerClearanceMeters
+    ? 'var(--gauge-red)'
+    : 'var(--color-white)';
+
+  const isVisibleGauge = (el) => !el.closest('#screensaverModal');
+
+  Array.from(document.querySelectorAll('.depth-gauge.gauge-block'))
+    .filter(isVisibleGauge)
+    .forEach((block) => block.style.setProperty('--pct', pctCss));
+
+  Array.from(document.querySelectorAll('#depth-mini-gauge-fill'))
+    .filter(isVisibleGauge)
+    .forEach((fill) => {
+      fill.style.width = pctCss;
+      fill.style.backgroundColor = fillColor;
+    });
+
+  Array.from(document.querySelectorAll('#depth-gauge-value'))
+    .filter(isVisibleGauge)
+    .forEach((el) => { el.textContent = depth.toFixed(2); });
+
+  Array.from(document.querySelectorAll('#depth-mini-gauge'))
+    .filter(isVisibleGauge)
+    .forEach((el) => el.setAttribute('aria-label',
+      `Depth clearance ${clearance.toFixed(1)}m`));
+
+  const draftValueEl = document.getElementById('depth-draft-gauge-value');
+  if (draftValueEl) {
+    draftValueEl.textContent = Number.isFinite(draft) ? draft.toFixed(1) : '--';
+  }
 }
 
 /**

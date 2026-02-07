@@ -497,12 +497,6 @@
             <!-- GAUGES PANEL -->
             <div class="gauges-panel">
 
-                <!-- Active Helm Gauge -->
-                <div class="active-helm-gauge gauge-block" id="active-helm-gauge">
-                    <img src="/static/images/helm-icon.svg" alt="Rudder Icon" class="gauge-icon">
-                    <div class="gauge-label" id="helm-gauge-label">Active Helm</div>
-                    <div class="gauge-value" id="helm-gauge-value">Main</div>
-                </div>
 
                 <!-- AP Status Gauge -->
                 <div class="ap-status-gauge gauge-block" id="ap-status-gauge">
@@ -614,6 +608,31 @@
                         <div class="gauge-line gauge-line--rate" id="fuel-burn-rate-gauge">
                             <span class="value-rate" id="fuel-burn-gauge-value">3.5</span>
                             <span class="unit-rate" id="fuel-burn-gauge-unit">G/Hr</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Depth Gauge block -->
+                <div class="depth-gauge gauge-block" id="depth-gauge">
+                    <div class="depth-gauge gauge-block" style="--pct: 0%;">
+                        <!-- icon -->
+                        <img src="/static/images/altimeter-icon.svg" alt="Depth Icon" class="gauge-icon">
+
+                        <!-- main value (meters) -->
+                        <div class="gauge-line" id="depth-gauge-line">
+                            <span class="value value-lg" id="depth-gauge-value">--</span>
+                            <span class="unit unit-lg" id="depth-gauge-unit">m</span>
+                        </div>
+
+                        <!-- gauge bar (clearance) -->
+                        <div class="mini-gauge" id="depth-mini-gauge" role="img" aria-label="Depth clearance">
+                            <div class="mini-gauge-fill" id="depth-mini-gauge-fill"></div>
+                        </div>
+
+                        <!-- draft info -->
+                        <div class="gauge-line gauge-line--rate" id="depth-draft-gauge">
+                            <span class="value-rate" id="depth-draft-gauge-value">1.5</span>
+                            <span class="unit-rate" id="depth-draft-gauge-unit">m draft</span>
                         </div>
                     </div>
                 </div>
