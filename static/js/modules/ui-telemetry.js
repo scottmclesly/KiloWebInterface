@@ -141,6 +141,10 @@ export function initializeBareGaugeVariantToggle() {
   const toggle = document.getElementById('bare-gauges-variant-toggle');
   if (!block || !toggle) return;
 
+  const isLegacyEnabled = () => {
+    try { return localStorage.getItem('kiloBareGaugeScaleMode') === 'legacy'; } catch (_) { return false; }
+  };
+
   const gauges = Array.from(block.querySelectorAll('.bare-gauge')).sort((a, b) => {
     const aOrder = Number.parseInt(a.id.replace('bare-gauge-', ''), 10) || Number.MAX_SAFE_INTEGER;
     const bOrder = Number.parseInt(b.id.replace('bare-gauge-', ''), 10) || Number.MAX_SAFE_INTEGER;
@@ -157,6 +161,7 @@ export function initializeBareGaugeVariantToggle() {
   if (variantIndex < 0) variantIndex = variants.length - 1;
 
   const applyVariant = (count) => {
+    if (isLegacyEnabled()) return;
     block.dataset.bareVariant = String(count);
     gauges.forEach((gauge, index) => {
       gauge.hidden = index >= count;
@@ -166,12 +171,123 @@ export function initializeBareGaugeVariantToggle() {
     toggle.setAttribute('aria-label', `Switch bare-gauge layout (${count} active)`);
   };
 
-  applyVariant(variants[variantIndex]);
+  if (!isLegacyEnabled()) {
+    applyVariant(variants[variantIndex]);
+  }
 
   toggle.addEventListener('click', () => {
+    if (isLegacyEnabled()) return;
     variantIndex = (variantIndex + 1) % variants.length;
     applyVariant(variants[variantIndex]);
   });
+}
+
+export function initializeBareGaugeScaleToggle() {
+  const block = document.getElementById('bare-gauges-block');
+  const toggle = document.getElementById('zen-bare-scale-toggle');
+  if (!block || !toggle) return;
+
+  const STORAGE_KEY = 'kiloBareGaugeScaleMode';
+  const LEGACY_VALUE = 'legacy';
+  const variants = [2, 4, 6, 8, 10, 12];
+  const leftSlots = [1, 3, 5, 7, 9, 11];
+  const rightSlots = [2, 4, 6, 8, 10, 12];
+  let baseVariant = block.dataset.bareVariant || '12';
+  let rafId = null;
+
+  const isLegacyMode = () => block.dataset.bareScale === LEGACY_VALUE;
+
+  const getActiveCount = (slots) => slots.reduce((count, slot) => {
+    const gauge = document.getElementById(`bare-gauge-${slot}`);
+    if (!gauge || gauge.hidden) return count;
+    if (gauge.dataset.bareSlotActive === 'false') return count;
+    return count + 1;
+  }, 0);
+
+  const resolveVariantForRows = (rowCount) => {
+    const safeRows = Math.max(1, rowCount);
+    const target = Math.min(12, safeRows * 2);
+    return variants.find((variant) => variant >= target) || variants[variants.length - 1];
+  };
+
+  const applyLegacyVariant = () => {
+    if (!isLegacyMode()) return;
+    const leftVariant = String(resolveVariantForRows(getActiveCount(leftSlots)));
+    const rightVariant = String(resolveVariantForRows(getActiveCount(rightSlots)));
+
+    leftSlots.forEach((slot) => {
+      const gauge = document.getElementById(`bare-gauge-${slot}`);
+      if (!gauge) return;
+      gauge.dataset.bareScaleVariant = leftVariant;
+    });
+
+    rightSlots.forEach((slot) => {
+      const gauge = document.getElementById(`bare-gauge-${slot}`);
+      if (!gauge) return;
+      gauge.dataset.bareScaleVariant = rightVariant;
+    });
+  };
+
+  const scheduleLegacyVariant = () => {
+    if (!isLegacyMode()) return;
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      applyLegacyVariant();
+    });
+  };
+
+  const setLegacyMode = (enabled) => {
+    if (enabled) {
+      baseVariant = block.dataset.bareVariant || baseVariant || '12';
+      block.dataset.bareScale = LEGACY_VALUE;
+      scheduleLegacyVariant();
+      return;
+    }
+    block.removeAttribute('data-bare-scale');
+    [...leftSlots, ...rightSlots].forEach((slot) => {
+      const gauge = document.getElementById(`bare-gauge-${slot}`);
+      if (!gauge) return;
+      delete gauge.dataset.bareScaleVariant;
+    });
+    if (baseVariant && block.dataset.bareVariant !== baseVariant) {
+      block.dataset.bareVariant = baseVariant;
+    }
+  };
+
+  const stored = (() => {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; }
+  })();
+  const isLegacy = stored === LEGACY_VALUE;
+  toggle.checked = isLegacy;
+  setLegacyMode(isLegacy);
+
+  toggle.addEventListener('change', () => {
+    const enabled = Boolean(toggle.checked);
+    setLegacyMode(enabled);
+    try {
+      localStorage.setItem(STORAGE_KEY, enabled ? LEGACY_VALUE : 'current');
+    } catch (_) {}
+  });
+
+  window.addEventListener('zen:configChanged', () => {
+    scheduleLegacyVariant();
+  });
+
+  if (typeof MutationObserver !== 'undefined') {
+    const observer = new MutationObserver(() => {
+      if (isLegacyMode()) {
+        scheduleLegacyVariant();
+      } else if (block.dataset.bareVariant) {
+        baseVariant = block.dataset.bareVariant;
+      }
+    });
+    observer.observe(block, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-bare-variant', 'data-bare-metric', 'data-bare-type', 'hidden']
+    });
+  }
 }
 
 

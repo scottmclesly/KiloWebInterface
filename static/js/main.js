@@ -27,7 +27,8 @@ import {
     initializeSensorToggles,
     initializePiStatusWidgets,
     initializeZenGaugeModeToggle,
-    initializeBareGaugeVariantToggle
+    initializeBareGaugeVariantToggle,
+    initializeBareGaugeScaleToggle
 } from './modules/ui-telemetry.js';
 import { 
     initializeSafetyCaps, 
@@ -164,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeZenGaugeModeToggle();
         initializeBareGaugeVariantToggle();
         initializeBareGaugeBinding();
+        initializeBareGaugeScaleToggle();
         initializeDrawerTabs();
         initializeCommToggles();
         initializeSoloToggles();
