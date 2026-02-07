@@ -1,6 +1,6 @@
-/* Moving map underlay powered by OpenLayers */
+/* Moving map underlay powered by MapboxGL JS (primary) with Leaflet failover */
 
-import { createAISLayer } from './ais-layer.js';
+import { createAISLayer, restoreAISLayer } from './ais-layer.js';
 
 // ============================================================================
 // CONFIGURATION
@@ -10,7 +10,6 @@ const MAP_CONFIG = Object.freeze({
   defaultZoom: 16,
   fallbackCenter: [0, 0], // [lng, lat]
   boatIcon: Object.freeze({
-    url: '/static/images/iron-icon.svg',
     scale: 1,
     size: [64, 64]
   }),
@@ -21,56 +20,52 @@ const MAP_CONFIG = Object.freeze({
   })
 });
 
-// Base layer configurations (free tile services with global coverage)
-const BASEMAP_SOURCES = Object.freeze({
-  cartoDark: {
-    name: 'CartoDB Dark',
-    url: 'https://{a-d}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO'
-  },
-  cartoVoyager: {
-    name: 'CartoDB Voyager',
-    url: 'https://{a-d}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO'
-  },
-  osm: {
-    name: 'OpenStreetMap',
-    url: 'https://{a-c}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors'
-  },
-  esriSatellite: {
-    name: 'ESRI Satellite (land only)',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Esri, Maxar, Earthstar Geographics'
-  }
+// Mapbox-hosted style URLs (require Mapbox access token)
+const MAPBOX_STYLES = Object.freeze({
+  lightTerrain: 'mapbox://styles/mapbox/outdoors-v12',
+  darkTerrain: 'mapbox://styles/mapbox/dark-v11',
+  satellite: 'mapbox://styles/mapbox/satellite-streets-v12'
 });
 
 // Vector Charts configuration (requires API token from vectorcharts.com)
-// Uses Mapbox Vector Tiles via ol-mapbox-style library
 const VECTOR_CHARTS_CONFIG = Object.freeze({
   name: 'Vector Charts (Nautical)',
   styleUrl: 'https://api.vectorcharts.com/api/v1/styles/base.json',
   attribution: 'Vector Charts',
   storageKey: 'kiloVectorChartsToken',
-  // Available themes: 'day', 'night'
   defaultTheme: 'night'
 });
 
-// Overlay layer configurations (XYZ tile layers)
+// Mapping of UI toggle keys → arrays of layer ID substrings in the VC style
+// These prefixes match common S-57/IHO feature abbreviations used by Vector Charts
+const VC_LAYER_GROUPS = Object.freeze({
+  depthAreas:  ['depare', 'depcnt', 'depth_area', 'depth_contour', 'drgare', 'soundg'],
+  buoyage:     ['boyage', 'buoy', 'beacon', 'bcn', 'litves', 'daymar'],
+  lights:      ['light', 'signal', 'rtpbcn', 'radrfl', 'fogsig', 'lndmrk'],
+  restricted:  ['resare', 'achbrt', 'restrict', 'mipare', 'ctnare', 'exezne', 'prcare'],
+  landAreas:   ['lndare', 'coalne', 'slcons', 'land', 'coast', 'lakare', 'rivbnk', 'buisgl'],
+  fairways:    ['fairwy', 'tsslpt', 'tss', 'dwrtcl', 'feryrt', 'rcrtcl', 'navlne'],
+  anchorage:   ['achare', 'anchor', 'berths'],
+  cables:      ['cblsub', 'cblare', 'cblohd', 'pipsol', 'pipare', 'pipohd'],
+  wrecks:      ['wrecks', 'obstrn', 'uwtroc', 'hulkes', 'fshfac'],
+  portInfra:   ['ponton', 'hulkes', 'morfac', 'pilbop', 'cranes', 'gatcon', 'drydoc', 'gridiron', 'slipwy'],
+  tidal:       ['ts_', 'tidal', 'curent', 'wattur', 'tidway']
+});
+
+// Overlay raster tile sources
 const OVERLAY_SOURCES = Object.freeze({
   enc: {
     name: 'ENC Nautical Charts',
-    url: 'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+    tiles: ['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'],
     attribution: 'OpenSeaMap contributors',
-    type: 'xyz'
+    defaultVisible: false
   },
   gebcoContours: {
     name: 'GEBCO Bathymetry',
-    url: 'https://tiles.arcgis.com/tiles/C8EMgrsFcRFL6LrL/arcgis/rest/services/GEBCO_contours/MapServer/tile/{z}/{y}/{x}',
+    tiles: ['https://tiles.arcgis.com/tiles/C8EMgrsFcRFL6LrL/arcgis/rest/services/GEBCO_contours/MapServer/tile/{z}/{y}/{x}'],
     attribution: 'GEBCO, NOAA NCEI',
-    type: 'xyz',
     maxZoom: 10,
-    defaultVisible: true  // GEBCO is default bathymetry
+    defaultVisible: false
   }
 });
 
@@ -79,106 +74,87 @@ const VECTOR_DEPTH_CONFIG = Object.freeze({
   proxyUrl: '/api/depth-contours',
   depthField: 'VALDCO',
   attribution: 'NOAA Office of Coast Survey',
-  defaultVisible: false  // NOAA vector is alternative to GEBCO
+  defaultVisible: false
 });
 
 // ============================================================================
 // STATE
 // ============================================================================
 
-let mapInstance = null;
-let boatFeature = null;
-let breadcrumbFeature = null;
-let boatVectorSource = null;
-let breadcrumbSource = null;
+let activeEngine = null;         // 'mapbox' | 'leaflet'
+let mapInstance = null;          // mapboxgl.Map or L.map
+let boatMarker = null;           // mapboxgl.Marker or L.marker
+let boatMarkerEl = null;         // HTMLElement for Mapbox marker
+let breadcrumbPolyline = null;   // Leaflet polyline (fallback only)
 let pendingState = null;
 let lastHeadingDeg = null;
-let viewMode = 'north-up'; // 'north-up' or 'head-up'
+let lastKnownLngLat = null;
+let viewMode = 'north-up';      // 'north-up' or 'head-up'
+let followMode = true;           // Follow boat vs free pan
 let breadcrumbPositions = [];
-let baseLayers = {};
-let overlayLayers = {};
-let currentBaseLayer = 'cartoDark';
-let loggedOLWarning = false;
-let vectorDepthLayer = null;
-let vectorDepthSource = null;
-let vectorChartsLayer = null;
-let vectorChartsTheme = VECTOR_CHARTS_CONFIG.defaultTheme;
-let vectorChartsLayerIds = []; // Track layers added by olms.apply() for cleanup
+let currentBaseLayer = 'vectorChartsNight';
+let loggedWarning = false;
+let boatDraftMeters = 1.5;
+let enable3D = false;
+let pitch3D = 60;
+let vcLayerVisibility = {};
+let overlayVisibility = {};      // Track overlay visible states
+let trailColor = 'rgba(255, 189, 10, 0.7)';  // Mutable trail color (MAP_CONFIG is frozen)
+let trailDotted = false;                       // Mutable dotted state
+let draftDangerColor = '#B41E1E';              // Draft warning shading color (hex)
+let depthContoursVisible = false;
+let vcStyleCache = {};           // Cache fetched VC style JSONs
 
-// Boat icon configuration (mutable for runtime changes)
+// Boat icon configuration
 const BOAT_ICON_URLS = Object.freeze({
   generic: '/static/images/boat.svg',
   kilo: '/static/images/kiloold-icon.svg',
   iron: '/static/images/iron-icon.svg',
   arrow: '/static/images/navigation-arrow-svgrepo-com.svg'
 });
-let currentBoatIconKey = 'iron'; // Default to Iron
+let currentBoatIconKey = 'iron';
 let currentBoatIconUrl = BOAT_ICON_URLS.iron;
 
 // ============================================================================
-// UTILITIES
+// TOKEN MANAGEMENT
 // ============================================================================
 
-function ensureOLReady() {
-  const ready = typeof ol !== 'undefined';
-  if (!ready && !loggedOLWarning) {
-    console.warn('OpenLayers not loaded; moving map layer disabled until it becomes available.');
-    loggedOLWarning = true;
+function getMapboxToken() {
+  try {
+    return localStorage.getItem('kiloMapboxToken') || null;
+  } catch { return null; }
+}
+
+function setMapboxToken(token) {
+  try {
+    if (token) {
+      localStorage.setItem('kiloMapboxToken', token);
+    } else {
+      localStorage.removeItem('kiloMapboxToken');
+    }
+    return true;
+  } catch (err) {
+    console.warn('[Map] Failed to store Mapbox token:', err);
+    return false;
   }
-  return ready;
 }
 
-function createBoatStyle(headingDeg) {
-  const rotation = Number.isFinite(headingDeg) ? (headingDeg * Math.PI) / 180 : 0;
-  return new ol.style.Style({
-    image: new ol.style.Icon({
-      src: currentBoatIconUrl,
-      scale: MAP_CONFIG.boatIcon.scale,
-      rotation: rotation,
-      rotateWithView: viewMode === 'head-up'
-    })
-  });
+function hasMapboxToken() {
+  return Boolean(getMapboxToken());
 }
 
-function createBreadcrumbStyle() {
-  return new ol.style.Style({
-    stroke: new ol.style.Stroke({
-      color: MAP_CONFIG.breadcrumb.strokeColor,
-      width: MAP_CONFIG.breadcrumb.strokeWidth
-    })
-  });
-}
-
-// ============================================================================
-// VECTOR CHARTS (NAUTICAL)
-// ============================================================================
-
-/**
- * Get Vector Charts API token from localStorage
- * @returns {string|null} The stored token or null
- */
 function getVectorChartsToken() {
   try {
     return localStorage.getItem(VECTOR_CHARTS_CONFIG.storageKey) || null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
-/**
- * Set Vector Charts API token in localStorage
- * @param {string|null} token - The token to store, or null to remove
- */
 function setVectorChartsToken(token) {
   try {
     if (token) {
       localStorage.setItem(VECTOR_CHARTS_CONFIG.storageKey, token);
     } else {
       localStorage.removeItem(VECTOR_CHARTS_CONFIG.storageKey);
-    }
-    // Refresh the layer if it exists
-    if (vectorChartsLayer && mapInstance) {
-      updateVectorChartsLayer();
     }
     return true;
   } catch (err) {
@@ -187,542 +163,49 @@ function setVectorChartsToken(token) {
   }
 }
 
-/**
- * Check if Vector Charts is available (token exists)
- * @returns {boolean}
- */
 function hasVectorChartsToken() {
   return Boolean(getVectorChartsToken());
 }
 
-/**
- * Set Vector Charts theme (day/night)
- * @param {string} theme - 'day' or 'night'
- */
-function setVectorChartsTheme(theme) {
-  if (theme !== 'day' && theme !== 'night') return;
-  vectorChartsTheme = theme;
-  if (vectorChartsLayer && mapInstance) {
-    updateVectorChartsLayer();
-  }
-}
+// ============================================================================
+// PERSISTENCE HELPERS
+// ============================================================================
 
-/**
- * Create Vector Charts layer group placeholder
- * Actual rendering is done via ol-mapbox-style when layer is activated
- */
-function createVectorChartsLayer() {
-  // Create a layer group that will hold the Vector Charts layers
-  vectorChartsLayer = new ol.layer.Group({
-    visible: false,
-    properties: { layerKey: 'vectorCharts' }
-  });
-
-  return vectorChartsLayer;
-}
-
-/**
- * Apply Vector Charts style to the map using ol-mapbox-style
- * @returns {Promise<boolean>} Whether the style was applied successfully
- */
-async function applyVectorChartsStyle() {
-  if (!mapInstance || !vectorChartsLayer) return false;
-
-  const token = getVectorChartsToken();
-  if (!token) {
-    console.log('[Map] Vector Charts token not configured');
-    return false;
-  }
-
-  // Check if olms is available
-  if (typeof olms === 'undefined') {
-    console.warn('[Map] ol-mapbox-style library not loaded');
-    return false;
-  }
-
+function loadPersistedSettings() {
   try {
-    // Fetch the style JSON with token and theme
-    const styleUrl = `${VECTOR_CHARTS_CONFIG.styleUrl}?token=${token}&theme=${vectorChartsTheme}`;
-    console.log('[Map] Fetching Vector Charts style with theme:', vectorChartsTheme);
+    const draft = localStorage.getItem('kiloBoatDraft');
+    if (draft !== null) boatDraftMeters = parseFloat(draft) || 1.5;
 
-    const response = await fetch(styleUrl);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    const mode3d = localStorage.getItem('kilo3DMode');
+    if (mode3d) {
+      const parsed = JSON.parse(mode3d);
+      enable3D = parsed.enabled ?? false;
+      pitch3D = parsed.pitch ?? 60;
     }
 
-    const styleJson = await response.json();
+    const vcVis = localStorage.getItem('kiloVCLayerVisibility');
+    if (vcVis) vcLayerVisibility = JSON.parse(vcVis);
 
-    // Transform URLs in the style to include the token
-    // Vector Charts requires token on tile/sprite/glyph requests
-    const transformUrl = (url) => {
-      if (url && url.includes('vectorcharts.com') && !url.includes('token=')) {
-        return url + (url.includes('?') ? '&' : '?') + 'token=' + token;
-      }
-      return url;
-    };
+    const savedBase = localStorage.getItem('kiloBaseLayer');
+    if (savedBase) currentBaseLayer = savedBase;
 
-    // Add token to sprite and glyphs URLs
-    if (styleJson.sprite) {
-      styleJson.sprite = transformUrl(styleJson.sprite);
-    }
-    if (styleJson.glyphs) {
-      styleJson.glyphs = transformUrl(styleJson.glyphs);
-    }
+    const savedFollow = localStorage.getItem('kiloFollowMode');
+    if (savedFollow !== null) followMode = savedFollow !== 'false';
 
-    // Add token to all source tile URLs
-    if (styleJson.sources) {
-      for (const sourceId in styleJson.sources) {
-        const source = styleJson.sources[sourceId];
-        if (source.tiles) {
-          source.tiles = source.tiles.map(transformUrl);
-        }
-        if (source.url) {
-          source.url = transformUrl(source.url);
-        }
-      }
-    }
+    const savedView = localStorage.getItem('kiloViewMode');
+    if (savedView === 'north-up' || savedView === 'head-up') viewMode = savedView;
 
-    // Clear existing layers in the group
-    vectorChartsLayer.getLayers().clear();
+    const savedOverlays = localStorage.getItem('kiloOverlayVisibility');
+    if (savedOverlays) overlayVisibility = JSON.parse(savedOverlays);
 
-    // Track layers before olms.apply() so we can clean up later
-    const layersBefore = mapInstance.getLayers().getArray().slice();
+    const savedDepth = localStorage.getItem('kiloDepthContoursVisible');
+    if (savedDepth !== null) depthContoursVisible = savedDepth === 'true';
 
-    // Apply the style using olms
-    // Use transformRequest for any additional URL transformations at runtime
-    await olms.apply(mapInstance, styleJson, {
-      target: vectorChartsLayer,
-      transformRequest: (url, type) => {
-        if (url && url.includes('vectorcharts.com') && !url.includes('token=')) {
-          return new Request(url + (url.includes('?') ? '&' : '?') + 'token=' + token);
-        }
-        return new Request(url);
-      }
-    });
-
-    // Track which layers were added by olms (for cleanup when switching basemaps)
-    const layersAfter = mapInstance.getLayers().getArray();
-    vectorChartsLayerIds = layersAfter
-      .filter(layer => !layersBefore.includes(layer))
-      .map(layer => ol.util.getUid(layer));
-
-    console.log('[Map] Vector Charts style applied successfully, tracked', vectorChartsLayerIds.length, 'new layers');
-    return true;
-  } catch (err) {
-    console.error('[Map] Failed to apply Vector Charts style:', err);
-    return false;
-  }
-}
-
-/**
- * Update Vector Charts layer (re-apply style with new token/theme)
- */
-async function updateVectorChartsLayer() {
-  if (!vectorChartsLayer) return;
-
-  const token = getVectorChartsToken();
-  if (!token) {
-    vectorChartsLayer.setVisible(false);
-    return;
-  }
-
-  // Re-apply the style
-  const success = await applyVectorChartsStyle();
-  if (!success) {
-    vectorChartsLayer.setVisible(false);
-  }
-
-  console.log('[Map] Vector Charts layer updated with theme:', vectorChartsTheme);
-}
-
-// ============================================================================
-// VECTOR DEPTH CONTOURS
-// ============================================================================
-
-/**
- * Create style for depth contour feature based on depth value
- */
-function createDepthContourStyle(feature) {
-  const depth = feature.get('VALDCO');
-  if (!Number.isFinite(depth)) return null;
-
-  // Color gradient based on depth (shallow = cyan, deep = dark blue)
-  let color, width;
-  if (depth <= 3) {
-    color = '#00ffff'; // Cyan - very shallow (danger)
-    width = 2.5;
-  } else if (depth <= 5) {
-    color = '#00e5ff';
-    width = 2;
-  } else if (depth <= 10) {
-    color = '#00ccff';
-    width = 1.5;
-  } else if (depth <= 20) {
-    color = '#0099ff';
-    width = 1.2;
-  } else if (depth <= 50) {
-    color = '#0066ff';
-    width = 1;
-  } else {
-    color = '#0044cc';
-    width = 0.8;
-  }
-
-  return new ol.style.Style({
-    stroke: new ol.style.Stroke({
-      color: color,
-      width: width
-    }),
-    text: new ol.style.Text({
-      text: depth.toFixed(1) + 'm',
-      font: '10px sans-serif',
-      fill: new ol.style.Fill({ color: '#ffffff' }),
-      stroke: new ol.style.Stroke({ color: '#000000', width: 2 }),
-      placement: 'line',
-      maxAngle: Math.PI / 6,
-      overflow: true
-    })
-  });
-}
-
-/**
- * Load vector depth contours for given extent via local proxy
- * Uses OpenLayers loader signature with success/failure callbacks
- * Note: 'this' refers to the ol.source.Vector instance when called by OpenLayers
- */
-function loadVectorDepthContours(extent, resolution, projection, success, failure) {
-  const source = this; // 'this' is the Vector source in OpenLayers loaders
-
-  // Transform extent to WGS84
-  const [minX, minY, maxX, maxY] = ol.proj.transformExtent(extent, projection, 'EPSG:4326');
-
-  // Use local proxy to bypass CORS
-  const url = new URL(VECTOR_DEPTH_CONFIG.proxyUrl, window.location.origin);
-  url.searchParams.set('minX', minX.toFixed(6));
-  url.searchParams.set('minY', minY.toFixed(6));
-  url.searchParams.set('maxX', maxX.toFixed(6));
-  url.searchParams.set('maxY', maxY.toFixed(6));
-
-  console.log('[Map] Fetching depth contours for extent:', { minX, minY, maxX, maxY });
-
-  fetch(url)
-    .then(response => {
-      if (!response.ok) {
-        console.warn('[Map] Depth contour fetch failed:', response.status);
-        if (failure) failure();
-        return null;
-      }
-      return response.json();
-    })
-    .then(geojson => {
-      if (!geojson) return;
-
-      // Check for proxy error
-      if (geojson.error) {
-        console.warn('[Map] Depth contour proxy error:', geojson.error);
-        if (failure) failure();
-        return;
-      }
-
-      if (geojson.features && geojson.features.length > 0) {
-        const features = new ol.format.GeoJSON().readFeatures(geojson, {
-          featureProjection: projection
-        });
-        source.addFeatures(features);
-        console.log(`[Map] Loaded ${features.length} depth contour features`);
-        if (success) success(features);
-      } else {
-        console.log('[Map] No depth contour features in extent');
-        if (success) success([]);
-      }
-    })
-    .catch(err => {
-      console.warn('[Map] Error loading depth contours:', err);
-      if (failure) failure();
-    });
-}
-
-/**
- * Create vector depth contour layer
- */
-function createVectorDepthLayer() {
-  console.log('[Map] Creating vector depth contour layer');
-
-  vectorDepthSource = new ol.source.Vector({
-    loader: loadVectorDepthContours,
-    strategy: ol.loadingstrategy.bbox
-  });
-
-  vectorDepthLayer = new ol.layer.Vector({
-    source: vectorDepthSource,
-    style: createDepthContourStyle,
-    visible: VECTOR_DEPTH_CONFIG.defaultVisible,
-    opacity: 0.9,
-    zIndex: 40,
-    properties: { layerKey: 'depthContours' }
-  });
-
-  console.log('[Map] Vector depth layer created, visible:', VECTOR_DEPTH_CONFIG.defaultVisible);
-  return vectorDepthLayer;
-}
-
-// ============================================================================
-// LAYER MANAGEMENT
-// ============================================================================
-
-function createBaseLayer(key) {
-  const config = BASEMAP_SOURCES[key];
-  if (!config) return null;
-
-  console.log(`[Map] Creating base layer: ${key} with URL: ${config.url}`);
-
-  return new ol.layer.Tile({
-    source: new ol.source.XYZ({
-      url: config.url,
-      attributions: config.attribution,
-      crossOrigin: 'anonymous'
-    }),
-    visible: key === currentBaseLayer,
-    properties: { layerKey: key }
-  });
-}
-
-function createOverlayLayer(key) {
-  const config = OVERLAY_SOURCES[key];
-  if (!config) return null;
-
-  console.log(`[Map] Creating overlay layer: ${key}, defaultVisible: ${config.defaultVisible ?? true}`);
-
-  // XYZ tile layer
-  const sourceOptions = {
-    url: config.url,
-    attributions: config.attribution,
-    crossOrigin: 'anonymous'
-  };
-
-  // Add maxZoom if specified (e.g., for GEBCO)
-  if (config.maxZoom) {
-    sourceOptions.maxZoom = config.maxZoom;
-  }
-
-  return new ol.layer.Tile({
-    source: new ol.source.XYZ(sourceOptions),
-    visible: config.defaultVisible ?? true,
-    opacity: 0.8,
-    properties: { layerKey: key }
-  });
-}
-
-function setBaseLayer(key) {
-  console.log(`[Map] setBaseLayer called with key: ${key}`);
-  console.log(`[Map] Available base layers:`, Object.keys(baseLayers));
-
-  if (!mapInstance) {
-    console.error(`[Map] Map not initialized yet`);
-    return;
-  }
-
-  // Handle Vector Charts as a special basemap
-  if (key === 'vectorCharts') {
-    if (!hasVectorChartsToken()) {
-      console.warn('[Map] Cannot switch to Vector Charts: no API token configured');
-      return;
-    }
-    // Hide all standard base layers
-    Object.values(baseLayers).forEach(layer => layer.setVisible(false));
-    // Apply and show Vector Charts
-    if (vectorChartsLayer) {
-      // Apply the Mapbox style and show the layer
-      applyVectorChartsStyle().then(success => {
-        if (success) {
-          vectorChartsLayer.setVisible(true);
-          console.log('[Map] Switched to Vector Charts basemap');
-        } else {
-          console.error('[Map] Failed to load Vector Charts style');
-        }
-      });
-    }
-    currentBaseLayer = key;
-    return;
-  }
-
-  // Standard basemap handling
-  if (!BASEMAP_SOURCES[key]) {
-    console.error(`[Map] Unknown base layer key: ${key}`);
-    return;
-  }
-
-  currentBaseLayer = key;
-
-  // Hide Vector Charts if switching to standard basemap
-  if (vectorChartsLayer) {
-    vectorChartsLayer.setVisible(false);
-    // Also clear the layers inside the group to free resources
-    vectorChartsLayer.getLayers().clear();
-
-    // Remove any layers added directly to map by olms
-    if (vectorChartsLayerIds.length > 0) {
-      console.log('[Map] Removing', vectorChartsLayerIds.length, 'Vector Charts layers from map');
-      const mapLayers = mapInstance.getLayers();
-      vectorChartsLayerIds.forEach(uid => {
-        const layer = mapLayers.getArray().find(l => ol.util.getUid(l) === uid);
-        if (layer) {
-          mapLayers.remove(layer);
-        }
-      });
-      vectorChartsLayerIds = [];
-    }
-  }
-
-  Object.entries(baseLayers).forEach(([layerKey, layer]) => {
-    const shouldBeVisible = layerKey === key;
-    console.log(`[Map] Setting layer ${layerKey} visible: ${shouldBeVisible}`);
-    layer.setVisible(shouldBeVisible);
-  });
-}
-
-function setOverlayVisible(key, visible) {
-  console.log(`[Map] setOverlayVisible called: key=${key}, visible=${visible}`);
-
-  // Handle vector depth contours layer
-  if (key === 'depthContours') {
-    if (vectorDepthLayer) {
-      console.log('[Map] Setting depth contours layer visible:', visible);
-      vectorDepthLayer.setVisible(visible);
-      // Force a refresh of the source if enabling
-      if (visible && vectorDepthSource) {
-        vectorDepthSource.refresh();
-      }
-    } else {
-      console.warn('[Map] vectorDepthLayer not initialized');
-    }
-    return;
-  }
-  // Handle other overlay layers
-  if (!overlayLayers[key]) {
-    console.warn(`[Map] Unknown overlay key: ${key}`);
-    return;
-  }
-  overlayLayers[key].setVisible(visible);
-}
-
-function getAvailableBaseLayers() {
-  return Object.entries(BASEMAP_SOURCES).map(([key, config]) => ({
-    key,
-    name: config.name,
-    active: key === currentBaseLayer
-  }));
-}
-
-function getAvailableOverlays() {
-  return Object.entries(OVERLAY_SOURCES).map(([key, config]) => ({
-    key,
-    name: config.name,
-    visible: overlayLayers[key]?.getVisible() ?? true
-  }));
-}
-
-// ============================================================================
-// VIEW MODES
-// ============================================================================
-
-function setViewMode(mode) {
-  if (mode !== 'north-up' && mode !== 'head-up') return;
-
-  viewMode = mode;
-
-  if (!mapInstance) return;
-
-  if (mode === 'north-up') {
-    mapInstance.getView().setRotation(0);
-  } else if (mode === 'head-up' && Number.isFinite(lastHeadingDeg)) {
-    mapInstance.getView().setRotation((-lastHeadingDeg * Math.PI) / 180);
-  }
-
-  // Update boat icon style
-  if (boatFeature) {
-    boatFeature.setStyle(createBoatStyle(lastHeadingDeg));
-  }
-}
-
-function getViewMode() {
-  return viewMode;
-}
-
-// ============================================================================
-// BREADCRUMB TRAIL
-// ============================================================================
-
-function updateBreadcrumb(coords) {
-  if (!breadcrumbSource) return;
-
-  const projCoords = ol.proj.fromLonLat(coords);
-  breadcrumbPositions.push(projCoords);
-
-  // Limit trail length
-  if (breadcrumbPositions.length > MAP_CONFIG.breadcrumb.maxPoints) {
-    breadcrumbPositions.shift();
-  }
-
-  if (!breadcrumbFeature) {
-    breadcrumbFeature = new ol.Feature({
-      geometry: new ol.geom.LineString(breadcrumbPositions)
-    });
-    breadcrumbFeature.setStyle(createBreadcrumbStyle());
-    breadcrumbSource.addFeature(breadcrumbFeature);
-  } else {
-    breadcrumbFeature.getGeometry().setCoordinates(breadcrumbPositions);
-  }
-}
-
-function clearBreadcrumb() {
-  breadcrumbPositions = [];
-  if (breadcrumbFeature && breadcrumbSource) {
-    breadcrumbSource.removeFeature(breadcrumbFeature);
-    breadcrumbFeature = null;
-  }
-}
-
-// ============================================================================
-// BOAT ICON
-// ============================================================================
-
-/**
- * Set the boat icon displayed on the map
- * @param {string} iconKey - One of: 'generic', 'kilo', 'iron', 'arrow'
- */
-function setBoatIcon(iconKey) {
-  const url = BOAT_ICON_URLS[iconKey];
-  if (!url) {
-    console.warn('Unknown boat icon key:', iconKey);
-    return;
-  }
-
-  currentBoatIconKey = iconKey;
-  currentBoatIconUrl = url;
-
-  // Save preference to localStorage
-  try {
-    localStorage.setItem('kiloBoatIcon', iconKey);
+    const savedDangerColor = localStorage.getItem('kiloDraftDangerColor');
+    if (savedDangerColor) draftDangerColor = savedDangerColor;
   } catch {}
-
-  // Update the boat feature style if it exists
-  if (boatFeature) {
-    boatFeature.setStyle(createBoatStyle(lastHeadingDeg));
-  }
 }
 
-/**
- * Get the current boat icon key
- * @returns {string} The current icon key
- */
-function getBoatIcon() {
-  return currentBoatIconKey;
-}
-
-/**
- * Load boat icon preference from localStorage
- */
 function loadBoatIconPreference() {
   try {
     const saved = localStorage.getItem('kiloBoatIcon');
@@ -734,18 +217,686 @@ function loadBoatIconPreference() {
 }
 
 // ============================================================================
-// MAP STATE APPLICATION
+// VECTOR CHARTS STYLE MANAGEMENT
 // ============================================================================
 
-function applyStateToMap({ lat, lng, heading }) {
-  if (!mapInstance || !boatFeature) return;
+function isVectorChartsBase(key) {
+  const k = key || currentBaseLayer;
+  return k === 'vectorChartsDay' || k === 'vectorChartsNight';
+}
 
+/**
+ * Fetch and cache Vector Charts style JSON with token + theme
+ */
+async function fetchVCStyle(theme) {
+  const token = getVectorChartsToken();
+  if (!token) {
+    console.warn('[Map] No Vector Charts token configured');
+    return null;
+  }
+
+  const cacheKey = `${theme}:${token}`;
+  if (vcStyleCache[cacheKey]) return JSON.parse(JSON.stringify(vcStyleCache[cacheKey]));
+
+  try {
+    const url = `${VECTOR_CHARTS_CONFIG.styleUrl}?token=${token}&theme=${theme}`;
+    console.log('[Map] Fetching Vector Charts style, theme:', theme);
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
+    const styleJson = await resp.json();
+
+    // Transform URLs to include token
+    const addToken = (u) => {
+      if (u && u.includes('vectorcharts.com') && !u.includes('token=')) {
+        return u + (u.includes('?') ? '&' : '?') + 'token=' + token;
+      }
+      return u;
+    };
+
+    if (styleJson.sprite) styleJson.sprite = addToken(styleJson.sprite);
+    if (styleJson.glyphs) styleJson.glyphs = addToken(styleJson.glyphs);
+    if (styleJson.sources) {
+      for (const srcId in styleJson.sources) {
+        const src = styleJson.sources[srcId];
+        if (src.tiles) src.tiles = src.tiles.map(addToken);
+        if (src.url) src.url = addToken(src.url);
+      }
+    }
+
+    vcStyleCache[cacheKey] = styleJson;
+    return JSON.parse(JSON.stringify(styleJson));
+  } catch (err) {
+    console.error('[Map] Failed to fetch Vector Charts style:', err);
+    return null;
+  }
+}
+
+/**
+ * Get the Mapbox style for a given base layer key
+ */
+async function getStyleForBaseLayer(key) {
+  if (key === 'vectorChartsDay') return await fetchVCStyle('day');
+  if (key === 'vectorChartsNight') return await fetchVCStyle('night');
+  return MAPBOX_STYLES[key] || MAPBOX_STYLES.darkTerrain;
+}
+
+// ============================================================================
+// MAPBOX ENGINE
+// ============================================================================
+
+function tryInitMapbox(container) {
+  if (typeof mapboxgl === 'undefined') {
+    console.warn('[Map] MapboxGL JS not loaded');
+    return false;
+  }
+
+  const token = getMapboxToken();
+  if (!token) {
+    console.warn('[Map] No Mapbox access token configured');
+    return false;
+  }
+
+  if (!mapboxgl.supported()) {
+    console.warn('[Map] WebGL not supported, falling back to Leaflet');
+    return false;
+  }
+
+  mapboxgl.accessToken = token;
+
+  try {
+    // Determine initial style
+    const initStyle = isVectorChartsBase() ? MAPBOX_STYLES.darkTerrain : (MAPBOX_STYLES[currentBaseLayer] || MAPBOX_STYLES.darkTerrain);
+
+    mapInstance = new mapboxgl.Map({
+      container: container,
+      style: initStyle,
+      center: MAP_CONFIG.fallbackCenter,
+      zoom: MAP_CONFIG.defaultZoom,
+      attributionControl: false,
+      interactive: true,
+      fadeDuration: 0
+    });
+
+    // Start in follow mode — disable interactions so handlers exist but are inactive
+    mapInstance.dragPan.disable();
+    mapInstance.scrollZoom.disable();
+    mapInstance.touchZoomRotate.disable();
+    mapInstance.doubleClickZoom.disable();
+    mapInstance.dragRotate.disable();
+    mapInstance.keyboard.disable();
+
+    mapInstance.on('load', async () => {
+      console.log('[Map] MapboxGL map loaded');
+      addCustomLayers();
+
+      // If initial base is VC, switch to it now that the map is ready
+      if (isVectorChartsBase()) {
+        await switchBaseLayer(currentBaseLayer);
+      }
+
+      // Apply pending state
+      if (pendingState) {
+        mbApplyState(pendingState);
+        pendingState = null;
+      }
+    });
+
+    activeEngine = 'mapbox';
+    console.log('[Map] MapboxGL initialized');
+    return true;
+  } catch (err) {
+    console.error('[Map] MapboxGL initialization failed:', err);
+    mapInstance = null;
+    return false;
+  }
+}
+
+// ============================================================================
+// CUSTOM LAYERS (re-added after every style change)
+// ============================================================================
+
+function addCustomLayers() {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+
+  addBoatMarker();
+  addBreadcrumbLayer();
+  addOverlayRasterSources();
+  addDepthContoursLayer();
+  createAISLayer(mapInstance);
+
+  // Apply persisted states
+  applyVCLayerVisibility();
+  applyBoatDraftShading();
+  if (enable3D) apply3DTerrain(true);
+}
+
+/**
+ * Called on style.load after base layer switch to restore all custom layers
+ */
+function restoreCustomLayers() {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+
+  // Re-add breadcrumb source+layer
+  addBreadcrumbLayer();
+  // Restore breadcrumb data
+  if (breadcrumbPositions.length > 0) {
+    const src = mapInstance.getSource('breadcrumb');
+    if (src) {
+      src.setData({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: breadcrumbPositions }
+      });
+    }
+  }
+
+  addOverlayRasterSources();
+  addDepthContoursLayer();
+  restoreAISLayer(mapInstance);
+
+  applyVCLayerVisibility();
+  applyBoatDraftShading();
+  if (enable3D) apply3DTerrain(true);
+}
+
+// ============================================================================
+// BOAT MARKER
+// ============================================================================
+
+function addBoatMarker() {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+
+  // Remove existing marker if any
+  if (boatMarker) {
+    boatMarker.remove();
+    boatMarker = null;
+  }
+
+  boatMarkerEl = document.createElement('img');
+  boatMarkerEl.src = currentBoatIconUrl;
+  boatMarkerEl.style.width = MAP_CONFIG.boatIcon.size[0] + 'px';
+  boatMarkerEl.style.height = MAP_CONFIG.boatIcon.size[1] + 'px';
+  boatMarkerEl.style.transformOrigin = 'center';
+  boatMarkerEl.className = 'kilo-boat-marker';
+
+  boatMarker = new mapboxgl.Marker({
+    element: boatMarkerEl,
+    pitchAlignment: 'map',
+    rotationAlignment: 'map'
+  })
+  .setLngLat(lastKnownLngLat || MAP_CONFIG.fallbackCenter)
+  .addTo(mapInstance);
+
+  // Apply current heading
+  updateBoatHeading(lastHeadingDeg);
+}
+
+function updateBoatHeading(headingDeg) {
+  if (!boatMarkerEl || !Number.isFinite(headingDeg)) return;
+
+  if (viewMode === 'north-up') {
+    boatMarkerEl.style.transform = `rotate(${headingDeg}deg)`;
+  } else {
+    // Head-up: boat icon points up, map rotates
+    boatMarkerEl.style.transform = 'rotate(0deg)';
+  }
+}
+
+// ============================================================================
+// BREADCRUMB TRAIL
+// ============================================================================
+
+function addBreadcrumbLayer() {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+  if (mapInstance.getSource('breadcrumb')) return; // Already exists
+
+  mapInstance.addSource('breadcrumb', {
+    type: 'geojson',
+    data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } }
+  });
+
+  mapInstance.addLayer({
+    id: 'breadcrumb-trail',
+    type: 'line',
+    source: 'breadcrumb',
+    paint: {
+      'line-color': trailColor,
+      'line-width': MAP_CONFIG.breadcrumb.strokeWidth,
+      'line-dasharray': trailDotted ? [8, 12] : [1, 0],
+      'line-opacity': 0.7
+    }
+  });
+}
+
+function updateBreadcrumb(coords) {
+  breadcrumbPositions.push(coords);
+  if (breadcrumbPositions.length > MAP_CONFIG.breadcrumb.maxPoints) {
+    breadcrumbPositions.shift();
+  }
+
+  if (activeEngine === 'mapbox' && mapInstance) {
+    const src = mapInstance.getSource('breadcrumb');
+    if (src) {
+      src.setData({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: breadcrumbPositions }
+      });
+    }
+  } else if (activeEngine === 'leaflet' && breadcrumbPolyline) {
+    breadcrumbPolyline.setLatLngs(breadcrumbPositions.map(c => [c[1], c[0]]));
+  }
+}
+
+function clearBreadcrumb() {
+  breadcrumbPositions = [];
+  if (activeEngine === 'mapbox' && mapInstance) {
+    const src = mapInstance.getSource('breadcrumb');
+    if (src) {
+      src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [] } });
+    }
+  } else if (activeEngine === 'leaflet' && breadcrumbPolyline) {
+    breadcrumbPolyline.setLatLngs([]);
+  }
+}
+
+// ============================================================================
+// RASTER OVERLAY LAYERS
+// ============================================================================
+
+function addOverlayRasterSources() {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+
+  for (const [key, config] of Object.entries(OVERLAY_SOURCES)) {
+    const srcId = `overlay-${key}-source`;
+    const layerId = `overlay-${key}-layer`;
+
+    if (mapInstance.getSource(srcId)) continue;
+
+    const sourceOpts = {
+      type: 'raster',
+      tiles: config.tiles,
+      tileSize: 256,
+      attribution: config.attribution
+    };
+    if (config.maxZoom) sourceOpts.maxzoom = config.maxZoom;
+
+    mapInstance.addSource(srcId, sourceOpts);
+
+    const isVisible = overlayVisibility[key] !== undefined
+      ? overlayVisibility[key]
+      : (config.defaultVisible ?? true);
+
+    mapInstance.addLayer({
+      id: layerId,
+      type: 'raster',
+      source: srcId,
+      layout: { visibility: isVisible ? 'visible' : 'none' },
+      paint: { 'raster-opacity': 0.8 }
+    });
+  }
+}
+
+// ============================================================================
+// VECTOR DEPTH CONTOURS (NOAA via backend proxy)
+// ============================================================================
+
+let depthContoursLoaded = false;
+
+function addDepthContoursLayer() {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+  if (mapInstance.getSource('noaa-depth-source')) return;
+
+  mapInstance.addSource('noaa-depth-source', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] }
+  });
+
+  mapInstance.addLayer({
+    id: 'noaa-depth-lines',
+    type: 'line',
+    source: 'noaa-depth-source',
+    layout: { visibility: depthContoursVisible ? 'visible' : 'none' },
+    paint: {
+      'line-color': [
+        'interpolate', ['linear'], ['get', 'VALDCO'],
+        0, '#00ffff',
+        3, '#00e5ff',
+        5, '#00ccff',
+        10, '#0099ff',
+        20, '#0066ff',
+        50, '#0044cc'
+      ],
+      'line-width': [
+        'interpolate', ['linear'], ['get', 'VALDCO'],
+        0, 2.5,
+        5, 2,
+        10, 1.5,
+        20, 1.2,
+        50, 1,
+        100, 0.8
+      ],
+      'line-opacity': 0.9
+    }
+  });
+
+  mapInstance.addLayer({
+    id: 'noaa-depth-labels',
+    type: 'symbol',
+    source: 'noaa-depth-source',
+    layout: {
+      visibility: depthContoursVisible ? 'visible' : 'none',
+      'symbol-placement': 'line',
+      'text-field': ['concat', ['to-string', ['round', ['get', 'VALDCO']]], 'm'],
+      'text-size': 10,
+      'text-max-angle': 30,
+      'text-rotation-alignment': 'viewport',
+      'text-pitch-alignment': 'viewport'
+    },
+    paint: {
+      'text-color': '#ffffff',
+      'text-halo-color': '#000000',
+      'text-halo-width': 2
+    }
+  });
+
+  // Load depth contours when map moves
+  if (!depthContoursLoaded) {
+    mapInstance.on('moveend', loadDepthContoursForView);
+    depthContoursLoaded = true;
+  }
+
+  if (depthContoursVisible) loadDepthContoursForView();
+}
+
+function loadDepthContoursForView() {
+  if (!mapInstance || !depthContoursVisible) return;
+
+  const bounds = mapInstance.getBounds();
+  const url = new URL(VECTOR_DEPTH_CONFIG.proxyUrl, window.location.origin);
+  url.searchParams.set('minX', bounds.getWest().toFixed(6));
+  url.searchParams.set('minY', bounds.getSouth().toFixed(6));
+  url.searchParams.set('maxX', bounds.getEast().toFixed(6));
+  url.searchParams.set('maxY', bounds.getNorth().toFixed(6));
+
+  fetch(url)
+    .then(r => r.ok ? r.json() : null)
+    .then(geojson => {
+      if (!geojson || geojson.error) return;
+      const src = mapInstance?.getSource('noaa-depth-source');
+      if (src && geojson.features) {
+        src.setData(geojson);
+        console.log(`[Map] Loaded ${geojson.features.length} depth contour features`);
+      }
+    })
+    .catch(err => console.warn('[Map] Error loading depth contours:', err));
+}
+
+// ============================================================================
+// BASE LAYER SWITCHING
+// ============================================================================
+
+async function switchBaseLayer(key) {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+
+  const style = await getStyleForBaseLayer(key);
+  if (!style) {
+    console.error('[Map] Could not get style for base layer:', key);
+    return;
+  }
+
+  currentBaseLayer = key;
+  try { localStorage.setItem('kiloBaseLayer', key); } catch {}
+
+  // Listen for style load to restore custom layers
+  mapInstance.once('style.load', () => {
+    console.log('[Map] Style loaded for base layer:', key);
+    restoreCustomLayers();
+
+    // Re-center on boat if in follow mode
+    if (followMode && lastKnownLngLat) {
+      mapInstance.setCenter(lastKnownLngLat);
+    }
+  });
+
+  mapInstance.setStyle(style);
+}
+
+// ============================================================================
+// VECTOR CHARTS LAYER TOGGLES
+// ============================================================================
+
+function setVCLayerGroupVisible(groupKey, visible) {
+  vcLayerVisibility[groupKey] = visible;
+  try { localStorage.setItem('kiloVCLayerVisibility', JSON.stringify(vcLayerVisibility)); } catch {}
+
+  if (!mapInstance || activeEngine !== 'mapbox' || !isVectorChartsBase()) return;
+  applyVCGroupVisibility(groupKey, visible);
+}
+
+function applyVCGroupVisibility(groupKey, visible) {
+  const prefixes = VC_LAYER_GROUPS[groupKey];
+  if (!prefixes || !mapInstance) return;
+
+  const style = mapInstance.getStyle();
+  if (!style || !style.layers) return;
+
+  style.layers.forEach(layer => {
+    const id = layer.id.toLowerCase();
+    if (prefixes.some(p => id.includes(p))) {
+      try {
+        mapInstance.setLayoutProperty(layer.id, 'visibility', visible ? 'visible' : 'none');
+      } catch {}
+    }
+  });
+}
+
+function applyVCLayerVisibility() {
+  if (!isVectorChartsBase()) return;
+  for (const [groupKey, visible] of Object.entries(vcLayerVisibility)) {
+    if (visible === false) {
+      applyVCGroupVisibility(groupKey, false);
+    }
+  }
+}
+
+// ============================================================================
+// BOAT DRAFT WARNING SHADING
+// ============================================================================
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function setBoatDraft(meters) {
+  if (!Number.isFinite(meters) || meters < 0) return;
+  boatDraftMeters = meters;
+  try { localStorage.setItem('kiloBoatDraft', String(meters)); } catch {}
+  applyBoatDraftShading();
+}
+
+function setDraftDangerColor(hexColor) {
+  if (!hexColor || typeof hexColor !== 'string') return;
+  draftDangerColor = hexColor;
+  try { localStorage.setItem('kiloDraftDangerColor', hexColor); } catch {}
+  applyBoatDraftShading();
+}
+
+function applyBoatDraftShading() {
+  if (!mapInstance || activeEngine !== 'mapbox' || !isVectorChartsBase()) return;
+
+  const style = mapInstance.getStyle();
+  if (!style || !style.layers) return;
+
+  const dangerRgba = hexToRgba(draftDangerColor, 0.55);
+  const cautionRgba = hexToRgba(draftDangerColor, 0.25);
+
+  // Target depth area fill layers — shade shallow areas darker
+  style.layers.forEach(layer => {
+    const id = layer.id.toLowerCase();
+    if ((id.includes('depare') || id.includes('depth_area')) && layer.type === 'fill') {
+      try {
+        // Use expression: if DRVAL1 (min depth) < draft → warning overlay
+        mapInstance.setPaintProperty(layer.id, 'fill-color', [
+          'case',
+          ['all',
+            ['has', 'DRVAL1'],
+            ['<', ['to-number', ['get', 'DRVAL1'], 999], boatDraftMeters]
+          ],
+          dangerRgba,
+          ['has', 'DRVAL1'],
+          // Keep depths slightly below draft as caution
+          ['case',
+            ['<', ['to-number', ['get', 'DRVAL1'], 999], boatDraftMeters * 1.5],
+            cautionRgba,
+            ['coalesce', ['get', 'fill-color'], 'rgba(0,0,0,0)']
+          ],
+          ['coalesce', ['get', 'fill-color'], 'rgba(0,0,0,0)']
+        ]);
+      } catch {
+        // Layer may not support this expression; skip silently
+      }
+    }
+  });
+}
+
+// ============================================================================
+// VIEW MODES
+// ============================================================================
+
+function setViewMode(mode) {
+  if (mode !== 'north-up' && mode !== 'head-up') return;
+  viewMode = mode;
+  try { localStorage.setItem('kiloViewMode', mode); } catch {}
+
+  if (!mapInstance) return;
+
+  if (activeEngine === 'mapbox') {
+    if (mode === 'north-up') {
+      mapInstance.setBearing(0);
+    } else if (Number.isFinite(lastHeadingDeg)) {
+      mapInstance.setBearing(-lastHeadingDeg);
+    }
+    updateBoatHeading(lastHeadingDeg);
+  }
+}
+
+function getViewMode() {
+  return viewMode;
+}
+
+// ============================================================================
+// FOLLOW / FREE PAN
+// ============================================================================
+
+function setFollowMode(follow) {
+  followMode = follow;
+  try { localStorage.setItem('kiloFollowMode', String(follow)); } catch {}
+
+  const container = document.getElementById('moving-map-layer');
+  if (!container) return;
+
+  if (activeEngine === 'mapbox' && mapInstance) {
+    if (follow) {
+      mapInstance.dragPan.disable();
+      mapInstance.scrollZoom.disable();
+      mapInstance.touchZoomRotate.disable();
+      mapInstance.doubleClickZoom.disable();
+      mapInstance.dragRotate.disable();
+      mapInstance.keyboard.disable();
+      container.classList.remove('map-interactive');
+
+      // Re-center on boat
+      if (lastKnownLngLat) {
+        mapInstance.flyTo({ center: lastKnownLngLat, duration: 500 });
+      }
+    } else {
+      mapInstance.dragPan.enable();
+      mapInstance.scrollZoom.enable();
+      mapInstance.touchZoomRotate.enable();
+      mapInstance.doubleClickZoom.enable();
+      mapInstance.dragRotate.enable();
+      mapInstance.keyboard.enable();
+      container.classList.add('map-interactive');
+    }
+  } else if (activeEngine === 'leaflet' && mapInstance) {
+    if (follow) {
+      mapInstance.dragging.disable();
+      mapInstance.scrollWheelZoom.disable();
+      mapInstance.touchZoom.disable();
+      container.classList.remove('map-interactive');
+      if (lastKnownLngLat) {
+        mapInstance.setView([lastKnownLngLat[1], lastKnownLngLat[0]]);
+      }
+    } else {
+      mapInstance.dragging.enable();
+      mapInstance.scrollWheelZoom.enable();
+      mapInstance.touchZoom.enable();
+      container.classList.add('map-interactive');
+    }
+  }
+
+  // Toggle body class so CSS can let events pass through main content to map
+  document.body.classList.toggle('map-free-pan', !follow);
+
+  // Update icon state
+  const icon = document.getElementById('follow-mode-trigger');
+  if (icon) icon.classList.toggle('options-icon--active', follow);
+}
+
+// ============================================================================
+// 3D TERRAIN MODE
+// ============================================================================
+
+function set3DMode(enabled, pitch) {
+  enable3D = enabled;
+  if (Number.isFinite(pitch)) pitch3D = pitch;
+  try { localStorage.setItem('kilo3DMode', JSON.stringify({ enabled, pitch: pitch3D })); } catch {}
+
+  if (activeEngine === 'mapbox' && mapInstance) {
+    apply3DTerrain(enabled);
+  }
+}
+
+function apply3DTerrain(enabled) {
+  if (!mapInstance || activeEngine !== 'mapbox') return;
+
+  if (enabled) {
+    if (!mapInstance.getSource('mapbox-dem')) {
+      mapInstance.addSource('mapbox-dem', {
+        type: 'raster-dem',
+        url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+        tileSize: 512,
+        maxzoom: 14
+      });
+    }
+    mapInstance.setTerrain({ source: 'mapbox-dem', exaggeration: 1.5 });
+    mapInstance.setPitch(pitch3D);
+  } else {
+    mapInstance.setTerrain(null);
+    mapInstance.setPitch(0);
+  }
+
+  // Adjust ENC raster overlay opacity — flat raster labels look jarring in 3D
+  const encLayerId = 'overlay-enc-layer';
+  if (mapInstance.getLayer(encLayerId)) {
+    mapInstance.setPaintProperty(encLayerId, 'raster-opacity', enabled ? 0.5 : 0.8);
+  }
+}
+
+// ============================================================================
+// MAPBOX STATE APPLICATION
+// ============================================================================
+
+function mbApplyState({ lat, lng, heading }) {
   const coords = [lng, lat];
-  const projCoords = ol.proj.fromLonLat(coords);
-  const zoom = mapInstance.getView().getZoom() || MAP_CONFIG.defaultZoom;
+  lastKnownLngLat = coords;
 
   // Update boat position
-  boatFeature.getGeometry().setCoordinates(projCoords);
+  if (boatMarker) {
+    boatMarker.setLngLat(coords);
+  }
 
   // Update breadcrumb trail
   updateBreadcrumb(coords);
@@ -753,16 +904,236 @@ function applyStateToMap({ lat, lng, heading }) {
   // Update heading
   if (Number.isFinite(heading)) {
     lastHeadingDeg = heading;
-    boatFeature.setStyle(createBoatStyle(heading));
+    updateBoatHeading(heading);
 
-    // Rotate view if in head-up mode
     if (viewMode === 'head-up') {
-      mapInstance.getView().setRotation((-heading * Math.PI) / 180);
+      mapInstance.setBearing(-heading);
     }
   }
 
-  // Center map on vessel
-  mapInstance.getView().setCenter(projCoords);
+  // Center map on vessel if following
+  if (followMode) {
+    mapInstance.setCenter(coords);
+  }
+}
+
+// ============================================================================
+// LEAFLET FALLBACK
+// ============================================================================
+
+async function loadLeaflet() {
+  return new Promise((resolve, reject) => {
+    // Load CSS
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(link);
+
+    // Load JS
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+async function initLeafletFallback(container) {
+  try {
+    await loadLeaflet();
+  } catch (err) {
+    console.error('[Map] Failed to load Leaflet:', err);
+    return false;
+  }
+
+  if (typeof L === 'undefined') {
+    console.error('[Map] Leaflet not available after loading');
+    return false;
+  }
+
+  mapInstance = L.map(container, {
+    center: [MAP_CONFIG.fallbackCenter[1], MAP_CONFIG.fallbackCenter[0]],
+    zoom: MAP_CONFIG.defaultZoom,
+    zoomControl: false,
+    attributionControl: false,
+    dragging: false,
+    scrollWheelZoom: false,
+    touchZoom: false,
+    doubleClickZoom: false
+  });
+
+  // CartoDB Dark as default (works without token)
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', {
+    attribution: '&copy; CARTO',
+    subdomains: 'abcd'
+  }).addTo(mapInstance);
+
+  // Boat marker
+  const icon = L.icon({
+    iconUrl: currentBoatIconUrl,
+    iconSize: MAP_CONFIG.boatIcon.size,
+    iconAnchor: [MAP_CONFIG.boatIcon.size[0] / 2, MAP_CONFIG.boatIcon.size[1] / 2]
+  });
+  boatMarker = L.marker(
+    [MAP_CONFIG.fallbackCenter[1], MAP_CONFIG.fallbackCenter[0]],
+    { icon, rotationAngle: 0 }
+  ).addTo(mapInstance);
+
+  // Breadcrumb polyline
+  breadcrumbPolyline = L.polyline([], {
+    color: MAP_CONFIG.breadcrumb.strokeColor,
+    weight: MAP_CONFIG.breadcrumb.strokeWidth,
+    opacity: 0.7
+  }).addTo(mapInstance);
+
+  activeEngine = 'leaflet';
+  console.log('[Map] Leaflet fallback initialized');
+  return true;
+}
+
+function lfApplyState({ lat, lng, heading }) {
+  const latlng = [lat, lng];
+  lastKnownLngLat = [lng, lat];
+
+  if (boatMarker) {
+    boatMarker.setLatLng(latlng);
+    if (Number.isFinite(heading)) {
+      lastHeadingDeg = heading;
+      // Leaflet marker rotation (if plugin available, otherwise use CSS)
+      const el = boatMarker.getElement?.();
+      if (el) {
+        el.style.transformOrigin = 'center';
+        el.style.transform = `rotate(${heading}deg)`;
+      }
+    }
+  }
+
+  updateBreadcrumb([lng, lat]);
+
+  if (followMode && mapInstance) {
+    mapInstance.setView(latlng, mapInstance.getZoom(), { animate: false });
+  }
+}
+
+// ============================================================================
+// BOAT ICON
+// ============================================================================
+
+function setBoatIcon(iconKey) {
+  const url = BOAT_ICON_URLS[iconKey];
+  if (!url) return;
+
+  currentBoatIconKey = iconKey;
+  currentBoatIconUrl = url;
+  try { localStorage.setItem('kiloBoatIcon', iconKey); } catch {}
+
+  if (activeEngine === 'mapbox' && boatMarkerEl) {
+    boatMarkerEl.src = url;
+  } else if (activeEngine === 'leaflet' && boatMarker) {
+    boatMarker.setIcon(L.icon({
+      iconUrl: url,
+      iconSize: MAP_CONFIG.boatIcon.size,
+      iconAnchor: [MAP_CONFIG.boatIcon.size[0] / 2, MAP_CONFIG.boatIcon.size[1] / 2]
+    }));
+  }
+}
+
+function getBoatIcon() {
+  return currentBoatIconKey;
+}
+
+// ============================================================================
+// OVERLAY MANAGEMENT
+// ============================================================================
+
+function setOverlayVisible(key, visible) {
+  // Handle NOAA depth contours
+  if (key === 'depthContours') {
+    depthContoursVisible = visible;
+    try { localStorage.setItem('kiloDepthContoursVisible', String(visible)); } catch {}
+
+    if (activeEngine === 'mapbox' && mapInstance) {
+      const vis = visible ? 'visible' : 'none';
+      if (mapInstance.getLayer('noaa-depth-lines')) {
+        mapInstance.setLayoutProperty('noaa-depth-lines', 'visibility', vis);
+      }
+      if (mapInstance.getLayer('noaa-depth-labels')) {
+        mapInstance.setLayoutProperty('noaa-depth-labels', 'visibility', vis);
+      }
+      if (visible) loadDepthContoursForView();
+    }
+    return;
+  }
+
+  // Standard raster overlays
+  overlayVisibility[key] = visible;
+  try { localStorage.setItem('kiloOverlayVisibility', JSON.stringify(overlayVisibility)); } catch {}
+
+  if (activeEngine === 'mapbox' && mapInstance) {
+    const layerId = `overlay-${key}-layer`;
+    if (mapInstance.getLayer(layerId)) {
+      mapInstance.setLayoutProperty(layerId, 'visibility', visible ? 'visible' : 'none');
+    }
+  }
+}
+
+// ============================================================================
+// LAYER INFO HELPERS
+// ============================================================================
+
+function setBaseLayer(key) {
+  if (activeEngine === 'mapbox') {
+    switchBaseLayer(key);
+  }
+  // Leaflet fallback doesn't support multiple base layers (stays on CartoDB Dark)
+}
+
+function getAvailableBaseLayers() {
+  return [
+    { key: 'vectorChartsDay', name: 'Vector Charts Day', active: currentBaseLayer === 'vectorChartsDay' },
+    { key: 'vectorChartsNight', name: 'Vector Charts Night', active: currentBaseLayer === 'vectorChartsNight' },
+    { key: 'lightTerrain', name: 'Light Terrain', active: currentBaseLayer === 'lightTerrain' },
+    { key: 'darkTerrain', name: 'Dark Terrain', active: currentBaseLayer === 'darkTerrain' },
+    { key: 'satellite', name: 'Satellite', active: currentBaseLayer === 'satellite' }
+  ];
+}
+
+function getAvailableOverlays() {
+  return Object.entries(OVERLAY_SOURCES).map(([key, config]) => ({
+    key,
+    name: config.name,
+    visible: overlayVisibility[key] !== undefined ? overlayVisibility[key] : (config.defaultVisible ?? true)
+  }));
+}
+
+// Kept for backward compatibility — maps old theme calls to base layer switch
+function setVectorChartsTheme(theme) {
+  if (theme === 'day') setBaseLayer('vectorChartsDay');
+  else if (theme === 'night') setBaseLayer('vectorChartsNight');
+}
+
+// ============================================================================
+// TRAIL CUSTOMIZATION
+// ============================================================================
+
+function setTrailColor(color) {
+  trailColor = color;
+  if (activeEngine === 'mapbox' && mapInstance && mapInstance.getLayer('breadcrumb-trail')) {
+    mapInstance.setPaintProperty('breadcrumb-trail', 'line-color', color);
+  }
+  if (activeEngine === 'leaflet' && breadcrumbPolyline) {
+    breadcrumbPolyline.setStyle({ color });
+  }
+}
+
+function setTrailDotted(dotted) {
+  trailDotted = dotted;
+  if (activeEngine === 'mapbox' && mapInstance && mapInstance.getLayer('breadcrumb-trail')) {
+    mapInstance.setPaintProperty('breadcrumb-trail', 'line-dasharray', dotted ? [8, 12] : [1, 0]);
+  }
+  if (activeEngine === 'leaflet' && breadcrumbPolyline) {
+    breadcrumbPolyline.setStyle({ dashArray: dotted ? '8, 12' : null });
+  }
 }
 
 // ============================================================================
@@ -771,7 +1142,6 @@ function applyStateToMap({ lat, lng, heading }) {
 
 export function initializeMovingMapLayer() {
   if (mapInstance) return;
-  if (!ensureOLReady()) return;
 
   const container = document.getElementById('moving-map-layer');
   if (!container) {
@@ -779,88 +1149,22 @@ export function initializeMovingMapLayer() {
     return;
   }
 
-  // Load saved boat icon preference
   loadBoatIconPreference();
+  loadPersistedSettings();
 
-  // Create base layers
-  Object.keys(BASEMAP_SOURCES).forEach(key => {
-    baseLayers[key] = createBaseLayer(key);
-  });
-
-  // Create overlay layers (XYZ tiles)
-  Object.keys(OVERLAY_SOURCES).forEach(key => {
-    overlayLayers[key] = createOverlayLayer(key);
-  });
-
-  // Create vector depth contours layer
-  const depthLayer = createVectorDepthLayer();
-
-  // Create Vector Charts layer (requires API token)
-  const vcLayer = createVectorChartsLayer();
-
-  // Create AIS layer for vessel traffic
-  const aisLayer = createAISLayer();
-
-  // Create vector sources for vessel visualization
-  boatVectorSource = new ol.source.Vector();
-  breadcrumbSource = new ol.source.Vector();
-
-  // Create boat feature at fallback position
-  const fallbackCoords = ol.proj.fromLonLat(MAP_CONFIG.fallbackCenter);
-  boatFeature = new ol.Feature({
-    geometry: new ol.geom.Point(fallbackCoords)
-  });
-  boatFeature.setStyle(createBoatStyle(0));
-  boatVectorSource.addFeature(boatFeature);
-
-  // Create vessel vector layer
-  const vesselLayer = new ol.layer.Vector({
-    source: boatVectorSource,
-    zIndex: 100
-  });
-
-  // Create breadcrumb vector layer
-  const breadcrumbLayer = new ol.layer.Vector({
-    source: breadcrumbSource,
-    zIndex: 50
-  });
-
-  // Initialize map
-  mapInstance = new ol.Map({
-    target: container,
-    layers: [
-      // Base layers
-      ...Object.values(baseLayers),
-      // Vector Charts basemap (optional, requires token)
-      ...(vcLayer ? [vcLayer] : []),
-      // Overlay layers (XYZ tiles)
-      ...Object.values(overlayLayers),
-      // Vector depth contours (zIndex: 40)
-      depthLayer,
-      // Breadcrumb trail (zIndex: 50)
-      breadcrumbLayer,
-      // AIS vessel traffic (zIndex: 90)
-      ...(aisLayer ? [aisLayer] : []),
-      // Own vessel marker (zIndex: 100)
-      vesselLayer
-    ],
-    view: new ol.View({
-      center: fallbackCoords,
-      zoom: MAP_CONFIG.defaultZoom,
-      minZoom: 3,
-      maxZoom: 20
-    }),
-    controls: [], // No default controls
-    interactions: [] // No interactions (display-only)
-  });
-
-  // Apply pending state if telemetry arrived before map init
-  if (pendingState) {
-    applyStateToMap(pendingState);
-    pendingState = null;
+  const mapboxOk = tryInitMapbox(container);
+  if (!mapboxOk) {
+    console.log('[Map] MapboxGL not available, trying Leaflet fallback...');
+    initLeafletFallback(container);
   }
 
-  // Expose control functions globally for modal
+  // Apply initial follow mode state
+  if (!followMode) {
+    // Defer to allow map to initialize
+    setTimeout(() => setFollowMode(false), 500);
+  }
+
+  // Expose control functions globally (same API as before + new functions)
   window.__kiloSetBaseLayer = setBaseLayer;
   window.__kiloSetOverlayVisible = setOverlayVisible;
   window.__kiloSetViewMode = setViewMode;
@@ -876,36 +1180,64 @@ export function initializeMovingMapLayer() {
   // Boat Icon API
   window.__kiloSetBoatIcon = setBoatIcon;
   window.__kiloGetBoatIcon = getBoatIcon;
+  // Trail API
+  window.__kiloSetTrailColor = setTrailColor;
+  window.__kiloSetTrailDotted = setTrailDotted;
+  // NEW: Follow Mode
+  window.__kiloSetFollowMode = setFollowMode;
+  window.__kiloGetFollowMode = () => followMode;
+  // NEW: VC Layer Group Toggles
+  window.__kiloSetVCLayerGroupVisible = setVCLayerGroupVisible;
+  // NEW: Boat Draft
+  window.__kiloSetBoatDraft = setBoatDraft;
+  window.__kiloGetBoatDraft = () => boatDraftMeters;
+  window.__kiloSetDraftDangerColor = setDraftDangerColor;
+  window.__kiloGetDraftDangerColor = () => draftDangerColor;
+  // NEW: 3D Mode
+  window.__kiloSet3DMode = set3DMode;
+  // NEW: Mapbox Token
+  window.__kiloGetMapboxToken = getMapboxToken;
+  window.__kiloSetMapboxToken = setMapboxToken;
+  window.__kiloHasMapboxToken = hasMapboxToken;
+  // NEW: Engine info
+  window.__kiloGetMapEngine = () => activeEngine;
+  // VC Layer toggle visibility (for Settings to query)
+  window.__kiloGetVCLayerVisibility = () => ({ ...vcLayerVisibility });
 
-  console.log('OpenLayers map initialized with', Object.keys(baseLayers).length, 'base layers');
+  console.log('[Map] Map layer initialized, engine:', activeEngine);
 }
 
 export function updateMapFromMavlink(msg = {}) {
   const lat = Number(msg.gps_lat_deg);
   const lng = Number(msg.gps_lng_deg);
 
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-    return;
-  }
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
   const headingRaw = Number(msg.heading_deg ?? msg.imu_yaw_deg);
   const heading = Number.isFinite(headingRaw) ? headingRaw : null;
   const state = { lat, lng, heading };
 
-  if (!mapInstance || !boatFeature) {
+  if (!mapInstance) {
     pendingState = state;
     return;
   }
 
-  applyStateToMap(state);
+  if (activeEngine === 'mapbox') {
+    mbApplyState(state);
+  } else if (activeEngine === 'leaflet') {
+    lfApplyState(state);
+  }
 }
 
 export function invalidateMovingMapSize() {
   if (!mapInstance) return;
-  // Defer to next frame to let layout/style changes settle before resizing
   requestAnimationFrame(() => {
     try {
-      mapInstance.updateSize();
+      if (activeEngine === 'mapbox') {
+        mapInstance.resize();
+      } else if (activeEngine === 'leaflet') {
+        mapInstance.invalidateSize();
+      }
     } catch (err) {
       console.warn('Failed to update map size', err);
     }

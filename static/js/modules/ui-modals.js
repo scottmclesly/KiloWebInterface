@@ -653,29 +653,23 @@ function playGifWithCrossfade(){
 
     // ----- Base Map Radios -----
     const baseMapRadios = chartsPane.querySelectorAll('input[name="js-base-map"]');
-    const vcThemeToggle = chartsPane.querySelector('#js-vector-charts-theme');
-    const vectorChartsSection = vcThemeToggle?.closest('.settings-section');
+    const vcLayerTogglesSection = chartsPane.querySelector('#js-vc-layer-toggles');
+
+    function isVCBase(value) {
+      return value === 'vectorChartsDay' || value === 'vectorChartsNight';
+    }
 
     baseMapRadios.forEach(radio => {
       radio.addEventListener('change', (e) => {
         const value = e.target.value;
 
-        const layerKeyMap = {
-          'cartodb-dark': 'cartoDark',
-          'cartodb-voyager': 'cartoVoyager',
-          'osm': 'osm',
-          'esri-satellite': 'esriSatellite',
-          'vectorCharts': 'vectorCharts'
-        };
-
-        const layerKey = layerKeyMap[value] || value;
-
-        if (layerKey === 'vectorCharts') {
+        // Check for required tokens
+        if (isVCBase(value)) {
           const hasToken = typeof window.__kiloHasVectorChartsToken === 'function'
             && window.__kiloHasVectorChartsToken();
           if (!hasToken) {
             e.target.checked = false;
-            const fallback = chartsPane.querySelector('input[name="js-base-map"][value="cartodb-dark"]');
+            const fallback = chartsPane.querySelector('input[name="js-base-map"][value="darkTerrain"]');
             if (fallback) fallback.checked = true;
             const tokenInput = document.getElementById('vector-charts-token');
             if (tokenInput) {
@@ -686,18 +680,50 @@ function playGifWithCrossfade(){
           }
         }
 
-        if (typeof window.__kiloSetBaseLayer === 'function') {
-          window.__kiloSetBaseLayer(layerKey);
+        if (!isVCBase(value)) {
+          const hasMapboxToken = typeof window.__kiloHasMapboxToken === 'function'
+            && window.__kiloHasMapboxToken();
+          if (!hasMapboxToken) {
+            e.target.checked = false;
+            const fallback = chartsPane.querySelector('input[name="js-base-map"][value="vectorChartsNight"]');
+            if (fallback) fallback.checked = true;
+            const tokenInput = document.getElementById('mapbox-token');
+            if (tokenInput) {
+              tokenInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              tokenInput.focus();
+            }
+            return;
+          }
         }
 
-        if (vectorChartsSection) {
-          const themeRow = vectorChartsSection.querySelector('.drawer-button-block');
-          if (themeRow) {
-            themeRow.style.display = layerKey === 'vectorCharts' ? 'block' : 'none';
-          }
+        if (typeof window.__kiloSetBaseLayer === 'function') {
+          window.__kiloSetBaseLayer(value);
+        }
+
+        // Show/hide VC layer toggles section
+        if (vcLayerTogglesSection) {
+          vcLayerTogglesSection.style.display = isVCBase(value) ? 'block' : 'none';
         }
       });
     });
+
+    // ----- Vector Charts Layer Group Toggles -----
+    chartsPane.querySelectorAll('[data-vc-layer]').forEach(checkbox => {
+      checkbox.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetVCLayerGroupVisible === 'function') {
+          window.__kiloSetVCLayerGroupVisible(e.target.dataset.vcLayer, e.target.checked);
+        }
+      });
+    });
+
+    // Restore persisted VC layer visibility states
+    if (typeof window.__kiloGetVCLayerVisibility === 'function') {
+      const savedVis = window.__kiloGetVCLayerVisibility();
+      chartsPane.querySelectorAll('[data-vc-layer]').forEach(checkbox => {
+        const key = checkbox.dataset.vcLayer;
+        if (savedVis[key] === false) checkbox.checked = false;
+      });
+    }
 
     // ----- ENC Overlay Checkbox -----
     const encCheckbox = chartsPane.querySelector('#js-enc-overlay');
@@ -727,6 +753,34 @@ function playGifWithCrossfade(){
       });
     });
 
+    // ----- Boat Draft Input -----
+    const draftInput = chartsPane.querySelector('#js-boat-draft');
+    if (draftInput) {
+      // Load persisted value
+      if (typeof window.__kiloGetBoatDraft === 'function') {
+        draftInput.value = window.__kiloGetBoatDraft();
+      }
+      draftInput.addEventListener('change', (e) => {
+        const val = parseFloat(e.target.value);
+        if (Number.isFinite(val) && val >= 0 && typeof window.__kiloSetBoatDraft === 'function') {
+          window.__kiloSetBoatDraft(val);
+        }
+      });
+    }
+
+    // ----- Draft Danger Color -----
+    const draftColorInput = chartsPane.querySelector('#js-draft-danger-color');
+    if (draftColorInput) {
+      if (typeof window.__kiloGetDraftDangerColor === 'function') {
+        draftColorInput.value = window.__kiloGetDraftDangerColor();
+      }
+      draftColorInput.addEventListener('change', (e) => {
+        if (typeof window.__kiloSetDraftDangerColor === 'function') {
+          window.__kiloSetDraftDangerColor(e.target.value);
+        }
+      });
+    }
+
     // ----- View Mode Toggle -----
     const viewModeToggle = chartsPane.querySelector('#js-view-mode-toggle');
     if (viewModeToggle) {
@@ -738,22 +792,44 @@ function playGifWithCrossfade(){
           if (typeof window.__kiloSetViewMode === 'function') {
             window.__kiloSetViewMode(btn.dataset.mode);
           }
+
+          // Sync the north-up toggle icon in the status bar
+          const northUpIcon = document.getElementById('north-up-trigger');
+          if (northUpIcon) {
+            northUpIcon.classList.toggle('options-icon--active', btn.dataset.mode === 'head-up');
+          }
         });
       });
     }
 
-    // ----- Vector Charts Theme Toggle -----
-    const vcTheme = chartsPane.querySelector('#js-vector-charts-theme');
-    if (vcTheme) {
-      vcTheme.querySelectorAll('.solo-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          vcTheme.querySelectorAll('.solo-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
+    // ----- 3D Mode Toggle -----
+    const toggle3D = chartsPane.querySelector('#js-3d-mode-toggle');
+    const pitchField = chartsPane.querySelector('#js-3d-pitch-field');
+    const pitchSlider = chartsPane.querySelector('#js-3d-pitch');
+    const pitchValueEl = chartsPane.querySelector('#js-3d-pitch-value');
 
-          if (typeof window.__kiloSetVectorChartsTheme === 'function') {
-            window.__kiloSetVectorChartsTheme(btn.dataset.mode);
+    if (toggle3D) {
+      toggle3D.querySelectorAll('button[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggle3D.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const enabled = btn.dataset.mode === 'on';
+          if (pitchField) pitchField.style.display = enabled ? 'flex' : 'none';
+          const pitch = parseInt(pitchSlider?.value || '60');
+          if (typeof window.__kiloSet3DMode === 'function') {
+            window.__kiloSet3DMode(enabled, pitch);
           }
         });
+      });
+    }
+
+    if (pitchSlider && pitchValueEl) {
+      pitchSlider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value);
+        pitchValueEl.textContent = val + '\u00B0';
+        if (typeof window.__kiloSet3DMode === 'function') {
+          window.__kiloSet3DMode(true, val);
+        }
       });
     }
 
@@ -2413,15 +2489,10 @@ export function initializeMapLayersModal() {
     backdrop.addEventListener('click', close);
 
     // Base layer radio buttons
-    const themeSectionEl = modal.querySelector('#vector-charts-theme-section');
     modal.querySelectorAll('input[name="baseLayer"]').forEach(radio => {
         radio.addEventListener('change', (e) => {
             if (typeof window.__kiloSetBaseLayer === 'function') {
                 window.__kiloSetBaseLayer(e.target.value);
-            }
-            // Show/hide Vector Charts theme section
-            if (themeSectionEl) {
-                themeSectionEl.style.display = e.target.value === 'vectorCharts' ? 'block' : 'none';
             }
         });
     });
@@ -2486,20 +2557,6 @@ export function initializeMapLayersModal() {
         });
     }
 
-    // Vector Charts theme toggle buttons (day / night)
-    const themeSection = modal.querySelector('#vector-charts-theme-section');
-    if (themeSection) {
-        themeSection.querySelectorAll('.view-mode-btn[data-vc-theme]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                themeSection.querySelectorAll('.view-mode-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                if (typeof window.__kiloSetVectorChartsTheme === 'function') {
-                    window.__kiloSetVectorChartsTheme(btn.dataset.vcTheme);
-                }
-            });
-        });
-    }
-
     // Clear breadcrumb button
     const clearBreadcrumbBtn = modal.querySelector('#clear-breadcrumb-btn');
     if (clearBreadcrumbBtn) {
@@ -2510,27 +2567,72 @@ export function initializeMapLayersModal() {
         });
     }
 
-    // Handle Vector Charts selection - open Settings if no token
+    // Handle base layer token validation
     const baseLayerRadios = modal.querySelectorAll('input[name="baseLayer"]');
     baseLayerRadios.forEach(radio => {
         radio.addEventListener('change', (e) => {
-            if (e.target.value === 'vectorCharts') {
+            const val = e.target.value;
+            const isVC = val === 'vectorChartsDay' || val === 'vectorChartsNight';
+            if (isVC) {
                 const hasToken = typeof window.__kiloHasVectorChartsToken === 'function'
                     && window.__kiloHasVectorChartsToken();
                 if (!hasToken) {
                     e.target.checked = false;
-                    const cartoDarkRadio = modal.querySelector('input[name="baseLayer"][value="cartoDark"]');
-                    if (cartoDarkRadio) cartoDarkRadio.checked = true;
+                    const fallback = modal.querySelector('input[name="baseLayer"][value="darkTerrain"]');
+                    if (fallback) fallback.checked = true;
                     window.__kiloOpenSettingsForVectorCharts?.();
+                }
+            } else {
+                const hasMapbox = typeof window.__kiloHasMapboxToken === 'function'
+                    && window.__kiloHasMapboxToken();
+                if (!hasMapbox) {
+                    e.target.checked = false;
+                    const fallback = modal.querySelector('input[name="baseLayer"][value="vectorChartsNight"]');
+                    if (fallback) fallback.checked = true;
                 }
             }
         });
     });
-
-    // Update Vector Charts option visibility based on token status
-    updateVectorChartsOptionVisibility();
 }
 
+// ============================================================================
+// MAP TOGGLE ICONS (Follow/Free-Pan & North-Up/Head-Up in status bar)
+// ============================================================================
+
+export function initializeMapToggleIcons() {
+    const followTrigger = document.getElementById('follow-mode-trigger');
+    if (followTrigger) {
+        followTrigger.addEventListener('click', () => {
+            const current = typeof window.__kiloGetFollowMode === 'function'
+                ? window.__kiloGetFollowMode() : true;
+            const next = !current;
+            if (typeof window.__kiloSetFollowMode === 'function') {
+                window.__kiloSetFollowMode(next);
+            }
+        });
+    }
+
+    const northUpTrigger = document.getElementById('north-up-trigger');
+    if (northUpTrigger) {
+        northUpTrigger.addEventListener('click', () => {
+            const current = typeof window.__kiloGetViewMode === 'function'
+                ? window.__kiloGetViewMode() : 'north-up';
+            const next = current === 'north-up' ? 'head-up' : 'north-up';
+            if (typeof window.__kiloSetViewMode === 'function') {
+                window.__kiloSetViewMode(next);
+            }
+            northUpTrigger.classList.toggle('options-icon--active', next === 'head-up');
+
+            // Sync the Settings Charts tab toggle
+            const settingsToggle = document.querySelector('#js-view-mode-toggle');
+            if (settingsToggle) {
+                settingsToggle.querySelectorAll('.solo-btn').forEach(b => {
+                    b.classList.toggle('active', b.dataset.mode === next);
+                });
+            }
+        });
+    }
+}
 
 // ============================================================================
 // VECTOR CHARTS CONFIGURATION
@@ -2603,6 +2705,47 @@ function initializeVectorChartsConfig() {
 }
 
 document.addEventListener('DOMContentLoaded', initializeVectorChartsConfig);
+
+
+// ============================================================================
+// MAPBOX TOKEN CONFIGURATION
+// ============================================================================
+
+function initializeMapboxConfig() {
+    const tokenInput = document.getElementById('mapbox-token');
+    const saveBtn = document.getElementById('mapbox-save-btn');
+    const statusEl = document.getElementById('mapbox-status');
+
+    if (!tokenInput || !saveBtn) return;
+
+    // Show current token status
+    if (statusEl) {
+        const hasToken = typeof window.__kiloHasMapboxToken === 'function'
+            && window.__kiloHasMapboxToken();
+        statusEl.textContent = hasToken ? 'Token configured' : 'No token set';
+        statusEl.style.color = hasToken ? 'var(--color-success, #4caf50)' : 'var(--color-warning, #ff9800)';
+    }
+
+    saveBtn.addEventListener('click', () => {
+        const token = tokenInput.value.trim();
+        if (!token) {
+            if (statusEl) statusEl.textContent = 'Enter a valid token';
+            return;
+        }
+
+        if (typeof window.__kiloSetMapboxToken === 'function') {
+            window.__kiloSetMapboxToken(token);
+        }
+
+        tokenInput.value = '';
+        if (statusEl) {
+            statusEl.textContent = 'Token saved. Reload page to apply.';
+            statusEl.style.color = 'var(--color-success, #4caf50)';
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initializeMapboxConfig);
 
 
 // ============================================================================

@@ -8,10 +8,11 @@ const TILE_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 // Tile URL patterns to intercept and cache
 const TILE_URL_PATTERNS = [
-  /basemaps\.cartocdn\.com/,
-  /tile\.openstreetmap\.org/,
-  /server\.arcgisonline\.com/,
-  /tiles\.openseamap\.org/
+  /tiles\.openseamap\.org/,
+  /tiles\.arcgis\.com/,
+  /api\.mapbox\.com\/v4/,
+  /api\.mapbox\.com\/styles\/v1/,
+  /api\.vectorcharts\.com/
 ];
 
 /**

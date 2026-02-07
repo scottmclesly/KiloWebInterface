@@ -235,13 +235,46 @@ html, body {
         background: var(--color-bg);
         }
 
+        /* MapboxGL canvas inherits pointer-events from container */
+        #moving-map-layer .mapboxgl-canvas-container,
+        #moving-map-layer .mapboxgl-canvas {
+        pointer-events: inherit;
+        }
+
+        /* Free Pan mode: override pointer-events on the map container */
+        #moving-map-layer.map-interactive {
+        pointer-events: auto !important;
+        z-index: 1;
+        }
+
+        /* When map is interactive, let events pass through the main content to the map */
+        body.map-free-pan {
+        overflow: hidden;
+        }
+        body.map-free-pan #main {
+        pointer-events: none;
+        }
+
+        /* Leaflet fallback (dynamically loaded) */
         #moving-map-layer .leaflet-pane,
         #moving-map-layer .leaflet-control-container {
         pointer-events: none;
         }
+        #moving-map-layer.map-interactive .leaflet-pane,
+        #moving-map-layer.map-interactive .leaflet-control-container {
+        pointer-events: auto;
+        }
 
         .leaflet-container {
         background: transparent;
+        }
+
+        /* MapboxGL boat marker */
+        .kilo-boat-marker {
+        width: 64px;
+        height: 64px;
+        transform-origin: center;
+        pointer-events: none;
         }
 
         .boat-marker img {
@@ -1585,9 +1618,31 @@ body.fpv-camera-primary #moving-map-layer:hover {
         .options-icon:hover {
             transform: scale(1.1);
             filter: drop-shadow(0 0 8px var(--color-white));
-        } 
+        }
+        /* Toggle icon active state (follow mode, head-up mode) */
+        .options-icon--toggle {
+            transition: filter 0.2s ease, transform 0.2s ease;
+        }
+        .options-icon--toggle.options-icon--active {
+            filter: brightness(0) invert(1) drop-shadow(0 0 6px rgba(255, 189, 10, 0.9));
+        }
 
-
+        /* 3D Terrain inline toggle + pitch slider row */
+        .settings-3d-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .settings-3d-pitch {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+        }
+        .settings-3d-pitch input[type="range"] {
+            flex: 1;
+            min-width: 60px;
+        }
 
 
         /* Center (rudder + boat) */

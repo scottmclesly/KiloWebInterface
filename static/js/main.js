@@ -7,7 +7,8 @@ import {
     initializeHelmToggle,
     initializeTrimTabModal,
     initializeAnchorModal,
-    initializeMapLayersModal
+    initializeMapLayersModal,
+    initializeMapToggleIcons
 } from './modules/ui-modals.js';
 import {
     initializeGaugePanelLogic,
@@ -156,6 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeTrimTabModal();
         initializeAnchorModal();
         initializeMapLayersModal();
+        initializeMapToggleIcons();
 
         // Initialize Telemetry/Drawer/Panel logic
         initializeGaugePanelLogic();

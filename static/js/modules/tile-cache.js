@@ -14,13 +14,11 @@ const TILE_CACHE_CONFIG = Object.freeze({
   serviceWorkerScope: '/static/'
 });
 
-// Tile URL templates for different basemaps
+// Tile URL templates for cacheable raster overlays
+// Base layers are now Mapbox-hosted vector tiles (cached by MapboxGL internally)
 const TILE_URL_TEMPLATES = Object.freeze({
-  cartoDark: 'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-  cartoVoyager: 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-  osm: 'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
-  esriSatellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-  openSeaMap: 'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'
+  openSeaMap: 'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+  gebco: 'https://tiles.arcgis.com/tiles/C8EMgrsFcRFL6LrL/arcgis/rest/services/GEBCO_contours/MapServer/tile/{z}/{y}/{x}'
 });
 
 // ============================================================================
@@ -266,7 +264,7 @@ export async function precacheMissionArea(extent, basemapKeys = Object.keys(TILE
  */
 export async function precacheCurrentArea(lat, lng, radiusKm = 5) {
   const extent = calculatePointExtent(lat, lng, radiusKm);
-  return precacheMissionArea(extent, ['cartoDark']); // Only cache primary basemap
+  return precacheMissionArea(extent, ['openSeaMap']); // Cache overlay tiles
 }
 
 /**
