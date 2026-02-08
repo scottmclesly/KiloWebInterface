@@ -14,37 +14,63 @@
 // ============================================================================
 
 const PATROL_ROUTE = [
-  // WP1  Entrance Buoy — deep water approach from the Atlantic
-  { lat: 25.7610, lng: -80.0850, speed_ms: 4.5, depth: 18.0 },
-  // WP2  Government Cut — start of the jetties
-  { lat: 25.7595, lng: -80.1150, speed_ms: 3.0, depth: 14.0 },
-  // WP3  Fisher Island — entering the inner harbor channel
-  { lat: 25.7615, lng: -80.1350, speed_ms: 2.5, depth: 11.0 },
-  // WP4  Fisherman's Channel — south side of the Port
-  { lat: 25.7680, lng: -80.1500, speed_ms: 2.0, depth: 9.0 },
-  // WP5  Turning Basin — west end of Dodge Island
-  { lat: 25.7720, lng: -80.1750, speed_ms: 1.8, depth: 11.0 },
-  // WP6  Miamarina — just east of Bayside Marketplace
-  { lat: 25.7800, lng: -80.1820, speed_ms: 2.0, depth: 6.0 },
-  // WP7  Main Channel north side — along the cruise berths
-  { lat: 25.7815, lng: -80.1650, speed_ms: 2.5, depth: 11.0 },
-  // WP8  MacArthur Causeway — parallel to the bridge
-  { lat: 25.7785, lng: -80.1400, speed_ms: 3.0, depth: 7.0 },
-  // WP9  Coast Guard Station — South Beach / port exit (offshore of seawall)
-  { lat: 25.7620, lng: -80.1200, speed_ms: 3.5, depth: 12.0 },
-  // WP10 Government Cut exit — clearing the jetties
-  { lat: 25.7610, lng: -80.1050, speed_ms: 4.0, depth: 14.0 },
-  // WP11 Outbound — returning to open sea
-  { lat: 25.7605, lng: -80.0900, speed_ms: 4.5, depth: 18.0 },
+  // Rickenbacker Causeway area — start of loop
+  { lat: 25.7383, lng: -80.2096, speed_ms: 3.5, depth: 5.0 },
+  // Virginia Key approach
+  { lat: 25.7473, lng: -80.2020, speed_ms: 3.8, depth: 6.0 },
+  // Biscayne Bay south — heading toward port
+  { lat: 25.7575, lng: -80.1866, speed_ms: 4.0, depth: 8.0 },
+  // Port of Miami main channel
+  { lat: 25.7703, lng: -80.1797, speed_ms: 2.5, depth: 12.0 },
+  // Dodge Island west
+  { lat: 25.7766, lng: -80.1828, speed_ms: 2.0, depth: 11.0 },
+  // Dodge Island north
+  { lat: 25.7782, lng: -80.1827, speed_ms: 2.0, depth: 10.0 },
+  // MacArthur Causeway
+  { lat: 25.7826, lng: -80.1804, speed_ms: 2.5, depth: 7.0 },
+  // South Beach offshore — heading southeast
+  { lat: 25.7711, lng: -80.1515, speed_ms: 4.0, depth: 8.0 },
+  // South Beach mid — continuing south
+  { lat: 25.7688, lng: -80.1464, speed_ms: 4.2, depth: 9.0 },
+  // Government Cut vicinity
+  { lat: 25.7701, lng: -80.1422, speed_ms: 3.5, depth: 12.0 },
+  // Miami Beach mid — heading north
+  { lat: 25.7866, lng: -80.1471, speed_ms: 4.5, depth: 6.0 },
+  // Indian Creek
+  { lat: 25.7888, lng: -80.1514, speed_ms: 4.0, depth: 5.0 },
+  // Biscayne Bay central
+  { lat: 25.7852, lng: -80.1589, speed_ms: 3.5, depth: 4.0 },
+  // Venetian Causeway area
+  { lat: 25.7873, lng: -80.1652, speed_ms: 3.0, depth: 4.5 },
+  // Star Island / Palm Island
+  { lat: 25.7885, lng: -80.1734, speed_ms: 3.0, depth: 5.0 },
+  // Downtown Miami waterfront
+  { lat: 25.7890, lng: -80.1808, speed_ms: 2.5, depth: 6.0 },
+  // Edgewater
+  { lat: 25.7911, lng: -80.1807, speed_ms: 3.5, depth: 5.0 },
+  // Upper Biscayne Bay
+  { lat: 25.8102, lng: -80.1769, speed_ms: 5.0, depth: 4.0 },
+  // Broad Causeway / North Bay Village
+  { lat: 25.8428, lng: -80.1706, speed_ms: 5.0, depth: 3.5 },
+  // Haulover area
+  { lat: 25.8476, lng: -80.1712, speed_ms: 4.5, depth: 4.0 },
+  // Bal Harbour
+  { lat: 25.8508, lng: -80.1684, speed_ms: 4.0, depth: 5.0 },
+  // Haulover Inlet approach
+  { lat: 25.8555, lng: -80.1636, speed_ms: 3.0, depth: 8.0 },
+  // Haulover Inlet ocean side
+  { lat: 25.8554, lng: -80.1596, speed_ms: 3.0, depth: 10.0 },
+  // Turning south — return leg
+  { lat: 25.8507, lng: -80.1583, speed_ms: 3.5, depth: 9.0 },
 ];
 
 // Mission waypoints (subset of route for mission_current_wp tracking)
 const MISSION_WAYPOINTS = [
-  { lat: 25.7610, lng: -80.0850 },  // WP0: Entrance Buoy
-  { lat: 25.7615, lng: -80.1350 },  // WP1: Fisher Island channel
-  { lat: 25.7720, lng: -80.1750 },  // WP2: Turning Basin
-  { lat: 25.7815, lng: -80.1650 },  // WP3: Cruise berths
-  { lat: 25.7650, lng: -80.1250 },  // WP4: Coast Guard Station
+  { lat: 25.7383, lng: -80.2096 },  // WP0: Rickenbacker start
+  { lat: 25.7703, lng: -80.1797 },  // WP1: Port of Miami
+  { lat: 25.7701, lng: -80.1422 },  // WP2: Government Cut
+  { lat: 25.8102, lng: -80.1769 },  // WP3: Upper Biscayne Bay
+  { lat: 25.8555, lng: -80.1636 },  // WP4: Haulover Inlet
 ];
 
 // ============================================================================
@@ -279,7 +305,7 @@ class AISNavigator {
 // KILO SIMULATOR
 // ============================================================================
 
-const LOOP_DURATION_SEC = 720; // 12 minutes per patrol loop
+const LOOP_DURATION_SEC = 900; // 15 minutes per patrol loop
 const AIS_LOOP_DURATION_SEC = 480; // AIS vessels loop every 8 minutes
 
 class KiloSimulator {
@@ -322,6 +348,7 @@ class KiloSimulator {
     this.timers.push(setInterval(() => this.emitPiState(), 5000));
     this.timers.push(setInterval(() => this.emitEngineState(), 3000));
     this.timers.push(setInterval(() => this.emitEngineParams(), 3000));
+    this.timers.push(setInterval(() => this.emitEngineRpm(), 1000));
     this.timers.push(setInterval(() => this.emitAISTargets(), 4000));
 
     // Emit everything once immediately so UI populates instantly
@@ -350,6 +377,7 @@ class KiloSimulator {
       this.timers.push(setInterval(() => this.emitPiState(), 5000));
       this.timers.push(setInterval(() => this.emitEngineState(), 3000));
       this.timers.push(setInterval(() => this.emitEngineParams(), 3000));
+      this.timers.push(setInterval(() => this.emitEngineRpm(), 1000));
       this.timers.push(setInterval(() => this.emitAISTargets(), 4000));
     }
   }
@@ -363,6 +391,7 @@ class KiloSimulator {
     this.emitPiState();
     this.emitEngineState();
     this.emitEngineParams();
+    this.emitEngineRpm();
     this.emitAISTargets();
   }
 
@@ -535,6 +564,18 @@ class KiloSimulator {
       traveled_distance: parseFloat((this.distanceTraveled / 1000).toFixed(2)),
       max_speed: 4.1,
       engine_hrs: parseFloat(this.engineHrs.toFixed(1)),
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Engine RPM
+  // ------------------------------------------------------------------
+  emitEngineRpm() {
+    const pos = this.nav.getPosition(this.elapsed);
+    const throttleFactor = pos.speed_ms / 5.0;
+    this.inject({
+      type: 'engine_rpm.state',
+      rpm: Math.round(600 + throttleFactor * 2800 + noise(40)),
     });
   }
 
