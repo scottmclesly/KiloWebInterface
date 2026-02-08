@@ -136,13 +136,15 @@ function applyRelayStateToUi(bank, sw, state) {
 }
 
 function handleIncomingMessage(evt) {
+  if (window.__kiloSimulatorActive) return; // mute real WS when simulator active
+
   let msg;
-  try { 
-    msg = JSON.parse(evt.data); 
+  try {
+    msg = JSON.parse(evt.data);
     console.log('Received:', msg);
-  } catch { 
+  } catch {
     console.warn('Received non-JSON message:', evt.data);
-    return; 
+    return;
   }
 
   switch (msg.type) {
@@ -255,7 +257,10 @@ function handleIncomingMessage(evt) {
 if (typeof window !== 'undefined' && !window.__kiloControlDebugMessage) {
   window.__kiloControlDebugMessage = function(payload) {
     try {
+      const wasSimActive = window.__kiloSimulatorActive;
+      window.__kiloSimulatorActive = false;
       handleIncomingMessage({ data: JSON.stringify(payload) });
+      window.__kiloSimulatorActive = wasSimActive;
     } catch (err) {
       console.error('Failed to inject debug payload', err);
     }

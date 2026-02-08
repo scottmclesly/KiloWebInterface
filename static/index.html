@@ -142,7 +142,7 @@
                 <!-- Screen 3: Setup -->
                 <div class="screen" id="screen-3">
                     <main class="screen-main">
-                        
+
                     </main>
                 </div>
 
@@ -2922,6 +2922,43 @@
                                     <input id="js-inactivity-minutes" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="999" placeholder="00">
                                     <span class="joystick-input-unit">min</span>
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- Simulator -->
+                        <div class="sim-panel">
+                            <div class="sim-header">
+                                <h2 class="sim-title">Simulator</h2>
+                                <p class="sim-subtitle">Emulates a patrol mission around Miami port</p>
+                            </div>
+
+                            <div class="sim-toggle-row">
+                                <span class="sim-toggle-label">Simulator Mode</span>
+                                <button class="sim-toggle-btn" id="sim-master-toggle" type="button" aria-pressed="false">
+                                    <span class="sim-toggle-track">
+                                        <span class="sim-toggle-thumb"></span>
+                                    </span>
+                                </button>
+                            </div>
+
+                            <div class="sim-status" id="sim-status">
+                                <span class="sim-status-dot"></span>
+                                <span class="sim-status-text">Inactive</span>
+                            </div>
+
+                            <div class="sim-setting-row">
+                                <label class="sim-toggle-label" for="sim-telemetry-rate">Update Rate</label>
+                                <div class="joystick-input-shell">
+                                    <input id="sim-telemetry-rate" type="number" inputmode="numeric" pattern="[0-9]*" min="50" max="2000" placeholder="200" value="200">
+                                    <span class="joystick-input-unit">ms</span>
+                                </div>
+                            </div>
+
+                            <div class="sim-info">
+                                <div class="sim-info-row"><span>Route</span><span>Miami Port Channel Loop</span></div>
+                                <div class="sim-info-row"><span>Waypoints</span><span>11</span></div>
+                                <div class="sim-info-row"><span>AIS Vessels</span><span>6</span></div>
+                                <div class="sim-info-row"><span>Loop Time</span><span>~12 min</span></div>
                             </div>
                         </div>
                     </div>

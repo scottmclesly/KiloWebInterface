@@ -462,14 +462,11 @@ function addBoatMarker() {
 }
 
 function updateBoatHeading(headingDeg) {
-  if (!boatMarkerEl || !Number.isFinite(headingDeg)) return;
-
-  if (viewMode === 'north-up') {
-    boatMarkerEl.style.transform = `rotate(${headingDeg}deg)`;
-  } else {
-    // Head-up: boat icon points up, map rotates
-    boatMarkerEl.style.transform = 'rotate(0deg)';
-  }
+  if (!boatMarker || !Number.isFinite(headingDeg)) return;
+  // With rotationAlignment:'map', rotation is relative to the map surface.
+  // Always set to heading — in head-up mode the map bearing compensates,
+  // keeping the marker visually pointing up on screen.
+  boatMarker.setRotation(headingDeg);
 }
 
 // ============================================================================
@@ -943,7 +940,7 @@ function setViewMode(mode) {
     if (mode === 'north-up') {
       mapInstance.setBearing(0);
     } else if (Number.isFinite(lastHeadingDeg)) {
-      mapInstance.setBearing(-lastHeadingDeg);
+      mapInstance.setBearing(lastHeadingDeg);
     }
     updateBoatHeading(lastHeadingDeg);
   }
@@ -1076,7 +1073,7 @@ function mbApplyState({ lat, lng, heading, speedMs }) {
     updateBoatHeading(heading);
 
     if (viewMode === 'head-up') {
-      mapInstance.setBearing(-heading);
+      mapInstance.setBearing(heading);
     }
   }
 
@@ -1173,11 +1170,12 @@ function lfApplyState({ lat, lng, heading, speedMs }) {
     boatMarker.setLatLng(latlng);
     if (Number.isFinite(heading)) {
       lastHeadingDeg = heading;
-      // Leaflet marker rotation (if plugin available, otherwise use CSS)
+      // Rotate the inner <img> so we don't overwrite Leaflet's translate3d on the wrapper
       const el = boatMarker.getElement?.();
-      if (el) {
-        el.style.transformOrigin = 'center';
-        el.style.transform = `rotate(${heading}deg)`;
+      const img = el?.querySelector('img');
+      if (img) {
+        img.style.transformOrigin = 'center';
+        img.style.transform = `rotate(${heading}deg)`;
       }
     }
   }

@@ -9380,3 +9380,157 @@ transition: color .2s ease;
     * {
     outline: 1px dashed color-mix(in srgb, var(--color-tech) 0%, transparent);
     }
+
+/* ============================================================================
+   SIMULATOR PANEL (Settings > Control tab)
+   ============================================================================ */
+
+.sim-panel {
+  margin: 16px 0 0;
+  padding: 20px 24px;
+  background: var(--color-drawer-inactive-bg);
+  border: 1px solid var(--button-inactive);
+  border-radius: 8px;
+}
+
+.sim-header {
+  margin-bottom: 24px;
+}
+
+.sim-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-foreground);
+  margin: 0 0 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sim-subtitle {
+  font-size: 12px;
+  color: var(--text-inactive);
+  margin: 0;
+}
+
+.sim-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--button-inactive);
+  border-bottom: 1px solid var(--button-inactive);
+}
+
+.sim-toggle-label {
+  font-size: 14px;
+  color: var(--color-light);
+  font-weight: 500;
+}
+
+.sim-toggle-btn {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sim-toggle-track {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--button-inactive);
+  border-radius: 14px;
+  transition: background 0.25s ease;
+}
+
+.sim-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: var(--color-light);
+  border-radius: 50%;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.sim-toggle-btn.active .sim-toggle-track {
+  background: var(--gauge-green);
+}
+
+.sim-toggle-btn.active .sim-toggle-thumb {
+  transform: translateX(24px);
+  background: var(--color-foreground);
+}
+
+.sim-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+}
+
+.sim-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-inactive);
+  transition: background 0.3s ease;
+}
+
+.sim-status.active .sim-status-dot {
+  background: var(--gauge-green);
+  animation: sim-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes sim-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.sim-status-text {
+  font-size: 13px;
+  color: var(--text-inactive);
+  transition: color 0.3s ease;
+}
+
+.sim-status.active .sim-status-text {
+  color: var(--gauge-green);
+}
+
+.sim-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--button-inactive);
+}
+
+.sim-setting-row .joystick-input-shell {
+  max-width: 100px;
+}
+
+.sim-info {
+  margin-top: 16px;
+}
+
+.sim-info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 12px;
+  color: var(--text-inactive);
+  border-bottom: 1px solid color-mix(in srgb, var(--button-inactive) 50%, transparent);
+}
+
+.sim-info-row:last-child {
+  border-bottom: none;
+}
+
+.sim-info-row span:last-child {
+  color: var(--color-light);
+}

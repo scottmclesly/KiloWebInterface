@@ -49,6 +49,7 @@ import { initializeMovingMapLayer } from './map-layer.js';
 import { initializeThemeSwitcher } from './modules/theme-switcher.js';
 import { registerTileCacheWorker } from './modules/tile-cache.js';
 import { initializeBareGaugeBinding } from './modules/bare-gauge-binding.js';
+import { initializeSimulator } from './modules/simulator.js';
 
 
 // ============================================================================
@@ -195,6 +196,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Control WebSocket + auth overlays
         initializeControlClickHandlers();
         initializeAppSessionFlow();
+
+        // Simulator (Setup screen toggle)
+        initializeSimulator();
 
 
         console.log("✅ UI modules initialized.");
